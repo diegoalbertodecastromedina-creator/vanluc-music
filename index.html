@@ -188,6 +188,17 @@ function crearSala(){
  '<p style="color:#e6ae8d;margin-top:15px">¡Tu espacio musical estará disponible próximamente!</p>';
 }
 </script>
+<!-- CONEXIÓN DE VANLUC CON SUPABASE -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
+<script>
+  const VANLUC_URL = "https://reeoyzhrhhhbmwmncpwh.supabase.co";
+  const VANLUC_KEY = "PEGA_AQUI_TU_PUBLISHABLE_KEY";
+
+  window.vanlucSupabase = window.supabase.createClient(
+    VANLUC_URL,
+    VANLUC_KEY
+  sb_publishable_oOQcpOIjZnO3Mupdtb1Bbw_Abj1voAe);
+</script>
 </body>
 </html>
