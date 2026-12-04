@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F0F10">
+  <title>VANLUC MUSIC</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #0F0F10;
+      color: #E5E5E5;
+      font-family: Arial, sans-serif;
+      padding-bottom: 90px;
+    }
+    header {
+      padding: 25px 20px;
+      border-bottom: 1px solid #292929;
+    }
+    .logo {
+      color: #C87D55;
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: 4px;
+    }
+    .tagline { color: #aaa; font-size: 12px; margin-top: 5px; }
+    main { padding: 20px; }
+    .welcome { color: #aaa; font-size: 14px; }
+    h1 { font-size: 27px; margin: 8px 0 20px; }
+    .hero {
+      background: linear-gradient(135deg, #503021, #171717 75%);
+      padding: 25px;
+      border-radius: 18px;
+      min-height: 180px;
+      display: flex;
+      flex-direction: column;
+      justify-content: end;
+      border: 1px solid #65402e;
+    }
+    .hero small { color: #e4b093; }
+    .hero h2 { font-size: 27px; margin: 10px 0; }
+    button {
+      background: #C87D55;
+      color: #0F0F10;
+      border: 0;
+      border-radius: 30px;
+      padding: 12px 22px;
+      font-weight: bold;
+      width: fit-content;
+    }
+    h3 { margin-top: 30px; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0,1fr));
+      gap: 14px;
+    }
+    .card { background: #1b1b1d; padding: 10px; border-radius: 13px; }
+    .cover {
+      aspect-ratio: 1;
+      border-radius: 9px;
+      background: linear-gradient(145deg,#9a6040,#30201a,#111);
+      display: grid;
+      place-items: center;
+      color: #f0c3a6;
+      font-size: 30px;
+    }
+    .card strong { display: block; margin-top: 10px; }
+    .card p { color: #999; font-size: 12px; margin-bottom: 4px; }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #181819;
+      border-top: 1px solid #333;
+      display: flex;
+      justify-content: space-around;
+      padding: 16px 5px;
+    }
+    nav span { color: #C87D55; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">VANLUC</div>
+    <div class="tagline">Tu música. Tu universo.</div>
+  </header>
+  <main>
+    <div class="welcome">BIENVENIDO A VANLUC</div>
+    <h1>Descubre tu sonido.</h1>
+
+    <section class="hero">
+      <small>UN UNIVERSO MUSICAL</small>
+      <h2>Cobre y Noche</h2>
+      <p>La música que conecta contigo.</p>
+      <button onclick="alert('Pronto podrás reproducir música en VANLUC')">
+        ▶ Explorar música
+      </button>
+    </section>
+
+    <h3>Descubre música</h3>
+    <div class="cards">
+      <div class="card">
+        <div class="cover">♫</div>
+        <strong>Nuevos sonidos</strong>
+        <p>Artistas emergentes</p>
+      </div>
+      <div class="card">
+        <div class="cover">♪</div>
+        <strong>Selección VANLUC</strong>
+        <p>Tu próximo descubrimiento</p>
+      </div>
+    </div>
+  </main>
+  <nav>
+    <span>⌂ Inicio</span>
+    <span>◉ Explorar</span>
+    <span>⌕ Buscar</span>
+    <span>♫ Biblioteca</span>
+  </nav>
+</body>
+</html>
