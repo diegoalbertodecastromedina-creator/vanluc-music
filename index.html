@@ -229,24 +229,144 @@ function crearSala(){
     <p id="authMessage" style="font-size:13px;"></p>
   </div>
 </div>
- <script>
+<script>
 document.addEventListener("DOMContentLoaded", function () {
-  const profileButton = document.getElementById("profileButton");
+  const supabase = window.vanlucSupabase;
+
   const authModal = document.getElementById("authModal");
+  const profileButton = document.getElementById("profileButton");
   const closeAuth = document.getElementById("closeAuth");
 
-  if (profileButton && authModal) {
+  const showLogin = document.getElementById("showLogin");
+  const showRegister = document.getElementById("showRegister");
+  const authForm = document.getElementById("authForm");
+
+  const authName = document.getElementById("authName");
+  const authEmail = document.getElementById("authEmail");
+  const authPassword = document.getElementById("authPassword");
+  const authSubmit = document.getElementById("authSubmit");
+  const forgotPassword = document.getElementById("forgotPassword");
+  const authMessage = document.getElementById("authMessage");
+
+  if (!supabase) {
+    authMessage.textContent = "No se pudo conectar con el servicio. Recarga la página.";
+    return;
+  }
+
+  let mode = "login";
+
+  function message(text) {
+    authMessage.textContent = text;
+  }
+
+  function setMode(newMode) {
+    mode = newMode;
+    authForm.reset();
+    authName.style.display = mode === "register" ? "block" : "none";
+    authName.required = mode === "register";
+    authPassword.style.display = "block";
+    authPassword.required = true;
+    authSubmit.textContent = mode === "register" ? "Crear cuenta" : "Entrar";
+    forgotPassword.style.display = mode === "login" ? "inline-block" : "none";
+    message(mode === "register" ? "Completa tus datos para registrarte." : "Ingresa a tu cuenta VANLUC.");
+  }
+
+  if (profileButton) {
     profileButton.addEventListener("click", function () {
       authModal.style.display = "flex";
     });
   }
 
-  if (closeAuth && authModal) {
+  if (closeAuth) {
     closeAuth.addEventListener("click", function () {
       authModal.style.display = "none";
     });
   }
+
+  showLogin.addEventListener("click", function () {
+    setMode("login");
+  });
+
+  showRegister.addEventListener("click", function () {
+    setMode("register");
+  });
+
+  authForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
+
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    authSubmit.disabled = true;
+    message("Procesando...");
+
+    try {
+      if (mode === "register") {
+        const name = authName.value.trim();
+
+        const { data, error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: { full_name: name }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          message("¡Cuenta creada! Ya puedes entrar a VANLUC.");
+        } else {
+          message("¡Registro enviado! Revisa tu correo para confirmar la cuenta.");
+        }
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+        if (error) throw error;
+
+        message("¡Bienvenido a VANLUC MUSIC!");
+        authModal.style.display = "none";
+      }
+    } catch (error) {
+      message("Error: " + error.message);
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+
+  forgotPassword.addEventListener("click", async function () {
+    const email = authEmail.value.trim();
+
+    if (!email) {
+      message("Escribe tu correo electrónico primero.");
+      return;
+    }
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: window.location.origin + window.location.pathname
+      });
+
+      if (error) throw error;
+
+      message("Revisa tu correo para restablecer tu contraseña.");
+    } catch (error) {
+      message("Error: " + error.message);
+    }
+  });
+
+  supabase.auth.onAuthStateChange(function (event, session) {
+    if (event === "SIGNED_OUT") {
+      message("Has cerrado sesión.");
+    }
+  });
+
+  setMode("login");
 });
 </script>
+
 </body>
 </html>
