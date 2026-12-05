@@ -229,5 +229,22 @@ function crearSala(){
     <p id="authMessage" style="font-size:13px;"></p>
   </div>
 </div>
+ <script>
+  const profileButton = document.getElementById("profileButton");
+  const authModal = document.getElementById("authModal");
+  const closeAuth = document.getElementById("closeAuth");
+
+  if (profileButton && authModal) {
+    profileButton.addEventListener("click", function () {
+      authModal.style.display = "flex";
+    });
+  }
+
+  if (closeAuth && authModal) {
+    closeAuth.addEventListener("click", function () {
+      authModal.style.display = "none";
+    });
+  }
+ </script>
 </body>
 </html>
