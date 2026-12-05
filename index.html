@@ -117,7 +117,7 @@ button:active{transform:scale(.97)}
   <div class="logo">VANLUC</div>
   <div style="font-size:10px;color:#aaa">Tu música. Tu universo.</div>
  </div>
- <div class="profile">●</div>
+ <button class="profile" id="profileButton" type="button" aria-label="Mi perfil">●</button>
 </header>
 
 <main>
@@ -200,5 +200,34 @@ function crearSala(){
     VANLUC_KEY
   sb_publishable_oOQcpOIjZnO3Mupdtb1Bbw_Abj1voAe);
 </script>
+ <!-- VENTANA DE ACCESO VANLUC -->
+<div id="authModal" style="display:none; position:fixed; inset:0; z-index:9999; background:#000e; align-items:center; justify-content:center; padding:20px;">
+  <div style="background:#151515; border:1px solid #C87D55; border-radius:18px; padding:25px; width:100%; max-width:380px; color:#E5E5E5; font-family:Arial;">
+
+    <button id="closeAuth" style="float:right; background:none; color:#C87D55; border:0; font-size:25px;">×</button>
+
+    <h2 style="color:#C87D55;">VANLUC</h2>
+    <p>Tu música. Tu universo.</p>
+
+    <div style="display:flex; gap:10px; margin:20px 0;">
+      <button id="showLogin" type="button">Iniciar sesión</button>
+      <button id="showRegister" type="button">Crear cuenta</button>
+    </div>
+
+    <form id="authForm">
+      <input id="authName" type="text" placeholder="Tu nombre" style="display:none; width:100%; padding:12px; margin:8px 0; box-sizing:border-box;">
+
+      <input id="authEmail" type="email" placeholder="Correo electrónico" required style="width:100%; padding:12px; margin:8px 0; box-sizing:border-box;">
+
+      <input id="authPassword" type="password" placeholder="Contraseña (mínimo 8 caracteres)" minlength="8" required style="width:100%; padding:12px; margin:8px 0; box-sizing:border-box;">
+
+      <button id="authSubmit" type="submit" style="width:100%; padding:13px; margin-top:15px; background:#C87D55; color:#111; border:0; border-radius:8px; font-weight:bold;">Entrar</button>
+    </form>
+
+    <button id="forgotPassword" type="button" style="margin-top:15px; background:none; color:#C87D55; border:0;">Olvidé mi contraseña</button>
+
+    <p id="authMessage" style="font-size:13px;"></p>
+  </div>
+</div>
 </body>
 </html>
