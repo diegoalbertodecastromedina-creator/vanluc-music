@@ -1,562 +1,917 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0F0F10">
-<title>VANLUC MUSIC</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0F0F10">
+  <title>VANLUC MUSIC</title>
 
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- background:#0F0F10;
- color:#E5E5E5;
- font-family:Arial,sans-serif;
- padding-bottom:90px
-}
-header{
- padding:22px 18px;
- border-bottom:1px solid #292929;
- display:flex;
- justify-content:space-between;
- align-items:center
-}
-.logo{
- color:#C87D55;
- font-size:27px;
- font-weight:900;
- letter-spacing:3px
-}
-.profile{
- border:1px solid #C87D55;
- border-radius:50%;
- padding:10px;
- color:#C87D55
-}
-main{padding:20px}
-.welcome{color:#999;font-size:12px;letter-spacing:2px}
-h1{font-size:28px;margin:10px 0 20px}
-h2{font-size:21px}
-.hero{
- background:linear-gradient(135deg,#563321,#171717 75%);
- border:1px solid #75472e;
- border-radius:18px;
- padding:23px;
- margin-bottom:30px
-}
-.hero small{color:#e6ae8d;letter-spacing:2px}
-.hero h2{font-size:27px}
-button{
- background:#C87D55;
- color:#111;
- border:0;
- border-radius:30px;
- padding:13px 20px;
- font-weight:bold;
- cursor:pointer
-}
-.section{margin-top:30px}
-.party{
- background:#1a1716;
- border:1px solid #71452f;
- padding:20px;
- border-radius:17px
-}
-.party-label{color:#C87D55;font-weight:bold;letter-spacing:2px}
-.party p,.description{color:#aaa;font-size:13px;line-height:1.5}
-.room{
- background:#202020;
- border-radius:13px;
- padding:15px;
- margin-top:12px
-}
-.room strong{display:block;margin-bottom:7px}
-.room small{color:#aaa}
-.cards{
- display:grid;
- grid-template-columns:repeat(2,minmax(0,1fr));
- gap:13px
-}
-.card{
- background:#1b1b1d;
- padding:10px;
- border-radius:13px
-}
-.cover{
- aspect-ratio:1;
- border-radius:9px;
- background:linear-gradient(145deg,#9a6040,#30201a,#111);
- display:grid;
- place-items:center;
- color:#f0c3a6;
- font-size:35px
-}
-.card strong{display:block;margin-top:10px}
-.card p{color:#999;font-size:12px}
-nav{
- position:fixed;
- bottom:0;
- left:0;
- right:0;
- background:#181819;
- border-top:1px solid #333;
- display:flex;
- justify-content:space-around;
- padding:16px 4px
-}
-nav span{color:#C87D55;font-size:11px}
-button:active{transform:scale(.97)}
-</style>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0F0F10;
+      color: #E5E5E5;
+      font-family: Arial, Helvetica, sans-serif;
+      padding-bottom: 85px;
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 20px;
+      border-bottom: 1px solid #292929;
+      position: sticky;
+      top: 0;
+      background: #0F0F10;
+      z-index: 10;
+    }
+
+    .logo {
+      color: #C87D55;
+      font-size: 25px;
+      font-weight: bold;
+      letter-spacing: 3px;
+    }
+
+    .profile-button {
+      background: transparent;
+      border: 1px solid #C87D55;
+      color: #C87D55;
+      border-radius: 25px;
+      padding: 9px 15px;
+    }
+
+    main {
+      max-width: 900px;
+      margin: auto;
+      padding: 20px;
+    }
+
+    .hero {
+      padding: 45px 20px;
+      border: 1px solid #39302B;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #211A17, #101010);
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .hero h1 {
+      color: #C87D55;
+      font-size: 34px;
+      letter-spacing: 3px;
+      margin: 0 0 12px;
+    }
+
+    .hero p {
+      color: #BDBDBD;
+      line-height: 1.6;
+    }
+
+    .section {
+      margin: 30px 0;
+    }
+
+    .section h2 {
+      color: #C87D55;
+      font-size: 21px;
+      margin-bottom: 15px;
+    }
+
+    .card {
+      background: #191919;
+      border: 1px solid #303030;
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .card h3 {
+      margin-top: 0;
+      color: #E5E5E5;
+    }
+
+    .card p {
+      color: #AAA;
+      line-height: 1.5;
+    }
+
+    .primary-button {
+      background: #C87D55;
+      color: #101010;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 18px;
+      font-weight: bold;
+    }
+
+    .secondary-button {
+      background: transparent;
+      color: #C87D55;
+      border: 1px solid #C87D55;
+      border-radius: 8px;
+      padding: 11px 16px;
+    }
+
+    .search-input,
+    .field {
+      width: 100%;
+      padding: 13px;
+      margin: 8px 0 15px;
+      border: 1px solid #444;
+      border-radius: 8px;
+      background: #171717;
+      color: white;
+      outline: none;
+    }
+
+    .field:focus,
+    .search-input:focus {
+      border-color: #C87D55;
+    }
+
+    .profile-box {
+      background: #191919;
+      border: 1px solid #39302B;
+      padding: 20px;
+      border-radius: 14px;
+    }
+
+    .message {
+      color: #C87D55;
+      font-size: 14px;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      background: #151515;
+      border-top: 1px solid #333;
+      padding: 12px 5px;
+      z-index: 20;
+    }
+
+    .bottom-nav button {
+      color: #AAA;
+      background: transparent;
+      border: none;
+      padding: 8px 5px;
+      font-size: 12px;
+    }
+
+    .bottom-nav button.active {
+      color: #C87D55;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.88);
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      overflow-y: auto;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 420px;
+      background: #191919;
+      border: 1px solid #C87D55;
+      border-radius: 16px;
+      padding: 25px;
+      margin: auto;
+    }
+
+    .modal-content h2 {
+      color: #C87D55;
+      text-align: center;
+      letter-spacing: 3px;
+    }
+
+    .auth-tabs {
+      display: flex;
+      gap: 10px;
+      margin: 20px 0;
+    }
+
+    .auth-tabs button {
+      flex: 1;
+      padding: 11px 5px;
+      background: #292929;
+      color: #DDD;
+      border: 1px solid #444;
+      border-radius: 8px;
+    }
+
+    .auth-tabs button.selected {
+      border-color: #C87D55;
+      color: #C87D55;
+    }
+
+    .close-button {
+      display: block;
+      margin: 18px auto 0;
+      background: transparent;
+      color: #AAA;
+      border: none;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      color: #CCC;
+    }
+
+    .check-row input {
+      accent-color: #C87D55;
+      width: 18px;
+      height: 18px;
+    }
+
+    .muted {
+      color: #999;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 480px) {
+      main {
+        padding: 15px;
+      }
+
+      .hero h1 {
+        font-size: 27px;
+      }
+
+      .logo {
+        font-size: 21px;
+      }
+    }
+  </style>
 </head>
 
 <body>
 
-<header>
- <div>
-  <div class="logo">VANLUC</div>
-  <div style="font-size:10px;color:#aaa">Tu música. Tu universo.</div>
- </div>
- <button class="profile" id="profileButton" type="button" aria-label="Mi perfil" onclick="document.getElementById('authModal').style.display='flex'">●</button>
-</header>
+  <header class="header">
+    <div class="logo">VANLUC</div>
+    <button class="profile-button" id="openProfileButton" type="button">
+      Mi cuenta
+    </button>
+  </header>
 
-<main>
+  <main>
 
-<div class="welcome">BIENVENIDO A VANLUC</div>
-<h1>La música nos conecta.</h1>
+    <section id="homeSection">
+      <div class="hero">
+        <h1>VANLUC MUSIC</h1>
+        <p>
+          Descubre nuevos sonidos, encuentra artistas independientes
+          y conecta con la música.
+        </p>
+        <button class="primary-button" id="exploreButton" type="button">
+          Explorar música
+        </button>
+      </div>
 
-<section class="hero">
- <small>UN UNIVERSO MUSICAL</small>
- <h2>Cobre y Noche</h2>
- <p>Descubre sonidos, artistas y nuevas experiencias.</p>
- <button onclick="alert('El catálogo musical estará disponible próximamente')">
- ▶ Explorar música
- </button>
-</section>
+      <div class="section">
+        <h2>Bienvenido a VANLUC</h2>
+        <div class="card">
+          <h3>Un espacio para la música</h3>
+          <p>
+            Una plataforma para descubrir artistas, conocer nuevos talentos
+            y construir una comunidad musical.
+          </p>
+        </div>
+      </div>
 
-<section id="profileSection" style="display:none; padding:25px; background:#151515; border:1px solid #C87D55; border-radius:16px; margin:20px;">
-  <h2 style="color:#C87D55;">MI PERFIL</h2>
-  <p style="color:#E5E5E5;">Bienvenido a VANLUC MUSIC</p>
+      <div class="section">
+        <h2>Descubre</h2>
+        <div class="card">
+          <h3>Artistas independientes</h3>
+          <p>
+            Muy pronto podrás descubrir perfiles y propuestas musicales
+            de nuevos artistas.
+          </p>
+          <button class="secondary-button" type="button"
+            data-section="discoverSection">
+            Ver artistas
+          </button>
+        </div>
+      </div>
+    </section>
 
-  <label style="color:#E5E5E5;">Nombre</label>
-  <input id="profileName" type="text" placeholder="Tu nombre" style="display:block;width:100%;padding:12px;margin:8px 0;">
+    <section id="discoverSection" class="hidden">
+      <div class="section">
+        <h2>Descubrir música</h2>
+        <input
+          class="search-input"
+          id="searchInput"
+          type="search"
+          placeholder="Buscar artistas o música..."
+        >
 
-  <label style="color:#E5E5E5;">Correo electrónico</label>
-  <input id="profileEmail" type="email" disabled style="display:block;width:100%;padding:12px;margin:8px 0;">
+        <div id="discoverResults">
+          <div class="card">
+            <h3>Artistas independientes</h3>
+            <p>
+              Aquí construiremos el catálogo de artistas y canciones
+              de VANLUC MUSIC.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-  <button id="saveProfile" type="button" style="padding:12px;background:#C87D55;border:0;border-radius:8px;">Guardar cambios</button>
+    <section id="roomsSection" class="hidden">
+      <div class="section">
+        <h2>Salas musicales</h2>
+        <div class="card">
+          <h3>Comparte música con otros</h3>
+          <p>
+            Estamos preparando las salas para que los usuarios puedan
+            reunirse y compartir experiencias musicales.
+          </p>
+          <button class="primary-button" id="createRoomButton" type="button">
+            Crear sala
+          </button>
+          <p class="message" id="roomMessage"></p>
+        </div>
+      </div>
+    </section>
 
-  <button id="artistProfile" type="button" style="padding:12px;margin:10px 0;background:#222;color:#E5E5E5;border:1px solid #C87D55;border-radius:8px;">Crear perfil de artista</button>
+    <section id="profileSection" class="hidden">
+      <div class="section">
+        <h2>Mi perfil</h2>
 
-  <button id="logoutButton" type="button" style="display:block;padding:12px;background:#333;color:white;border:0;border-radius:8px;">Cerrar sesión</button>
+        <div class="profile-box">
+          <label for="profileName">Nombre</label>
+          <input
+            class="field"
+            id="profileName"
+            type="text"
+            placeholder="Tu nombre"
+          >
 
-  <p id="profileMessage" style="color:#C87D55;"></p>
-</section>
+          <label for="profileEmail">Correo electrónico</label>
+          <input
+            class="field"
+            id="profileEmail"
+            type="email"
+            readonly
+          >
 
-<section class="section party">
- <div class="party-label">VANLUC PARTY</div>
- <h2>Escucha conectado.</h2>
- <p>Reúne a tus amigos, comparte canciones y disfruta de la música juntos.</p>
- <button onclick="crearSala()">＋ Crear una sala</button>
- <div id="mensaje"></div>
-</section>
+          <label class="check-row">
+            <input id="artistProfile" type="checkbox">
+            Quiero registrarme como artista
+          </label>
 
-<section class="section">
- <h2>Salas musicales</h2>
- <p class="description">Descubre los espacios de nuestra comunidad.</p>
+          <button class="primary-button" id="saveProfile" type="button">
+            Guardar perfil
+          </button>
 
- <div class="room">
-  <strong>🎧 Sesión abierta</strong>
-  <small>Una nueva experiencia musical</small>
- </div>
+          <p class="message" id="profileMessage"></p>
 
- <div class="room">
-  <strong>🔥 Nuevos sonidos</strong>
-  <small>Descubre artistas emergentes</small>
- </div>
-</section>
+          <hr style="border-color:#333; margin:22px 0;">
 
-<section class="section">
- <h2>Descubre música</h2>
- <div class="cards">
-  <div class="card">
-   <div class="cover">♫</div>
-   <strong>Nuevos sonidos</strong>
-   <p>Artistas emergentes</p>
+          <button class="secondary-button" id="logoutButton" type="button">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="active" type="button" data-section="homeSection">
+      ⌂ Inicio
+    </button>
+    <button type="button" data-section="discoverSection">
+      ♫ Descubrir
+    </button>
+    <button type="button" data-section="roomsSection">
+      ◉ Salas
+    </button>
+    <button type="button" data-section="profileSection">
+      ☻ Perfil
+    </button>
+  </nav>
+
+  <!-- VENTANA DE REGISTRO E INICIO DE SESIÓN -->
+
+  <div class="modal" id="authModal">
+    <div class="modal-content">
+      <h2>VANLUC</h2>
+      <p style="text-align:center;color:#AAA;">
+        Tu espacio musical
+      </p>
+
+      <div class="auth-tabs">
+        <button id="showLogin" class="selected" type="button">
+          Iniciar sesión
+        </button>
+        <button id="showRegister" type="button">
+          Crear cuenta
+        </button>
+      </div>
+
+      <form id="authForm">
+
+        <input
+          class="field hidden"
+          id="authName"
+          type="text"
+          placeholder="Tu nombre"
+          autocomplete="name"
+        >
+
+        <input
+          class="field"
+          id="authEmail"
+          type="email"
+          placeholder="Correo electrónico"
+          autocomplete="email"
+          required
+        >
+
+        <input
+          class="field"
+          id="authPassword"
+          type="password"
+          placeholder="Contraseña"
+          autocomplete="current-password"
+          minlength="6"
+          required
+        >
+
+        <button
+          class="primary-button"
+          id="authSubmit"
+          type="submit"
+          style="width:100%;"
+        >
+          Iniciar sesión
+        </button>
+
+      </form>
+
+      <button
+        id="forgotPassword"
+        type="button"
+        class="close-button"
+      >
+        ¿Olvidaste tu contraseña?
+      </button>
+
+      <p class="message" id="authMessage"></p>
+
+      <button class="close-button" id="closeAuth" type="button">
+        Cerrar
+      </button>
+    </div>
   </div>
-  <div class="card">
-   <div class="cover">♪</div>
-   <strong>Selección VANLUC</strong>
-   <p>Tu próximo descubrimiento</p>
-  </div>
- </div>
-</section>
 
-</main>
+  <!-- CONEXIÓN CON SUPABASE -->
 
-<nav>
- <span>⌂ Inicio</span>
- <span>◉ Explorar</span>
- <span>♫ PARTY</span>
- <span>♥ Biblioteca</span>
-</nav>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
-function crearSala(){
- document.getElementById("mensaje").innerHTML=
- '<p style="color:#e6ae8d;margin-top:15px">¡Tu espacio musical estará disponible próximamente!</p>';
-}
-</script>
-<!-- CONEXIÓN DE VANLUC CON SUPABASE -->
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const VANLUC_URL = "https://reeoyzhrhhhbmwmncpwh.supabase.co";
 
-<script>
-  const VANLUC_URL = "https://reeoyzhrhhhbmwmncpwh.supabase.co";
-  const VANLUC_KEY = "sb_publishable_oOQcpOIjZnO3Mupdtb1Bbw_Abj1voAe";
+    // PEGA AQUÍ TU CLAVE PUBLICABLE DE SUPABASE.
+    // No uses la clave service_role ni una clave secreta.
+    const VANLUC_KEY = "PEGA_AQUI_TU_CLAVE_PUBLICABLE";
 
-  window.vanlucSupabase = window.supabase.createClient(
-    VANLUC_URL,
-    VANLUC_KEY
-  );
-</script>
- <!-- VENTANA DE ACCESO VANLUC -->
-<div id="authModal" style="display:flex; position:fixed; inset:0; z-index:9999; background:#000e; align-items:center; justify-content:center; padding:20px;">
-  <div style="background:#151515; border:1px solid #C87D55; border-radius:18px; padding:25px; width:100%; max-width:380px; color:#E5E5E5; font-family:Arial;">
-
-    <button id="closeAuth" style="float:right; background:none; color:#C87D55; border:0; font-size:25px;">×</button>
-
-    <h2 style="color:#C87D55;">VANLUC</h2>
-    <p>Tu música. Tu universo.</p>
-
-    <div style="display:flex; gap:10px; margin:20px 0;">
-  </div>
-  </div>
- 
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-
-  const supabase = window.vanlucSupabase;
-
-  const authModal = document.getElementById("authModal");
-  const profileButton = document.getElementById("profileButton");
-  const closeAuth = document.getElementById("closeAuth");
-
-  const showLogin = document.getElementById("showLogin");
-  const showRegister = document.getElementById("showRegister");
-  const authForm = document.getElementById("authForm");
-
-  const authName = document.getElementById("authName");
-  const authEmail = document.getElementById("authEmail");
-  const authPassword = document.getElementById("authPassword");
-  const authSubmit = document.getElementById("authSubmit");
-  const forgotPassword = document.getElementById("forgotPassword");
-  const authMessage = document.getElementById("authMessage");
-
-  const profileSection = document.getElementById("profileSection");
-  const profileName = document.getElementById("profileName");
-  const profileEmail = document.getElementById("profileEmail");
-  const saveProfile = document.getElementById("saveProfile");
-  const artistProfile = document.getElementById("artistProfile");
-  const logoutButton = document.getElementById("logoutButton");
-  const profileMessage = document.getElementById("profileMessage");
-
-  if (!supabase) {
-    authMessage.textContent = "Error de conexión con Supabase.";
-    return;
-  }
-
-  let mode = "login";
-
-  function message(text) {
-    authMessage.textContent = text;
-  }
-
-  function setMode(newMode) {
-    mode = newMode;
-    authForm.reset();
-
-    authName.style.display = mode === "register" ? "block" : "none";
-    authName.required = mode === "register";
-
-    authPassword.style.display = "block";
-    authPassword.required = true;
-
-    authSubmit.textContent =
-      mode === "register" ? "Crear cuenta" : "Entrar";
-
-    forgotPassword.style.display =
-      mode === "login" ? "inline-block" : "none";
-
-    message(
-      mode === "register"
-        ? "Completa tus datos para registrarte."
-        : "Ingresa a tu cuenta VANLUC."
-    );
-  }
-
-  async function loadProfile() {
-    const { data, error } = await supabase.auth.getUser();
-
-    if (error || !data.user) {
-      profileMessage.textContent = "No se pudo cargar el perfil.";
-      return;
+    if (!window.supabase || !window.supabase.createClient) {
+      alert("No se pudo cargar el servicio de conexión. Revisa tu internet.");
+      throw new Error("No se pudo cargar Supabase.");
     }
 
-    profileName.value =
-      data.user.user_metadata?.full_name || "";
+    if (VANLUC_KEY === "PEGA_AQUI_TU_CLAVE_PUBLICABLE") {
+      alert("Falta pegar la clave pública de Supabase en el código.");
+      throw new Error("Falta configurar la clave pública de Supabase.");
+    }
 
-    profileEmail.value = data.user.email || "";
-  }
+    const supabaseClient = window.supabase.createClient(
+      VANLUC_URL,
+      VANLUC_KEY
+    );
 
-  if (profileButton) {
-    profileButton.removeAttribute("onclick");
+    window.vanlucSupabase = supabaseClient;
+  </script>
 
-    profileButton.addEventListener("click", async function () {
-      const { data } = await supabase.auth.getSession();
+  <!-- FUNCIONES DE VANLUC -->
 
-      if (data.session) {
-        authModal.style.display = "none";
-        profileSection.style.display = "block";
-        await loadProfile();
-      } else {
-        profileSection.style.display = "none";
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+      const authModal = document.getElementById("authModal");
+      const authForm = document.getElementById("authForm");
+      const authName = document.getElementById("authName");
+      const authEmail = document.getElementById("authEmail");
+      const authPassword = document.getElementById("authPassword");
+      const authSubmit = document.getElementById("authSubmit");
+      const authMessage = document.getElementById("authMessage");
+      const showLogin = document.getElementById("showLogin");
+      const showRegister = document.getElementById("showRegister");
+      const forgotPassword = document.getElementById("forgotPassword");
+
+      const profileName = document.getElementById("profileName");
+      const profileEmail = document.getElementById("profileEmail");
+      const artistProfile = document.getElementById("artistProfile");
+      const profileMessage = document.getElementById("profileMessage");
+
+      let mode = "login";
+      let currentSession = null;
+
+      function setMessage(element, message) {
+        element.textContent = message;
+      }
+
+      function setMode(newMode) {
+        mode = newMode;
+
+        const registering = mode === "register";
+
+        authName.classList.toggle("hidden", !registering);
+        authName.required = registering;
+
+        authPassword.autocomplete = registering
+          ? "new-password"
+          : "current-password";
+
+        authSubmit.textContent = registering
+          ? "Crear cuenta"
+          : "Iniciar sesión";
+
+        showLogin.classList.toggle("selected", !registering);
+        showRegister.classList.toggle("selected", registering);
+
+        forgotPassword.classList.toggle("hidden", registering);
+
+        setMessage(authMessage, "");
+      }
+
+      function openAuth() {
         authModal.style.display = "flex";
         setMode("login");
       }
-    });
-  }
 
-  closeAuth.addEventListener("click", function () {
-    authModal.style.display = "none";
-  });
-
-  showLogin.addEventListener("click", function () {
-    setMode("login");
-  });
-
-  showRegister.addEventListener("click", function () {
-    setMode("register");
-  });
-
-  authForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const email = authEmail.value.trim();
-    const password = authPassword.value;
-
-    authSubmit.disabled = true;
-    message("Procesando...");
-
-    try {
-      if (mode === "register") {
-        const name = authName.value.trim();
-
-        const { data, error } = await supabase.auth.signUp({
-          email: email,
-          password: password,
-          options: {
-            data: {
-              full_name: name
-            }
-          }
-        });
-
-        if (error) throw error;
-
-        if (data.session) {
-          message("¡Cuenta creada correctamente!");
-          authModal.style.display = "none";
-        } else {
-          message("Registro enviado. Revisa tu correo para confirmar.");
-        }
-
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-
-        if (error) throw error;
-
-        message("¡Bienvenido a VANLUC MUSIC!");
+      function closeAuth() {
         authModal.style.display = "none";
-        profileSection.style.display = "none";
+        setMessage(authMessage, "");
       }
 
-    } catch (error) {
-      message("Error: " + error.message);
+      function showSection(sectionId) {
+        const sections = [
+          "homeSection",
+          "discoverSection",
+          "roomsSection",
+          "profileSection"
+        ];
 
-    } finally {
-      authSubmit.disabled = false;
-    }
-  });
+        sections.forEach(function (id) {
+          document.getElementById(id).classList.toggle(
+            "hidden",
+            id !== sectionId
+          );
+        });
 
-  forgotPassword.addEventListener("click", async function () {
-    const email = authEmail.value.trim();
+        document.querySelectorAll(".bottom-nav button").forEach(
+          function (button) {
+            button.classList.toggle(
+              "active",
+              button.dataset.section === sectionId
+            );
+          }
+        );
+      }
 
-    if (!email) {
-      message("Escribe tu correo electrónico primero.");
-      return;
-    }
+      async function updateProfileView(session) {
+        currentSession = session;
 
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(
-        email,
-        {
-          redirectTo:
-            window.location.origin + window.location.pathname
+        if (session && session.user) {
+          const user = session.user;
+          const metadata = user.user_metadata || {};
+
+          profileName.value = metadata.full_name || "";
+          profileEmail.value = user.email || "";
+          artistProfile.checked = metadata.is_artist === true;
+        } else {
+          profileName.value = "";
+          profileEmail.value = "";
+          artistProfile.checked = false;
+        }
+      }
+
+      showLogin.addEventListener("click", function () {
+        setMode("login");
+      });
+
+      showRegister.addEventListener("click", function () {
+        setMode("register");
+      });
+
+      document.getElementById("openProfileButton").addEventListener(
+        "click",
+        async function () {
+          const { data, error } = await supabaseClient.auth.getSession();
+
+          if (error) {
+            alert("No se pudo consultar tu sesión: " + error.message);
+            return;
+          }
+
+          if (data.session) {
+            await updateProfileView(data.session);
+            showSection("profileSection");
+          } else {
+            openAuth();
+          }
         }
       );
 
-      if (error) throw error;
+      document.getElementById("closeAuth").addEventListener(
+        "click",
+        closeAuth
+      );
 
-      message("Revisa tu correo para restablecer tu contraseña.");
-
-    } catch (error) {
-      message("Error: " + error.message);
-    }
-  });
-
-  saveProfile.addEventListener("click", async function () {
-    const name = profileName.value.trim();
-
-    if (!name) {
-      profileMessage.textContent = "Escribe tu nombre.";
-      return;
-    }
-
-    const { error } = await supabase.auth.updateUser({
-      data: {
-        full_name: name
-      }
-    });
-
-    profileMessage.textContent = error
-      ? "Error: " + error.message
-      : "Perfil actualizado correctamente.";
-  });
-
-  artistProfile.addEventListener("click", function () {
-    profileMessage.textContent =
-      "Próximamente podrás configurar tu perfil de artista.";
-  });
-
-  logoutButton.addEventListener("click", async function () {
-    const { error } = await supabase.auth.signOut();
-
-    if (error) {
-      profileMessage.textContent = "Error: " + error.message;
-      return;
-    }
-
-    profileSection.style.display = "none";
-    authModal.style.display = "flex";
-
-    setMode("login");
-    message("Sesión cerrada correctamente.");
-  });
-
-  supabase.auth.onAuthStateChange(function (event) {
-    if (event === "SIGNED_OUT") {
-      profileSection.style.display = "none";
-    }
-  });
-
-  authModal.style.display = "none";
-  profileSection.style.display = "none";
-
-  setMode("login");
-
-});
-</script>
-     
-
-    profileSection.style.display = "none";
-    authModal.style.display = "flex";
-    message("Sesión cerrada correctamente.");  
-   setMode("login");
-  });
-
-  showRegister.addEventListener("click", function () {
-    setMode("register");
-  });
-
-  authForm.addEventListener("submit", async function (event) {
-    event.preventDefault();
-
-    const email = authEmail.value.trim();
-    const password = authPassword.value;
-
-    authSubmit.disabled = true;
-    message("Procesando...");
-
-    try {
-      if (mode === "register") {
-        const name = authName.value.trim();
-
-        const { data, error } = await supabase.auth.signUp({
-          email: email,
-          password: password,
-          options: {
-            data: { full_name: name }
-          }
-        });
-
-        if (error) throw error;
-
-        if (data.session) {
-          message("¡Cuenta creada! Ya puedes entrar a VANLUC.");
-        } else {
-          message("¡Registro enviado! Revisa tu correo para confirmar la cuenta.");
+      authModal.addEventListener("click", function (event) {
+        if (event.target === authModal) {
+          closeAuth();
         }
-      } else {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: email,
-          password: password
-        });
-
-        if (error) throw error;
-
-        message("¡Bienvenido a VANLUC MUSIC!");
-        authModal.style.display = "none";
-      }
-    } catch (error) {
-      message("Error: " + error.message);
-    } finally {
-      authSubmit.disabled = false;
-    }
-  });
-
-  forgotPassword.addEventListener("click", async function () {
-    const email = authEmail.value.trim();
-
-    if (!email) {
-      message("Escribe tu correo electrónico primero.");
-      return;
-    }
-
-    try {
-      const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: window.location.origin + window.location.pathname
       });
 
-      if (error) throw error;
+      authForm.addEventListener("submit", async function (event) {
+        event.preventDefault();
 
-      message("Revisa tu correo para restablecer tu contraseña.");
-    } catch (error) {
-      message("Error: " + error.message);
-    }
-  });
+        const email = authEmail.value.trim();
+        const password = authPassword.value;
+        const name = authName.value.trim();
 
-  supabase.auth.onAuthStateChange(function (event, session) {
-    if (event === "SIGNED_OUT") {
-      message("Has cerrado sesión.");
-    }
-  });
+        if (!email || !password) {
+          setMessage(authMessage, "Completa el correo y la contraseña.");
+          return;
+        }
 
-  setMode("login");
-});
-</script>
+        if (mode === "register" && !name) {
+          setMessage(authMessage, "Escribe tu nombre para crear la cuenta.");
+          return;
+        }
+
+        if (password.length < 6) {
+          setMessage(
+            authMessage,
+            "La contraseña debe tener al menos 6 caracteres."
+          );
+          return;
+        }
+
+        authSubmit.disabled = true;
+        setMessage(authMessage, "Procesando...");
+
+        try {
+          if (mode === "register") {
+            const { data, error } = await supabaseClient.auth.signUp({
+              email: email,
+              password: password,
+              options: {
+                emailRedirectTo: window.location.href,
+                data: {
+                  full_name: name,
+                  is_artist: false
+                }
+              }
+            });
+
+            if (error) throw error;
+
+            if (data.session) {
+              setMessage(
+                authMessage,
+                "¡Cuenta creada! Ya puedes entrar a VANLUC."
+              );
+            } else {
+              setMessage(
+                authMessage,
+                "¡Registro enviado! Revisa tu correo y confirma tu cuenta."
+              );
+            }
+
+          } else {
+            const { data, error } =
+              await supabaseClient.auth.signInWithPassword({
+                email: email,
+                password: password
+              });
+
+            if (error) throw error;
+
+            await updateProfileView(data.session);
+            closeAuth();
+            showSection("profileSection");
+            alert("¡Bienvenido a VANLUC MUSIC!");
+          }
+
+        } catch (error) {
+          setMessage(authMessage, "Error: " + error.message);
+        } finally {
+          authSubmit.disabled = false;
+        }
+      });
+
+      forgotPassword.addEventListener("click", async function () {
+        const email = authEmail.value.trim();
+
+        if (!email) {
+          setMessage(
+            authMessage,
+            "Primero escribe tu correo electrónico."
+          );
+          return;
+        }
+
+        setMessage(authMessage, "Enviando solicitud...");
+
+        try {
+          const { error } =
+            await supabaseClient.auth.resetPasswordForEmail(email, {
+              redirectTo: window.location.href
+            });
+
+          if (error) throw error;
+
+          setMessage(
+            authMessage,
+            "Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña."
+          );
+
+        } catch (error) {
+          setMessage(authMessage, "Error: " + error.message);
+        }
+      });
+
+      document.getElementById("saveProfile").addEventListener(
+        "click",
+        async function () {
+          const name = profileName.value.trim();
+
+          if (!name) {
+            setMessage(profileMessage, "Escribe tu nombre.");
+            return;
+          }
+
+          if (!currentSession) {
+            setMessage(profileMessage, "Inicia sesión para guardar tu perfil.");
+            return;
+          }
+
+          setMessage(profileMessage, "Guardando perfil...");
+
+          try {
+            const { data, error } = await supabaseClient.auth.updateUser({
+              data: {
+                full_name: name,
+                is_artist: artistProfile.checked
+              }
+            });
+
+            if (error) throw error;
+
+            await updateProfileView({
+              user: data.user
+            });
+
+            setMessage(profileMessage, "¡Tu perfil fue actualizado!");
+
+          } catch (error) {
+            setMessage(
+              profileMessage,
+              "No se pudo guardar: " + error.message
+            );
+          }
+        }
+      );
+
+      document.getElementById("logoutButton").addEventListener(
+        "click",
+        async function () {
+          const { error } = await supabaseClient.auth.signOut();
+
+          if (error) {
+            alert("No se pudo cerrar sesión: " + error.message);
+            return;
+          }
+
+          currentSession = null;
+          closeAuth();
+          showSection("homeSection");
+          alert("Has cerrado sesión.");
+        }
+      );
+
+      document.querySelectorAll("[data-section]").forEach(
+        function (button) {
+          button.addEventListener("click", function () {
+            showSection(button.dataset.section);
+          });
+        }
+      );
+
+      document.getElementById("exploreButton").addEventListener(
+        "click",
+        function () {
+          showSection("discoverSection");
+        }
+      );
+
+      document.getElementById("createRoomButton").addEventListener(
+        "click",
+        function () {
+          setMessage(
+            document.getElementById("roomMessage"),
+            "Las salas musicales estarán disponibles en una próxima actualización."
+          );
+        }
+      );
+
+      document.getElementById("searchInput").addEventListener(
+        "input",
+        function () {
+          const query = this.value.trim().toLowerCase();
+          const result = document.getElementById("discoverResults");
+
+          if (query.length === 0) {
+            result.innerHTML =
+              '<div class="card"><h3>Artistas independientes</h3><p>Aquí construiremos el catálogo de artistas y canciones de VANLUC MUSIC.</p></div>';
+          } else {
+            result.innerHTML =
+              '<div class="card"><h3>Buscando: ' +
+              query.replace(/[&<>"']/g, "") +
+              '</h3><p>El catálogo musical se conectará en una próxima etapa.</p></div>';
+          }
+        }
+      );
+
+      supabaseClient.auth.getSession().then(async function (result) {
+        if (result.error) {
+          console.error("Error al consultar sesión:", result.error.message);
+          return;
+        }
+
+        if (result.data.session) {
+          await updateProfileView(result.data.session);
+        }
+      });
+
+      supabaseClient.auth.onAuthStateChange(
+        async function (event, session) {
+          currentSession = session;
+
+          if (session) {
+            await updateProfileView(session);
+          }
+
+          if (event === "SIGNED_OUT") {
+            showSection("homeSection");
+          }
+        }
+      );
+
+      setMode("login");
+      showSection("homeSection");
+
+    });
+  </script>
 
 </body>
 </html>
