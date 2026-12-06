@@ -319,7 +319,12 @@ document.addEventListener("DOMContentLoaded", function () {
     profileName.value = user.user_metadata.full_name || "";
     profileEmail.value = user.email || "";
   }
-
+profileButton.addEventListener("click", async function () {
+  authModal.style.display = "none";
+  profileSection.style.display = "block";
+  await loadProfile();
+});
+   
   saveProfile.addEventListener("click", async function () {
     const name = profileName.value.trim();
 
