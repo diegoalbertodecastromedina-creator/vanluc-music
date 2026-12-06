@@ -320,10 +320,6 @@ document.addEventListener("DOMContentLoaded", function () {
     profileEmail.value = user.email || "";
   }
 
-  closeAuth.addEventListener("click", function () {
-    profileSection.style.display = "none";
-  });
-
   saveProfile.addEventListener("click", async function () {
     const name = profileName.value.trim();
 
