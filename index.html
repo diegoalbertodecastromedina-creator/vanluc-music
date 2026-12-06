@@ -303,7 +303,60 @@ document.addEventListener("DOMContentLoaded", function () {
   }
 
   showLogin.addEventListener("click", function () {
-    setMode("login");
+  const profileSection = document.getElementById("profileSection");
+  const profileName = document.getElementById("profileName");
+  const profileEmail = document.getElementById("profileEmail");
+  const saveProfile = document.getElementById("saveProfile");
+  const artistProfile = document.getElementById("artistProfile");
+  const logoutButton = document.getElementById("logoutButton");
+  const profileMessage = document.getElementById("profileMessage");
+
+  async function loadProfile() {
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) return;
+
+    profileName.value = user.user_metadata.full_name || "";
+    profileEmail.value = user.email || "";
+  }
+
+  profileButton.addEventListener("click", async function () {
+    profileSection.style.display = "block";
+    await loadProfile();
+  });
+
+  closeAuth.addEventListener("click", function () {
+    profileSection.style.display = "none";
+  });
+
+  saveProfile.addEventListener("click", async function () {
+    const name = profileName.value.trim();
+
+    const { error } = await supabase.auth.updateUser({
+      data: { full_name: name }
+    });
+
+    profileMessage.textContent = error
+      ? "Error: " + error.message
+      : "Perfil actualizado correctamente.";
+  });
+
+  artistProfile.addEventListener("click", function () {
+    profileMessage.textContent = "Próximamente podrás configurar tu perfil de artista.";
+  });
+
+  logoutButton.addEventListener("click", async function () {
+    const { error } = await supabase.auth.signOut();
+
+    if (error) {
+      profileMessage.textContent = error.message;
+      return;
+    }
+
+    profileSection.style.display = "none";
+    authModal.style.display = "flex";
+    message("Sesión cerrada correctamente.");  
+   setMode("login");
   });
 
   showRegister.addEventListener("click", function () {
