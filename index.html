@@ -229,27 +229,10 @@ function crearSala(){
     <p>Tu música. Tu universo.</p>
 
     <div style="display:flex; gap:10px; margin:20px 0;">
-      <button id="showLogin" type="button">Iniciar sesión</button>
-      <button id="showRegister" type="button">Crear cuenta</button>
-    </div>
 
-    <form id="authForm">
-      <input id="authName" type="text" placeholder="Tu nombre" style="display:none; width:100%; padding:12px; margin:8px 0; box-sizing:border-box;">
-
-      <input id="authEmail" type="email" placeholder="Correo electrónico" required style="width:100%; padding:12px; margin:8px 0; box-sizing:border-box;">
-
-      <input id="authPassword" type="password" placeholder="Contraseña (mínimo 8 caracteres)" minlength="8" required style="width:100%; padding:12px; margin:8px 0; box-sizing:border-box;">
-
-      <button id="authSubmit" type="submit" style="width:100%; padding:13px; margin-top:15px; background:#C87D55; color:#111; border:0; border-radius:8px; font-weight:bold;">Entrar</button>
-    </form>
-
-    <button id="forgotPassword" type="button" style="margin-top:15px; background:none; color:#C87D55; border:0;">Olvidé mi contraseña</button>
-
-    <p id="authMessage" style="font-size:13px;"></p>
-  </div>
-</div>
 <script>
 document.addEventListener("DOMContentLoaded", function () {
+
   const supabase = window.vanlucSupabase;
 
   const authModal = document.getElementById("authModal");
@@ -267,8 +250,16 @@ document.addEventListener("DOMContentLoaded", function () {
   const forgotPassword = document.getElementById("forgotPassword");
   const authMessage = document.getElementById("authMessage");
 
+  const profileSection = document.getElementById("profileSection");
+  const profileName = document.getElementById("profileName");
+  const profileEmail = document.getElementById("profileEmail");
+  const saveProfile = document.getElementById("saveProfile");
+  const artistProfile = document.getElementById("artistProfile");
+  const logoutButton = document.getElementById("logoutButton");
+  const profileMessage = document.getElementById("profileMessage");
+
   if (!supabase) {
-    authMessage.textContent = "No se pudo conectar con el servicio. Recarga la página.";
+    authMessage.textContent = "Error de conexión con Supabase.";
     return;
   }
 
@@ -281,55 +272,161 @@ document.addEventListener("DOMContentLoaded", function () {
   function setMode(newMode) {
     mode = newMode;
     authForm.reset();
+
     authName.style.display = mode === "register" ? "block" : "none";
     authName.required = mode === "register";
+
     authPassword.style.display = "block";
     authPassword.required = true;
-    authSubmit.textContent = mode === "register" ? "Crear cuenta" : "Entrar";
-    forgotPassword.style.display = mode === "login" ? "inline-block" : "none";
-    message(mode === "register" ? "Completa tus datos para registrarte." : "Ingresa a tu cuenta VANLUC.");
+
+    authSubmit.textContent =
+      mode === "register" ? "Crear cuenta" : "Entrar";
+
+    forgotPassword.style.display =
+      mode === "login" ? "inline-block" : "none";
+
+    message(
+      mode === "register"
+        ? "Completa tus datos para registrarte."
+        : "Ingresa a tu cuenta VANLUC."
+    );
+  }
+
+  async function loadProfile() {
+    const { data, error } = await supabase.auth.getUser();
+
+    if (error || !data.user) {
+      profileMessage.textContent = "No se pudo cargar el perfil.";
+      return;
+    }
+
+    profileName.value =
+      data.user.user_metadata?.full_name || "";
+
+    profileEmail.value = data.user.email || "";
   }
 
   if (profileButton) {
-    profileButton.addEventListener("click", function () {
-      authModal.style.display = "flex";
+    profileButton.removeAttribute("onclick");
+
+    profileButton.addEventListener("click", async function () {
+      const { data } = await supabase.auth.getSession();
+
+      if (data.session) {
+        authModal.style.display = "none";
+        profileSection.style.display = "block";
+        await loadProfile();
+      } else {
+        profileSection.style.display = "none";
+        authModal.style.display = "flex";
+        setMode("login");
+      }
     });
   }
 
-  if (closeAuth) {
-    closeAuth.addEventListener("click", function () {
-      authModal.style.display = "none";
-    });
-  }
+  closeAuth.addEventListener("click", function () {
+    authModal.style.display = "none";
+  });
 
   showLogin.addEventListener("click", function () {
-  const profileSection = document.getElementById("profileSection");
-  const profileName = document.getElementById("profileName");
-  const profileEmail = document.getElementById("profileEmail");
-  const saveProfile = document.getElementById("saveProfile");
-  const artistProfile = document.getElementById("artistProfile");
-  const logoutButton = document.getElementById("logoutButton");
-  const profileMessage = document.getElementById("profileMessage");
+    setMode("login");
+  });
 
-  async function loadProfile() {
-    const { data: { user } } = await supabase.auth.getUser();
+  showRegister.addEventListener("click", function () {
+    setMode("register");
+  });
 
-    if (!user) return;
+  authForm.addEventListener("submit", async function (event) {
+    event.preventDefault();
 
-    profileName.value = user.user_metadata.full_name || "";
-    profileEmail.value = user.email || "";
-  }
-profileButton.addEventListener("click", async function () {
-  authModal.style.display = "none";
-  profileSection.style.display = "block";
-  await loadProfile();
-});
-   
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    authSubmit.disabled = true;
+    message("Procesando...");
+
+    try {
+      if (mode === "register") {
+        const name = authName.value.trim();
+
+        const { data, error } = await supabase.auth.signUp({
+          email: email,
+          password: password,
+          options: {
+            data: {
+              full_name: name
+            }
+          }
+        });
+
+        if (error) throw error;
+
+        if (data.session) {
+          message("¡Cuenta creada correctamente!");
+          authModal.style.display = "none";
+        } else {
+          message("Registro enviado. Revisa tu correo para confirmar.");
+        }
+
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+        if (error) throw error;
+
+        message("¡Bienvenido a VANLUC MUSIC!");
+        authModal.style.display = "none";
+        profileSection.style.display = "none";
+      }
+
+    } catch (error) {
+      message("Error: " + error.message);
+
+    } finally {
+      authSubmit.disabled = false;
+    }
+  });
+
+  forgotPassword.addEventListener("click", async function () {
+    const email = authEmail.value.trim();
+
+    if (!email) {
+      message("Escribe tu correo electrónico primero.");
+      return;
+    }
+
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(
+        email,
+        {
+          redirectTo:
+            window.location.origin + window.location.pathname
+        }
+      );
+
+      if (error) throw error;
+
+      message("Revisa tu correo para restablecer tu contraseña.");
+
+    } catch (error) {
+      message("Error: " + error.message);
+    }
+  });
+
   saveProfile.addEventListener("click", async function () {
     const name = profileName.value.trim();
 
+    if (!name) {
+      profileMessage.textContent = "Escribe tu nombre.";
+      return;
+    }
+
     const { error } = await supabase.auth.updateUser({
-      data: { full_name: name }
+      data: {
+        full_name: name
+      }
     });
 
     profileMessage.textContent = error
@@ -338,16 +435,38 @@ profileButton.addEventListener("click", async function () {
   });
 
   artistProfile.addEventListener("click", function () {
-    profileMessage.textContent = "Próximamente podrás configurar tu perfil de artista.";
+    profileMessage.textContent =
+      "Próximamente podrás configurar tu perfil de artista.";
   });
 
   logoutButton.addEventListener("click", async function () {
     const { error } = await supabase.auth.signOut();
 
     if (error) {
-      profileMessage.textContent = error.message;
+      profileMessage.textContent = "Error: " + error.message;
       return;
     }
+
+    profileSection.style.display = "none";
+    authModal.style.display = "flex";
+
+    setMode("login");
+    message("Sesión cerrada correctamente.");
+  });
+
+  supabase.auth.onAuthStateChange(function (event) {
+    if (event === "SIGNED_OUT") {
+      profileSection.style.display = "none";
+    }
+  });
+
+  authModal.style.display = "none";
+  profileSection.style.display = "none";
+
+  setMode("login");
+
+});
+</script>
 
     profileSection.style.display = "none";
     authModal.style.display = "flex";
