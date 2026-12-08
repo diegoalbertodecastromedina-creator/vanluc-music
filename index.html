@@ -1003,40 +1003,39 @@ setMessage(profileMessage, "¡Tu perfil fue actualizado!");
     });
     // Abrir perfil artístico
 document.getElementById("viewArtistProfile").addEventListener("click", async function () {
-    
+  alert("PASO 1: El botón responde");
+
   if (!currentSession) {
-    alert("Inicia sesión para ver tu perfil artístico.");
+    alert("No hay sesión iniciada");
     return;
   }
 
+  alert("PASO 2: Sesión detectada");
+
   const { data, error } = await supabaseClient
     .from("artist_profiles")
-    .select("artist_name, avatar_url")
+    .select("artist_name")
     .eq("user_id", currentSession.user.id)
     .maybeSingle();
 
   if (error) {
-    alert("Error al cargar el perfil: " + error.message);
+    alert("ERROR SUPABASE: " + error.message);
     return;
   }
 
   if (!data) {
-    alert("Primero debes registrarte como artista.");
+    alert("No se encontró el perfil artístico");
     return;
   }
 
-  document.getElementById("publicArtistName").textContent =
-    data.artist_name || "Artista VANLUC";
+  alert("PASO 3: Artista encontrado: " + data.artist_name);
 
   document.getElementById("profileSection").classList.add("hidden");
-document.getElementById("artistPublicSection").classList.remove("hidden");
-});
+  document.getElementById("artistPublicSection").classList.remove("hidden");
 
-// Volver al perfil personal
-document.getElementById("backToProfile").addEventListener("click", function () {
-  showSection("profileSection");
+  alert("PASO 4: Perfil abierto");
 });
-  </script>
+    </script>
 
 </body>
 </html>
