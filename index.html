@@ -812,7 +812,7 @@ const { error: profileError } = await supabaseClient
   .from("profiles")
   .upsert({
     user_id: data.user.id,
-    nombre_para_mostrar: name
+    display_name: name
   }, {
     onConflict: "user_id"
   });
