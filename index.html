@@ -623,20 +623,37 @@
       }
 
       async function updateProfileView(session) {
-        currentSession = session;
+  currentSession = session;
 
-        if (session && session.user) {
-          const user = session.user;
-          const metadata = user.user_metadata || {};
+  if (session && session.user) {
+    const user = session.user;
+    const metadata = user.user_metadata || {};
 
-          profileName.value = metadata.full_name || "";
-          profileEmail.value = user.email || "";
-          artistProfile.checked = metadata.is_artist === true;
-        } else {
-          profileName.value = "";
-          profileEmail.value = "";
-          artistProfile.checked = false;
-        }
+    profileName.value = metadata.full_name || "";
+    profileEmail.value = user.email || "";
+    artistProfile.checked = metadata.is_artist === true;
+
+    artistName.value = "";
+
+    if (artistProfile.checked) {
+      const { data, error } = await supabaseClient
+        .from("artist_profiles")
+        .select("artist_name")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error) {
+        console.error("Error cargando nombre artístico:", error);
+      } else if (data) {
+        artistName.value = data.artist_name || "";
+      }
+    }
+  } else {
+    profileName.value = "";
+    profileEmail.value = "";
+    artistProfile.checked = false;
+    artistName.value = "";
+  }
       }
 
       showLogin.addEventListener("click", function () {
