@@ -844,9 +844,15 @@ if (profileError) throw profileError;
 
 // Registrar al usuario como artista si marcó la opción
 if (artistProfile.checked) {
+  console.log("NOMBRE ARTÍSTICO:", artistName);
   const { error: artistError } = await supabaseClient
-    .from("artist_profiles")
-.upsert({
+        .from("artist_profiles")
+    .upsert({
+      user_id: data.user.id,
+      artist_name: artistName
+    }, {
+      onConflict: "user_id"
+    });
   user_id: data.user.id,
   artist_name: artistName
 }, {
