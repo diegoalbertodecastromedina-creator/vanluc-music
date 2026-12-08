@@ -1034,40 +1034,7 @@ document.getElementById("backToProfile").addEventListener("click", function () {
       showSection("homeSection");
 
     });
-    // Abrir perfil artístico
-document.getElementById("viewArtistProfile").addEventListener("click", async function () {
-  alert("PASO 1: El botón responde");
 
-  if (!currentSession) {
-    alert("No hay sesión iniciada");
-    return;
-  }
-
-  alert("PASO 2: Sesión detectada");
-
-  const { data, error } = await supabaseClient
-    .from("artist_profiles")
-    .select("artist_name")
-    .eq("user_id", currentSession.user.id)
-    .maybeSingle();
-
-  if (error) {
-    alert("ERROR SUPABASE: " + error.message);
-    return;
-  }
-
-  if (!data) {
-    alert("No se encontró el perfil artístico");
-    return;
-  }
-
-  alert("PASO 3: Artista encontrado: " + data.artist_name);
-
-  document.getElementById("profileSection").classList.add("hidden");
-  document.getElementById("artistPublicSection").classList.remove("hidden");
-
-  alert("PASO 4: Perfil abierto");
-});
     </script>
 
 </body>
