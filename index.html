@@ -1028,7 +1028,8 @@ document.getElementById("viewArtistProfile").addEventListener("click", async fun
   document.getElementById("publicArtistName").textContent =
     data.artist_name || "Artista VANLUC";
 
-  showSection("artistPublicSection");
+  document.getElementById("profileSection").classList.add("hidden");
+document.getElementById("artistPublicSection").classList.remove("hidden");
 });
 
 // Volver al perfil personal
