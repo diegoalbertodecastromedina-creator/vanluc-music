@@ -683,7 +683,7 @@
         const email = authEmail.value.trim();
         const password = authPassword.value;
         const name = authName.value.trim();
-
+const artistName = document.getElementById("artistName").value.trim();
         if (!email || !password) {
           setMessage(authMessage, "Completa el correo y la contraseña.");
           return;
