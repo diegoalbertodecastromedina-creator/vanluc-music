@@ -996,7 +996,40 @@ setMessage(profileMessage, "¡Tu perfil fue actualizado!");
           }
         }
       );
+// Abrir perfil artístico
+document.getElementById("viewArtistProfile").addEventListener("click", async function () {
+  if (!currentSession) {
+    alert("Inicia sesión para ver tu perfil artístico.");
+    return;
+  }
 
+  const { data, error } = await supabaseClient
+    .from("artist_profiles")
+    .select("artist_name")
+    .eq("user_id", currentSession.user.id)
+    .maybeSingle();
+
+  if (error) {
+    alert("Error al cargar el perfil: " + error.message);
+    return;
+  }
+
+  if (!data) {
+    alert("Primero debes registrarte como artista.");
+    return;
+  }
+
+  document.getElementById("publicArtistName").textContent =
+    data.artist_name || "Artista VANLUC";
+
+  document.getElementById("profileSection").classList.add("hidden");
+  document.getElementById("artistPublicSection").classList.remove("hidden");
+});
+
+// Volver al perfil personal
+document.getElementById("backToProfile").addEventListener("click", function () {
+  showSection("profileSection");
+});
       setMode("login");
       showSection("homeSection");
 
