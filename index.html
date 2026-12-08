@@ -831,7 +831,7 @@ if (artistProfile.checked) {
     .from("artist_profiles")
 .upsert({
   user_id: data.user.id,
-  artist_name: name
+  artist_name: artistName
 }, {
   onConflict: "user_id"
 });
