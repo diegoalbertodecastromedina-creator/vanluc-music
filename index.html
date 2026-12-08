@@ -823,11 +823,12 @@ if (profileError) throw profileError;
 if (artistProfile.checked) {
   const { error: artistError } = await supabaseClient
     .from("artist_profiles")
-    .upsert({
-      user_id: data.user.id
-    }, {
-      onConflict: "user_id"
-    });
+.upsert({
+  user_id: data.user.id,
+  artist_name: name
+}, {
+  onConflict: "user_id"
+});
 
   if (artistError) throw artistError;
 }
