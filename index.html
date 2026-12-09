@@ -561,10 +561,19 @@ document.addEventListener("DOMContentLoaded", () => {
     if(error){console.warn(error.message);return}
     if(data.session)await updateProfileView(data.session);
   });
-supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+supabaseClient.auth.onAuthStateChange((event,session)=>{
   currentSession=session;
-  if(session)await updateProfileView(session);
-  if(event==="SIGNED_OUT")showSection("homeSection");
+
+  if(event==="SIGNED_OUT"){
+    showSection("homeSection");
+    return;
+  }
+
+  if(session){
+    setTimeout(async()=>{
+      await updateProfileView(session);
+    },0);
+  }
 });
 </script>
 </body>
