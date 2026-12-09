@@ -3,66 +3,192 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080A08">
+<meta name="theme-color" content="#07090D">
 <title>VANLUC MUSIC</title>
 <style>
-:root{--bg:#080A08;--panel:#111510;--panel2:#171D14;--yellow:#E7FF00;--yellow2:#B8D000;--text:#F4F5EE;--muted:#9BA18F;--line:#303827;--metal:#B8C0B2;--danger:#ff6868}
+:root{
+  --bg:#07090D;
+  --panel:#10141D;
+  --panel2:#151B27;
+  --yellow:#FFD500;
+  --yellow-soft:#FFF07A;
+  --blue:#087BFF;
+  --blue-bright:#43C8FF;
+  --blue-white:#EAFBFF;
+  --text:#F5F7FC;
+  --muted:#A4AEC0;
+  --line:#28364A;
+  --danger:#FF6868;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(ellipse at 50% -15%,#263016 0%,#080A08 48%);color:var(--text);font-family:Arial,Helvetica,sans-serif;padding-bottom:94px;min-height:100vh}
-button,input,textarea{font:inherit}button{cursor:pointer}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;padding-bottom:96px;color:var(--text);
+  font-family:Arial,Helvetica,sans-serif;
+  background:
+    radial-gradient(ellipse at 50% -20%,#14284b 0%,transparent 42%),
+    radial-gradient(ellipse at 100% 50%,#0b1830 0%,transparent 35%),
+    var(--bg);
+}
+button,input,textarea{font:inherit}
+button{cursor:pointer;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:not-allowed}
-.header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid var(--line);background:rgba(8,10,8,.94);position:sticky;top:0;z-index:20;backdrop-filter:blur(14px)}
-.logo{font-size:24px;font-weight:1000;letter-spacing:4px;color:var(--yellow);text-shadow:0 0 18px #dfff0050}
-.logo small{display:block;font-size:8px;letter-spacing:5px;color:var(--metal);font-weight:700;margin-top:2px}
-.profile-button,.secondary-button{background:transparent;color:var(--yellow);border:1px solid var(--yellow);border-radius:7px;padding:10px 14px;font-weight:800}
-main{max-width:940px;margin:auto;padding:18px}
-.hero{position:relative;overflow:hidden;text-align:center;padding:42px 18px 34px;border:1px solid #65721c;border-radius:18px;background:linear-gradient(145deg,#202817,#0d100b 65%);box-shadow:inset 0 0 45px #dfff0009,0 15px 45px #0008;margin:10px 0 26px}
-.hero:before,.hero:after{content:"";position:absolute;width:180px;height:2px;background:var(--yellow);box-shadow:0 0 15px var(--yellow);transform:rotate(-35deg);opacity:.6}
-.hero:before{top:30px;left:-55px}.hero:after{right:-55px;bottom:30px}
-.hero h1{font-size:clamp(30px,8vw,48px);letter-spacing:5px;margin:0;color:var(--yellow);text-shadow:0 0 24px #dfff0040}
-.hero p{color:#c4c9ba;line-height:1.6;max-width:540px;margin:14px auto 22px}
-.section{margin:26px 0}.section h2{font-size:20px;color:var(--yellow);letter-spacing:1px;margin:0 0 15px}
-.card,.profile-box{background:linear-gradient(145deg,#171d14,#0e110d);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:14px}
-.card h3{margin:0 0 9px}.card p,.muted{color:var(--muted);line-height:1.55}
-.primary-button{position:relative;overflow:hidden;background:linear-gradient(110deg,#f4ff5a,var(--yellow) 45%,#b6c900);color:#090b05;border:1px solid #f7ff9c;border-radius:7px;padding:13px 19px;font-weight:1000;letter-spacing:1px;box-shadow:0 0 18px #dfff0030,inset 0 1px #fff8;transition:.18s}
-.primary-button:before{content:"";position:absolute;top:-40%;left:-35%;width:22%;height:180%;background:#fff9;transform:skewX(-25deg);transition:.35s}
-.primary-button:active{transform:scale(.97);filter:hue-rotate(35deg);box-shadow:0 0 26px var(--yellow)}
-.primary-button:active:before{left:120%}
-.enter-button{min-width:180px;clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);border-radius:0;padding:16px 30px;letter-spacing:4px}
-.field,.search-input,textarea{width:100%;background:#090c08;color:var(--text);border:1px solid #465035;border-radius:8px;padding:13px;margin:7px 0 15px;outline:none}
-.field:focus,.search-input:focus,textarea:focus{border-color:var(--yellow);box-shadow:0 0 0 2px #dfff001b}
-label{color:#dce2d1;font-size:14px}
+.header{
+  height:72px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 18px;border-bottom:1px solid #24344b;
+  background:rgba(7,9,13,.96);position:sticky;top:0;z-index:20;
+  backdrop-filter:blur(16px)
+}
+.logo{font-size:25px;font-weight:1000;letter-spacing:4px;color:var(--yellow);text-shadow:0 0 18px #ffd50045}
+.logo small{display:block;font-size:8px;letter-spacing:5px;color:#8cbfff;font-weight:800;margin-top:2px}
+main{max-width:960px;margin:auto;padding:18px}
+.hero{
+  position:relative;overflow:hidden;text-align:center;padding:48px 18px 38px;
+  border:1px solid #285aa0;border-radius:20px;
+  background:linear-gradient(145deg,#111e35 0%,#0b101a 55%,#111624 100%);
+  box-shadow:inset 0 0 55px #087bff12,0 18px 50px #0009;margin:10px 0 28px
+}
+.hero:before,.hero:after{content:"";position:absolute;height:2px;width:210px;background:linear-gradient(90deg,transparent,var(--blue-bright),transparent);box-shadow:0 0 16px var(--blue);opacity:.85}
+.hero:before{top:30px;left:-65px;transform:rotate(-32deg)}
+.hero:after{right:-65px;bottom:30px;transform:rotate(-32deg)}
+.hero h1{font-size:clamp(32px,8vw,52px);letter-spacing:5px;margin:15px 0 0;color:var(--yellow);text-shadow:0 0 22px #ffd50040}
+.hero p{color:#c3d0e5;line-height:1.65;max-width:560px;margin:14px auto 24px}
+.section{margin:28px 0}
+.section h2{font-size:20px;color:var(--yellow);letter-spacing:1.5px;margin:0 0 15px}
+.card,.profile-box{
+  background:linear-gradient(145deg,#151d2b,#0d111a);
+  border:1px solid var(--line);border-radius:15px;padding:19px;margin-bottom:14px;
+  box-shadow:0 12px 30px #0004
+}
+.card h3{margin:0 0 9px}
+.card p,.muted{color:var(--muted);line-height:1.6}
+.status-pill{display:inline-block;border:1px solid #267bd0;border-radius:30px;padding:6px 12px;color:#8fd8ff;font-size:11px;letter-spacing:1px;background:#087bff12}
+.primary-button,.secondary-button,.profile-button,.small-button{
+  position:relative;isolation:isolate;overflow:hidden;border-radius:8px;
+  padding:13px 18px;font-weight:900;letter-spacing:1px;
+  transition:transform .16s ease,box-shadow .16s ease,background .16s ease;
+}
+.primary-button{
+  color:#080a0e;border:1px solid #fff09a;
+  background:linear-gradient(115deg,#fff08a 0%,var(--yellow) 45%,#e8a900 100%);
+  box-shadow:0 0 13px #ffd50035,inset 0 1px #fff9
+}
+.secondary-button,.profile-button,.small-button{
+  color:#d9efff;border:1px solid #287fd0;
+  background:linear-gradient(135deg,#12243b,#0b1422);
+  box-shadow:inset 0 0 14px #087bff12
+}
+.primary-button:hover,.secondary-button:hover,.profile-button:hover,.small-button:hover{
+  box-shadow:0 0 14px #087bff65,0 0 26px #087bff35,inset 0 0 12px #43c8ff20
+}
+.primary-button:active,.secondary-button:active,.profile-button:active,.small-button:active{
+  transform:scale(.96);filter:brightness(1.2)
+}
+.enter-button{
+  min-width:190px;padding:17px 34px;letter-spacing:4px;font-size:16px;
+  clip-path:polygon(8% 0,92% 0,100% 50%,92% 100%,8% 100%,0 50%);
+  border-radius:0;box-shadow:0 0 18px #ffd50045,0 0 35px #087bff30,inset 0 1px #fff
+}
+.field,.search-input,textarea{
+  width:100%;background:#090e18;color:var(--text);border:1px solid #344a68;
+  border-radius:8px;padding:13px;margin:7px 0 15px;outline:none
+}
+.field:focus,.search-input:focus,textarea:focus{border-color:var(--blue-bright);box-shadow:0 0 0 2px #087bff26}
+label{color:#dce7f7;font-size:14px}
 .message{color:var(--yellow);font-size:13px;line-height:1.5;min-height:18px;margin:10px 0}
-.bottom-nav{position:fixed;z-index:30;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;gap:3px;padding:9px 5px calc(9px + env(safe-area-inset-bottom));background:#090c08f2;border-top:1px solid #3c4827;backdrop-filter:blur(16px)}
-.bottom-nav button{flex:1;background:none;border:0;color:#89917d;padding:8px 2px;font-size:11px}
-.bottom-nav button.active{color:var(--yellow);text-shadow:0 0 12px #dfff0070}
+.bottom-nav{
+  position:fixed;z-index:30;bottom:0;left:0;width:100%;display:flex;justify-content:space-around;gap:3px;
+  padding:9px 5px calc(9px + env(safe-area-inset-bottom));
+  background:rgba(7,10,16,.97);border-top:1px solid #24466d;backdrop-filter:blur(18px)
+}
+.bottom-nav button{
+  flex:1;background:none;border:0;color:#8795aa;padding:8px 2px;font-size:11px;border-radius:8px
+}
+.bottom-nav button.active{color:var(--yellow);text-shadow:0 0 12px #ffd50070;background:#ffd5000b}
 .hidden{display:none!important}
-.modal{display:none;position:fixed;inset:0;z-index:60;background:#000e;align-items:center;justify-content:center;padding:18px;overflow:auto}
-.modal-content{width:100%;max-width:430px;background:#11160e;border:1px solid var(--yellow);border-radius:16px;padding:23px;box-shadow:0 0 35px #dfff0020;margin:auto}
+.modal{
+  display:none;position:fixed;inset:0;z-index:60;background:#000e;
+  align-items:center;justify-content:center;padding:18px;overflow:auto
+}
+.modal-content{
+  width:100%;max-width:440px;background:linear-gradient(145deg,#17243a,#0c111b);
+  border:1px solid var(--blue);border-radius:17px;padding:23px;
+  box-shadow:0 0 38px #087bff30;margin:auto
+}
 .modal-content h2{text-align:center;color:var(--yellow);letter-spacing:4px}
-.auth-tabs{display:flex;gap:9px;margin:18px 0}.auth-tabs button{flex:1;padding:11px;background:#20271a;color:#cbd2bf;border:1px solid #414b30;border-radius:7px}.auth-tabs button.selected{border-color:var(--yellow);color:var(--yellow)}
+.auth-tabs{display:flex;gap:9px;margin:18px 0}
+.auth-tabs button{flex:1;padding:11px;background:#18263a;color:#cbd8eb;border:1px solid #344d70;border-radius:7px}
+.auth-tabs button.selected{border-color:var(--yellow);color:var(--yellow);box-shadow:0 0 12px #ffd50025}
 .close-button{display:block;margin:16px auto 0;background:none;border:0;color:var(--muted)}
-.check-row{display:flex;gap:10px;align-items:center;margin:12px 0 18px}.check-row input{accent-color:var(--yellow);width:18px;height:18px}
-.player{border:1px solid #59651f;background:linear-gradient(145deg,#1b2413,#0b0e09);border-radius:16px;padding:17px;box-shadow:0 0 25px #dfff000c}
-.track-title{font-weight:900;font-size:18px;margin:8px 0 4px}.track-artist{color:var(--muted);font-size:13px}
-.visualizer{height:72px;display:flex;align-items:center;justify-content:center;gap:4px;margin:12px 0;overflow:hidden}
-.visualizer i{display:block;width:5px;height:8px;background:var(--yellow);border-radius:5px;box-shadow:0 0 9px #dfff0060;transition:height .08s}
+.check-row{display:flex;gap:10px;align-items:center;margin:12px 0 18px}
+.check-row input{accent-color:var(--yellow);width:18px;height:18px}
+.player{
+  border:1px solid #226ec0;background:linear-gradient(145deg,#14243a,#0a101b);
+  border-radius:17px;padding:18px;box-shadow:0 0 28px #087bff12
+}
+.track-title{font-weight:900;font-size:18px;margin:8px 0 4px}
+.track-artist{color:var(--muted);font-size:13px}
+.visualizer{height:76px;display:flex;align-items:center;justify-content:center;gap:4px;margin:12px 0;overflow:hidden}
+.visualizer i{display:block;width:5px;height:8px;background:linear-gradient(180deg,var(--blue-white),var(--blue));border-radius:5px;box-shadow:0 0 10px #168dff80;transition:height .08s}
 .visualizer.playing i{animation:wave .55s ease-in-out infinite alternate}
-.visualizer.playing i:nth-child(3n){animation-duration:.38s}.visualizer.playing i:nth-child(2n){animation-duration:.7s}
+.visualizer.playing i:nth-child(3n){animation-duration:.38s}
+.visualizer.playing i:nth-child(2n){animation-duration:.7s}
 @keyframes wave{from{height:7px}to{height:var(--h,45px)}}
-.timeline{display:flex;align-items:center;gap:9px;color:#aeb69f;font-size:11px}
+.timeline{display:flex;align-items:center;gap:9px;color:#aebbd0;font-size:11px}
 .timeline input{flex:1;accent-color:var(--yellow)}
 .player-controls{display:flex;justify-content:center;align-items:center;gap:17px;margin:12px 0}
-.player-controls button{background:none;border:0;color:var(--text);font-size:23px;padding:8px}
-.player-controls .play{background:var(--yellow);color:#090b05;border-radius:50%;width:54px;height:54px;font-size:22px;font-weight:900}
-.player-tools{display:flex;gap:8px;flex-wrap:wrap}.player-tools button{flex:1;min-width:110px}
+.player-controls button{background:none;border:0;color:var(--text);font-size:23px;padding:8px;border-radius:50%}
+.player-controls .play{background:var(--yellow);color:#090b05;width:56px;height:56px;font-size:22px;font-weight:900;box-shadow:0 0 18px #ffd50045}
+.player-tools{display:flex;gap:8px;flex-wrap:wrap}
+.player-tools button{flex:1;min-width:125px}
 .track-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .track-row:last-child{border-bottom:0}
-.small-button{background:#202719;color:var(--yellow);border:1px solid #4b5928;border-radius:7px;padding:8px 10px;font-size:12px}
-.artist-avatar{width:104px;height:104px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#3b481a,#10150b);border:2px solid var(--yellow);font-size:38px;margin:0 auto 12px;box-shadow:0 0 22px #dfff0020}
-.status-pill{display:inline-block;border:1px solid #64732b;border-radius:20px;padding:5px 10px;color:var(--yellow);font-size:11px}
+.artist-avatar{
+  width:108px;height:108px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(circle,#163d72,#101725);border:2px solid var(--blue-bright);
+  font-size:40px;margin:0 auto 12px;box-shadow:0 0 24px #087bff45
+}
 hr{border:0;border-top:1px solid var(--line);margin:20px 0}
-@media(min-width:700px){main{padding:25px}.hero{padding:60px 30px}.player{padding:22px}}
+
+/* Electric touch effect: appears only on functional buttons. */
+button.electric-button{isolation:isolate}
+button.electric-button::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  opacity:0;border-radius:inherit;
+  background:linear-gradient(110deg,transparent 15%,#ffffff80 48%,transparent 75%);
+  transform:translateX(-130%) skewX(-20deg)
+}
+button.electric-button.electric-active{
+  box-shadow:0 0 8px #eafcff,0 0 18px #168dff,0 0 34px #087bffb0,inset 0 0 16px #eafcff45!important;
+  filter:brightness(1.22)
+}
+button.electric-button.electric-active::after{
+  opacity:1;animation:electric-sweep .48s ease-out
+}
+@keyframes electric-sweep{to{transform:translateX(130%) skewX(-20deg);opacity:0}}
+.electric-spark{
+  position:absolute;z-index:5;pointer-events:none;width:2px;height:var(--spark-length,24px);
+  left:var(--x);top:var(--y);transform:rotate(var(--angle));transform-origin:50% 0;
+  background:linear-gradient(180deg,#fff,var(--blue-bright),#087bff,transparent);
+  filter:drop-shadow(0 0 4px #43c8ff) drop-shadow(0 0 8px #087bff);
+  animation:spark-burst .48s ease-out forwards
+}
+.electric-core{
+  position:absolute;z-index:4;pointer-events:none;left:var(--x);top:var(--y);
+  width:12px;height:12px;border-radius:50%;background:#fff;
+  box-shadow:0 0 5px #fff,0 0 12px #43c8ff,0 0 24px #087bff;
+  transform:translate(-50%,-50%) scale(.3);animation:core-flash .42s ease-out forwards
+}
+@keyframes spark-burst{
+  0%{opacity:1;transform:rotate(var(--angle)) scaleY(.2)}
+  35%{opacity:1;transform:rotate(var(--angle)) scaleY(1)}
+  100%{opacity:0;transform:rotate(var(--angle)) translateY(-13px) scaleY(.2)}
+}
+@keyframes core-flash{0%{opacity:1;transform:translate(-50%,-50%) scale(.3)}35%{opacity:1;transform:translate(-50%,-50%) scale(1.2)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.4)}}
+@media(min-width:700px){main{padding:26px}.hero{padding:65px 30px}.player{padding:23px}}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>
@@ -101,7 +227,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
       </div>
       <input id="audioFile" type="file" accept="audio/*" class="hidden">
       <audio id="audioPlayer" preload="metadata"></audio>
-      <p class="muted" id="playerMessage">Puedes probar ahora con un archivo MP3, M4A, WAV u otro formato compatible del teléfono.</p>
+      <p class="muted" id="playerMessage">Puedes probar con un archivo de audio compatible guardado en tu teléfono.</p>
     </div>
   </div>
   <div class="section"><h2>VANLUC PARTY</h2><div class="card"><h3>Escucha en comunidad</h3><p>La experiencia de salas compartidas está en preparación. La creación de salas conectadas se activará al desarrollar su sistema en tiempo real.</p><button class="secondary-button" data-section="roomsSection">VER SALAS</button></div></div>
@@ -170,7 +296,7 @@ hr{border:0;border-top:1px solid var(--line);margin:20px 0}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* Conexión existente de VANLUC. La clave publicable se conserva en el proyecto. */
+/* Se conserva la conexión publicable del proyecto VANLUC. */
 const VANLUC_URL = "https://reeoyzhrhhhbmwmncpwh.supabase.co";
 const VANLUC_KEY = "sb_publishable_oOQcpOIjZnO3Mupdtb1Bbw_Abj1voAe";
 if (!window.supabase || !window.supabase.createClient) {
@@ -186,10 +312,15 @@ document.addEventListener("DOMContentLoaded", () => {
     authMessage=$("authMessage"), profileName=$("profileName"), profileEmail=$("profileEmail"),
     artistProfile=$("artistProfile"), artistName=$("artistName"), artistBio=$("artistBio"),
     profileMessage=$("profileMessage"), audio=$("audioPlayer");
-  let mode="login", currentSession=null, currentTrackName="", currentTrackUrl=null, audioContext=null, analyser=null, sourceNode=null, visualFrame=null;
+  let mode="login", currentSession=null, currentTrackUrl=null, audioContext=null,
+      analyser=null, sourceNode=null, visualFrame=null;
 
   function message(el,txt){el.textContent=txt}
-  function formatTime(seconds){if(!Number.isFinite(seconds)||seconds<0)return "0:00";const m=Math.floor(seconds/60),s=Math.floor(seconds%60);return m+":"+String(s).padStart(2,"0")}
+  function formatTime(seconds){
+    if(!Number.isFinite(seconds)||seconds<0)return "0:00";
+    const m=Math.floor(seconds/60),s=Math.floor(seconds%60);
+    return m+":"+String(s).padStart(2,"0");
+  }
   function showSection(id){
     ["homeSection","discoverSection","roomsSection","profileSection","artistPublicSection"].forEach(section=>{
       $(section).classList.toggle("hidden",section!==id);
@@ -208,19 +339,22 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function openAuth(){authModal.style.display="flex";setMode("login")}
   function closeAuth(){authModal.style.display="none";message(authMessage,"")}
-  function toggleArtistFields(){ $("artistFields").classList.toggle("hidden",!artistProfile.checked); }
+  function toggleArtistFields(){$("artistFields").classList.toggle("hidden",!artistProfile.checked)}
   async function updateProfileView(session){
     currentSession=session;
-    if(!session?.user){profileName.value="";profileEmail.value="";artistProfile.checked=false;artistName.value="";artistBio.value="";toggleArtistFields();return}
+    if(!session?.user){
+      profileName.value="";profileEmail.value="";artistProfile.checked=false;
+      artistName.value="";artistBio.value="";toggleArtistFields();return;
+    }
     const user=session.user,meta=user.user_metadata||{};
     profileName.value=meta.full_name||"";profileEmail.value=user.email||"";
-    const {data:basic,error:basicError}=await supabaseClient.from("profiles").select("display_name").eq("user_id",user.id).maybeSingle();
+    const {data:basic,error:basicError}=await supabaseClient.from("profiles")
+      .select("display_name").eq("user_id",user.id).maybeSingle();
     if(!basicError&&basic?.display_name)profileName.value=basic.display_name;
-    const {data:artist,error:artistError}=await supabaseClient.from("artist_profiles").select("artist_name,bio").eq("user_id",user.id).maybeSingle();
-    artistProfile.checked=!!artist;
-    artistName.value=artist?.artist_name||"";
-    artistBio.value=artist?.bio||"";
-    toggleArtistFields();
+    const {data:artist,error:artistError}=await supabaseClient.from("artist_profiles")
+      .select("artist_name,bio").eq("user_id",user.id).maybeSingle();
+    artistProfile.checked=!!artist;artistName.value=artist?.artist_name||"";
+    artistBio.value=artist?.bio||"";toggleArtistFields();
     if(basicError)console.warn("No se pudo leer profiles:",basicError.message);
     if(artistError)console.warn("No se pudo leer artist_profiles:",artistError.message);
   }
@@ -232,29 +366,38 @@ document.addEventListener("DOMContentLoaded", () => {
   $("openProfileButton").addEventListener("click",async()=>{
     const {data,error}=await supabaseClient.auth.getSession();
     if(error){alert("No se pudo consultar tu sesión: "+error.message);return}
-    if(data.session){await updateProfileView(data.session);showSection("profileSection")}else openAuth();
+    if(data.session){await updateProfileView(data.session);showSection("profileSection")}
+    else openAuth();
   });
 
   authForm.addEventListener("submit",async e=>{
-    e.preventDefault();const email=authEmail.value.trim(),password=authPassword.value,name=authName.value.trim();
+    e.preventDefault();
+    const email=authEmail.value.trim(),password=authPassword.value,name=authName.value.trim();
     if(!email||!password){message(authMessage,"Completa el correo y la contraseña.");return}
     if(mode==="register"&&!name){message(authMessage,"Escribe tu nombre.");return}
     if(password.length<6){message(authMessage,"La contraseña debe tener al menos 6 caracteres.");return}
     authSubmit.disabled=true;message(authMessage,"Procesando...");
     try{
       if(mode==="register"){
-        const {data,error}=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.href,data:{full_name:name,is_artist:false}}});
+        const {data,error}=await supabaseClient.auth.signUp({
+          email,password,
+          options:{emailRedirectTo:window.location.href,data:{full_name:name,is_artist:false}}
+        });
         if(error)throw error;
         message(authMessage,data.session?"¡Cuenta creada! Ya puedes entrar.":"Registro enviado. Revisa tu correo y confirma la cuenta.");
       }else{
-        const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});if(error)throw error;
-        await updateProfileView(data.session);closeAuth();showSection("profileSection");alert("¡Bienvenido a VANLUC MUSIC!");
+        const {data,error}=await supabaseClient.auth.signInWithPassword({email,password});
+        if(error)throw error;
+        await updateProfileView(data.session);closeAuth();showSection("profileSection");
+        alert("¡Bienvenido a VANLUC MUSIC!");
       }
-    }catch(err){message(authMessage,"Error: "+err.message)}finally{authSubmit.disabled=false}
+    }catch(err){message(authMessage,"Error: "+err.message)}
+    finally{authSubmit.disabled=false}
   });
 
   $("forgotPassword").addEventListener("click",async()=>{
-    const email=authEmail.value.trim();if(!email){message(authMessage,"Primero escribe tu correo.");return}
+    const email=authEmail.value.trim();
+    if(!email){message(authMessage,"Primero escribe tu correo.");return}
     message(authMessage,"Enviando solicitud...");
     const {error}=await supabaseClient.auth.resetPasswordForEmail(email,{redirectTo:window.location.href});
     message(authMessage,error?"Error: "+error.message:"Si el correo está registrado, recibirás instrucciones.");
@@ -270,21 +413,23 @@ document.addEventListener("DOMContentLoaded", () => {
     try{
       const {data,error}=await supabaseClient.auth.updateUser({data:{full_name:name,is_artist:artistProfile.checked}});
       if(error)throw error;
-      const {error:profileError}=await supabaseClient.from("profiles").upsert({user_id:data.user.id,display_name:name},{onConflict:"user_id"});
+      const {error:profileError}=await supabaseClient.from("profiles")
+        .upsert({user_id:data.user.id,display_name:name},{onConflict:"user_id"});
       if(profileError)throw profileError;
       if(artistProfile.checked){
-        const {error:artistError}=await supabaseClient.from("artist_profiles").upsert({user_id:data.user.id,artist_name:artist,bio:bio||null},{onConflict:"user_id"});
+        const {error:artistError}=await supabaseClient.from("artist_profiles")
+          .upsert({user_id:data.user.id,artist_name:artist,bio:bio||null},{onConflict:"user_id"});
         if(artistError)throw artistError;
-      }else{
-        /* No se elimina el perfil artístico automáticamente: evita borrar datos por accidente. */
       }
-      currentSession={...currentSession,user:data.user};message(profileMessage,"¡Tu perfil fue actualizado correctamente!");
+      currentSession={...currentSession,user:data.user};
+      message(profileMessage,"¡Tu perfil fue actualizado correctamente!");
     }catch(err){message(profileMessage,"No se pudo guardar: "+err.message)}
   });
 
   $("viewArtistProfile").addEventListener("click",async()=>{
     if(!currentSession){alert("Inicia sesión para ver tu perfil artístico.");return}
-    const {data,error}=await supabaseClient.from("artist_profiles").select("artist_name,bio").eq("user_id",currentSession.user.id).maybeSingle();
+    const {data,error}=await supabaseClient.from("artist_profiles")
+      .select("artist_name,bio").eq("user_id",currentSession.user.id).maybeSingle();
     if(error){alert("Error al cargar el perfil: "+error.message);return}
     if(!data){alert("Primero regístrate como artista y guarda tu perfil.");return}
     $("publicArtistName").textContent=data.artist_name||"Artista VANLUC";
@@ -293,70 +438,134 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   $("backToProfile").addEventListener("click",()=>showSection("profileSection"));
   $("logoutButton").addEventListener("click",async()=>{
-    const {error}=await supabaseClient.auth.signOut();if(error){alert("No se pudo cerrar sesión: "+error.message);return}
+    const {error}=await supabaseClient.auth.signOut();
+    if(error){alert("No se pudo cerrar sesión: "+error.message);return}
     currentSession=null;closeAuth();showSection("homeSection");alert("Sesión cerrada.");
   });
 
   document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>showSection(b.dataset.section)));
   $("exploreButton").addEventListener("click",()=>showSection("discoverSection"));
   $("createRoomButton").addEventListener("click",()=>message($("roomMessage"),"La creación de salas sincronizadas se habilitará en la siguiente etapa."));
-  $("searchInput").addEventListener("input",()=>{const q=$("searchInput").value.trim();$("discoverResults").textContent=q?"La búsqueda del catálogo se conectará cuando publiquemos los primeros artistas y canciones.":""});
+  $("searchInput").addEventListener("input",()=>{
+    const q=$("searchInput").value.trim();
+    $("discoverResults").textContent=q?"La búsqueda del catálogo se conectará cuando publiquemos los primeros artistas y canciones.":"";
+  });
 
-  /* Reproductor local: permite escuchar un archivo del teléfono sin subirlo a internet. */
+  /* Reproductor local: selecciona un archivo del dispositivo y lo reproduce en esta sesión. */
   const visual=$("visualizer");
-  for(let i=0;i<34;i++){const bar=document.createElement("i");bar.style.setProperty("--h",(12+Math.random()*48)+"px");visual.appendChild(bar)}
-  function setPlayingUI(playing){visual.classList.toggle("playing",playing);$("playButton").textContent=playing?"Ⅱ":"▶";$("playButton").setAttribute("aria-label",playing?"Pausar":"Reproducir")}
+  for(let i=0;i<34;i++){
+    const bar=document.createElement("i");
+    bar.style.setProperty("--h",(12+Math.random()*48)+"px");visual.appendChild(bar);
+  }
+  function setPlayingUI(playing){
+    visual.classList.toggle("playing",playing);
+    $("playButton").textContent=playing?"Ⅱ":"▶";
+    $("playButton").setAttribute("aria-label",playing?"Pausar":"Reproducir");
+  }
   function updateProgress(){
     $("currentTime").textContent=formatTime(audio.currentTime);
     $("duration").textContent=formatTime(audio.duration);
     $("seekBar").value=audio.duration?String(audio.currentTime/audio.duration*100):"0";
   }
-  function stopVisualizer(){if(visualFrame)cancelAnimationFrame(visualFrame);visualFrame=null}
+  function stopVisualizer(){
+    if(visualFrame)cancelAnimationFrame(visualFrame);
+    visualFrame=null;
+  }
   function animateVisualizer(){
     if(!analyser)return;
-    const bins=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(bins);
-    [...visual.children].forEach((bar,i)=>{const value=bins[Math.floor(i*bins.length/visual.children.length)]||0;bar.style.height=(5+value/255*60)+"px"});
+    const bins=new Uint8Array(analyser.frequencyBinCount);
+    analyser.getByteFrequencyData(bins);
+    [...visual.children].forEach((bar,i)=>{
+      const value=bins[Math.floor(i*bins.length/visual.children.length)]||0;
+      bar.style.height=(5+value/255*60)+"px";
+    });
     visualFrame=requestAnimationFrame(animateVisualizer);
   }
   async function startAudioAnalysis(){
     try{
       const AudioContextClass=window.AudioContext||window.webkitAudioContext;
       if(!AudioContextClass)return;
-      if(!audioContext){audioContext=new AudioContextClass();analyser=audioContext.createAnalyser();analyser.fftSize=128;sourceNode=audioContext.createMediaElementSource(audio);sourceNode.connect(analyser);analyser.connect(audioContext.destination)}
+      if(!audioContext){
+        audioContext=new AudioContextClass();analyser=audioContext.createAnalyser();
+        analyser.fftSize=128;sourceNode=audioContext.createMediaElementSource(audio);
+        sourceNode.connect(analyser);analyser.connect(audioContext.destination);
+      }
       if(audioContext.state==="suspended")await audioContext.resume();
       stopVisualizer();animateVisualizer();
-    }catch(err){console.warn("Visualizador de audio no disponible en este navegador:",err)}
+    }catch(err){console.warn("Visualizador de audio no disponible:",err)}
   }
   $("chooseAudioButton").addEventListener("click",()=>$("audioFile").click());
   $("audioFile").addEventListener("change",e=>{
     const file=e.target.files?.[0];if(!file)return;
     if(currentTrackUrl)URL.revokeObjectURL(currentTrackUrl);
-    currentTrackUrl=URL.createObjectURL(file);currentTrackName=file.name.replace(/\.[^.]+$/,"");
-    audio.src=currentTrackUrl;audio.load();$("playerTitle").textContent=currentTrackName;$("playerArtist").textContent="Archivo local • Este dispositivo";
+    currentTrackUrl=URL.createObjectURL(file);
+    audio.src=currentTrackUrl;audio.load();
+    $("playerTitle").textContent=file.name.replace(/\.[^.]+$/,"");
+    $("playerArtist").textContent="Archivo local • Este dispositivo";
     message($("playerMessage"),"Canción cargada. Pulsa reproducir para escucharla.");
-    audio.play().then(()=>{setPlayingUI(true);startAudioAnalysis()}).catch(()=>{setPlayingUI(false);message($("playerMessage"),"Canción lista. Pulsa reproducir para comenzar.")});
+    audio.play().then(()=>{setPlayingUI(true);startAudioAnalysis()})
+      .catch(()=>{setPlayingUI(false);message($("playerMessage"),"Canción lista. Pulsa reproducir para comenzar.")});
   });
   $("playButton").addEventListener("click",async()=>{
     if(!audio.src){$("audioFile").click();return}
-    if(audio.paused){try{await audio.play();setPlayingUI(true);startAudioAnalysis()}catch(err){message($("playerMessage"),"No se pudo reproducir este archivo: "+err.message)}}else{audio.pause();setPlayingUI(false)}
+    if(audio.paused){
+      try{await audio.play();setPlayingUI(true);startAudioAnalysis()}
+      catch(err){message($("playerMessage"),"No se pudo reproducir este archivo: "+err.message)}
+    }else{audio.pause();setPlayingUI(false)}
   });
   $("backTen").addEventListener("click",()=>{audio.currentTime=Math.max(0,audio.currentTime-10)});
   $("forwardTen").addEventListener("click",()=>{audio.currentTime=Math.min(audio.duration||audio.currentTime+10,audio.currentTime+10)});
   $("seekBar").addEventListener("input",()=>{if(audio.duration)audio.currentTime=Number($("seekBar").value)/100*audio.duration});
-  audio.addEventListener("timeupdate",updateProgress);audio.addEventListener("loadedmetadata",updateProgress);
+  audio.addEventListener("timeupdate",updateProgress);
+  audio.addEventListener("loadedmetadata",updateProgress);
   audio.addEventListener("ended",()=>{setPlayingUI(false);stopVisualizer();updateProgress()});
-  audio.addEventListener("pause",()=>setPlayingUI(false));
+  audio.addEventListener("pause",()=>{setPlayingUI(false);stopVisualizer()});
   audio.addEventListener("play",()=>setPlayingUI(true));
-  $("saveOfflineButton").addEventListener("click",()=>message($("playerMessage"),"La descarga offline permanente se habilitará junto con la biblioteca personal y el almacenamiento seguro. Por ahora puedes reproducir el archivo que seleccionaste en esta sesión."));
+  $("saveOfflineButton").addEventListener("click",()=>message($("playerMessage"),"La descarga offline permanente aún no está activada. Por ahora puedes reproducir el archivo seleccionado durante esta sesión."));
+
   if("mediaSession" in navigator){
-    navigator.mediaSession.setActionHandler("play",()=>audio.play());
-    navigator.mediaSession.setActionHandler("pause",()=>audio.pause());
-    navigator.mediaSession.setActionHandler("seekbackward",()=>audio.currentTime=Math.max(0,audio.currentTime-10));
-    navigator.mediaSession.setActionHandler("seekforward",()=>audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10));
+    try{
+      navigator.mediaSession.setActionHandler("play",()=>audio.play());
+      navigator.mediaSession.setActionHandler("pause",()=>audio.pause());
+      navigator.mediaSession.setActionHandler("seekbackward",()=>audio.currentTime=Math.max(0,audio.currentTime-10));
+      navigator.mediaSession.setActionHandler("seekforward",()=>audio.currentTime=Math.min(audio.duration||0,audio.currentTime+10));
+    }catch(err){console.warn("Controles multimedia no disponibles:",err)}
   }
 
-  supabaseClient.auth.getSession().then(async({data,error})=>{if(error){console.warn(error.message);return}if(data.session)await updateProfileView(data.session)});
-  supabaseClient.auth.onAuthStateChange(async(event,session)=>{currentSession=session;if(session)await updateProfileView(session);if(event==="SIGNED_OUT")showSection("homeSection")});
+  /* Electricidad azul en los botones: el destello no reemplaza ni bloquea su acción. */
+  document.querySelectorAll("button").forEach(button=>button.classList.add("electric-button"));
+  document.addEventListener("pointerdown",e=>{
+    const button=e.target.closest("button.electric-button");
+    if(!button||button.disabled)return;
+    const rect=button.getBoundingClientRect();
+    const x=Math.max(0,Math.min(rect.width,e.clientX-rect.left));
+    const y=Math.max(0,Math.min(rect.height,e.clientY-rect.top));
+    button.classList.add("electric-active");
+    const core=document.createElement("span");
+    core.className="electric-core";core.style.setProperty("--x",x+"px");core.style.setProperty("--y",y+"px");
+    button.appendChild(core);
+    for(let i=0;i<8;i++){
+      const spark=document.createElement("span");
+      spark.className="electric-spark";
+      spark.style.setProperty("--x",x+"px");spark.style.setProperty("--y",y+"px");
+      spark.style.setProperty("--angle",(i*45+Math.random()*18-9)+"deg");
+      spark.style.setProperty("--spark-length",(13+Math.random()*23)+"px");
+      button.appendChild(spark);
+      setTimeout(()=>spark.remove(),550);
+    }
+    setTimeout(()=>core.remove(),480);
+    setTimeout(()=>button.classList.remove("electric-active"),520);
+  },{passive:true});
+
+  supabaseClient.auth.getSession().then(async({data,error})=>{
+    if(error){console.warn(error.message);return}
+    if(data.session)await updateProfileView(data.session);
+  });
+  supabaseClient.auth.onAuthStateChange(async(event,session)=>{
+    currentSession=session;
+    if(session)await updateProfileView(session);
+    if(event==="SIGNED_OUT")showSection("homeSection");
+  });
   setMode("login");showSection("homeSection");
 });
 </script>
