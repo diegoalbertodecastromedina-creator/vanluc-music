@@ -355,6 +355,38 @@ button.electric-button::after{border-radius:inherit}
 .timer-popover .timer-button{width:100%;padding:10px}
 @media(prefers-reduced-motion:reduce){.timer-icon-button{transition:none}}
 
+
+/* Microcontroles de reproducción: círculos limpios, sin emoji enmarcado */
+.playback-mode-buttons{gap:8px;margin:7px 0 4px}
+.mode-button,.mode-button.share-track-button{
+  flex:0 0 32px;width:32px;height:32px;min-width:32px;min-height:32px;
+  padding:0;border-radius:50%;font-size:14px;line-height:1;
+  display:grid;place-items:center;overflow:hidden;
+  border:1px solid #ffe66a;
+  background:linear-gradient(145deg,#fff08a 0%,var(--yellow) 55%,#e8a900 100%);
+  color:#090b05;box-shadow:0 0 8px #ffd50035,0 0 10px #087bff16;
+}
+.mode-button .mode-icon,.mode-button.share-track-button .mode-icon{
+  display:block;font-family:Arial,sans-serif;font-size:14px;font-weight:800;
+  line-height:1;filter:none;color:#090b05;text-shadow:none;
+}
+.mode-button.active{
+  border:1px solid #fff7b0;
+  background:linear-gradient(145deg,#fff7ad 0%,#ffe500 55%,#e8a900 100%);
+  box-shadow:0 0 0 1px #087bff45,0 0 11px #ffe50080;
+}
+.mode-button.active .mode-icon{transform:scale(1.03);filter:none}
+.mode-button.share-track-button .mode-icon{font-size:16px}
+.timer-widget{min-height:32px;margin:5px 0}
+.timer-icon-button{width:32px;height:32px;min-width:32px;min-height:32px;font-size:17px}
+.timer-popover{top:38px}
+@media(max-width:360px){
+  .playback-mode-buttons{gap:7px}
+  .mode-button,.mode-button.share-track-button{flex-basis:30px;width:30px;height:30px;min-width:30px;min-height:30px}
+  .mode-button .mode-icon,.mode-button.share-track-button .mode-icon{font-size:13px}
+  .timer-icon-button{width:30px;height:30px;min-width:30px;min-height:30px;font-size:16px}
+}
+
 </style>
 </head>
 
@@ -429,10 +461,10 @@ button.electric-button::after{border-radius:inherit}
           <div class="player-mode">
             <label>MODO DE REPRODUCCIÓN</label>
             <div class="playback-mode-buttons" role="group" aria-label="Modos de reproducción y compartir">
-              <button type="button" class="mode-button active" data-mode="normal" aria-label="Normal" title="Reproducción normal"><span class="mode-icon" aria-hidden="true">▶️</span></button>
-              <button type="button" class="mode-button" data-mode="shuffle" aria-label="Aleatorio" title="Reproducción aleatoria"><span class="mode-icon" aria-hidden="true">🔀</span></button>
-              <button type="button" class="mode-button" data-mode="repeat-one" aria-label="Repetir una canción" title="Repetir una canción"><span class="mode-icon" aria-hidden="true">🔂</span></button>
-              <button type="button" class="mode-button" data-mode="repeat-all" aria-label="Repetir toda la lista" title="Repetir toda la lista"><span class="mode-icon" aria-hidden="true">🔁</span></button>
+              <button type="button" class="mode-button active" data-mode="normal" aria-label="Normal" title="Reproducción normal"><span class="mode-icon" aria-hidden="true">▶</span></button>
+              <button type="button" class="mode-button" data-mode="shuffle" aria-label="Aleatorio" title="Reproducción aleatoria"><span class="mode-icon" aria-hidden="true">⤨</span></button>
+              <button type="button" class="mode-button" data-mode="repeat-one" aria-label="Repetir una canción" title="Repetir una canción"><span class="mode-icon" aria-hidden="true">↻¹</span></button>
+              <button type="button" class="mode-button" data-mode="repeat-all" aria-label="Repetir toda la lista" title="Repetir toda la lista"><span class="mode-icon" aria-hidden="true">↻</span></button>
               <button type="button" class="mode-button share-track-button" id="shareTrackButton" aria-label="Compartir canción" title="Compartir canción"><span class="mode-icon" aria-hidden="true">↗</span></button>
             </div>
             <select id="playbackModeSelect" aria-label="Modo de reproducción" class="mode-select-accessory">
