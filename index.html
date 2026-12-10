@@ -265,21 +265,15 @@ button.electric-button::after{border-radius:inherit}
 @media(prefers-reduced-motion:reduce){.mode-button,.mode-button.active{animation:none!important}}
 
 /* VANLUC player: controles vivos, eléctricos y táctiles */
-.player-tools-advanced{display:grid;grid-template-columns:minmax(125px,.85fr) minmax(190px,1.5fr);gap:12px;margin:14px 0}
-.mix-button,.timer-panel{min-height:74px;border:1px solid #147fff;border-radius:16px;background:linear-gradient(135deg,#101c30,#080d17);color:#f3f8ff;box-shadow:0 0 18px #087bff20;position:relative;overflow:hidden}
-.mix-button{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;text-align:left;cursor:pointer}
-.mix-button .mix-icon{font-size:30px;color:#ffe500;text-shadow:0 0 14px #ffe50080;transition:transform .45s}
-.mix-button strong{display:block;color:#ffe500;font-size:14px;letter-spacing:1.8px}
-.mix-button small,.timer-panel small{display:block;color:#a9c5e8;font-size:10px;margin-top:4px}
-.mix-button.mix-active{border-color:#ffe500;box-shadow:0 0 12px #ffe50080,0 0 28px #087bff65,inset 0 0 20px #087bff30}
-.mix-button.mix-active .mix-icon{animation:mixSpin .8s ease-out}
-@keyframes mixSpin{to{transform:rotate(360deg) scale(1.18)}}
+.player-tools-advanced{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0}
+.timer-panel{min-height:74px;border:1px solid #147fff;border-radius:16px;background:linear-gradient(135deg,#101c30,#080d17);color:#f3f8ff;box-shadow:0 0 18px #087bff20;position:relative;overflow:hidden}
+.timer-panel small{display:block;color:#a9c5e8;font-size:10px;margin-top:4px}
 .timer-panel{padding:10px 12px}
 .timer-panel label{display:block;color:#ffe500;font-size:10px;font-weight:900;letter-spacing:1.4px;margin-bottom:7px}
 .timer-controls{display:flex;gap:7px;align-items:center}
 .timer-controls select{flex:1;min-width:0;background:#080f1b;color:#fff;border:1px solid #287fd0;border-radius:9px;padding:9px 7px;font-size:11px}
 .timer-button{border:1px solid #ffe500;border-radius:10px;padding:9px 11px;background:linear-gradient(135deg,#fff080,#ffe000 55%,#e5a900);color:#090b05;font-weight:1000;font-size:10px;letter-spacing:.8px;box-shadow:0 0 14px #ffe50050;cursor:pointer;transition:transform .2s,box-shadow .2s}
-.timer-button:active,.mix-button:active{transform:scale(.96)}
+.timer-button:active{transform:scale(.96)}
 .timer-button.timer-running{background:linear-gradient(135deg,#0c8cff,#42d5ff);border-color:#8beaff;color:#04101d;box-shadow:0 0 18px #168dffb0}
 .player-controls button:not(:disabled){animation:controlBreathe 3.2s ease-in-out infinite}
 .player-controls button:nth-child(2n){animation-delay:.4s}
@@ -288,7 +282,7 @@ button.electric-button::after{border-radius:inherit}
 @keyframes playPulse{0%,100%{transform:scale(1);box-shadow:0 0 16px #ffe50055,0 0 24px #087bff25}50%{transform:scale(1.045);box-shadow:0 0 24px #ffe50090,0 0 34px #087bff75}}
 .player-actions button,.player-mode select,.timer-controls select{transition:border-color .2s,box-shadow .2s,transform .2s}
 .player-actions button:active{transform:scale(.97);box-shadow:0 0 18px #168dff80}
-@media(max-width:430px){.player-tools-advanced{grid-template-columns:1fr}.mix-button{min-height:66px}.timer-panel{min-height:80px}}
+@media(max-width:430px){.player-tools-advanced{grid-template-columns:1fr}.timer-panel{min-height:80px}}
 @media(prefers-reduced-motion:reduce){.player-controls button,.player-controls button.main-play,.mix-button .mix-icon{animation:none!important}}
 
 </style>
@@ -354,9 +348,6 @@ button.electric-button::after{border-radius:inherit}
             </select>
           </div>
           <div class="player-tools-advanced">
-            <button class="mix-button electric-button" id="mixTracksButton" type="button" aria-pressed="false">
-              <span class="mix-icon">⤨</span><span><strong>MIXEAR</strong><small>Mezclar la lista</small></span>
-            </button>
             <div class="timer-panel">
               <label for="playerTimerSelect">⏱ TEMPORIZADOR</label>
               <div class="timer-controls">
@@ -956,7 +947,6 @@ async function loadPlaylistTrack(index, autoplay) {
       });
 
       // Modos individuales: cada botón selecciona su propio comportamiento.
-      const mixButton = document.getElementById("mixTracksButton");
       const modeSelect = document.getElementById("playbackModeSelect");
       const modeButtons = document.querySelectorAll(".mode-button");
       function refreshPlaybackModeButtons() {
@@ -972,8 +962,6 @@ async function loadPlaylistTrack(index, autoplay) {
           modeSelect.value = playbackMode;
           if (currentTrackIndex >= 0) syncPlaybackQueue(currentTrackIndex);
           refreshPlaybackModeButtons();
-          mixButton.classList.remove("mix-active");
-          mixButton.setAttribute("aria-pressed", "false");
           const descriptions = {
             normal: "Modo normal activado.",
             shuffle: "Modo aleatorio activado.",
@@ -984,17 +972,6 @@ async function loadPlaylistTrack(index, autoplay) {
         });
       });
       modeSelect.addEventListener("change", refreshPlaybackModeButtons);
-      // MIXEAR reorganiza la cola aleatoria sin cambiar de modo ni borrar canciones.
-      mixButton.addEventListener("click", function () {
-        if (!playlist.length) { playerMessage("Añade canciones para poder mixear tu lista."); return; }
-        playbackMode = "shuffle";
-        modeSelect.value = "shuffle";
-        syncPlaybackQueue(currentTrackIndex);
-        refreshPlaybackModeButtons();
-        mixButton.classList.add("mix-active");
-        mixButton.setAttribute("aria-pressed", "true");
-        playerMessage("¡MIX! Se creó un nuevo orden aleatorio para tu lista.");
-      });
       refreshPlaybackModeButtons();
 
       // Temporizador: pausa la reproducción tras el tiempo elegido o al acabar la pista.
