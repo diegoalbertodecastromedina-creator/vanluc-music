@@ -343,6 +343,18 @@ button.electric-button::after{border-radius:inherit}
 .mode-button.share-track-button .mode-icon{font-family:Arial,sans-serif;font-size:23px;font-weight:1000;filter:grayscale(1) brightness(.18)}
 .mode-button.share-track-button:active{transform:scale(.88);box-shadow:0 0 0 2px #087bff55,0 0 20px #168dff}
 
+
+/* Temporizador minimalista: solo el emoji a la vista; opciones en popover compacto */
+.timer-widget{position:relative;display:flex;justify-content:flex-end;align-items:center;margin:8px 0 5px;min-height:42px;z-index:12}
+.timer-icon-button{width:42px;height:42px;min-width:42px;border-radius:50%;border:1px solid #fff09a;background:linear-gradient(145deg,#fff08a 0%,#ffe500 58%,#e5a900 100%);color:#090b05;font-size:22px;display:grid;place-items:center;box-shadow:0 0 13px #ffe50045,0 0 18px #087bff25;cursor:pointer;transition:transform .2s,box-shadow .2s}
+.timer-icon-button:active,.timer-icon-button[aria-expanded="true"]{transform:scale(.94);box-shadow:0 0 0 3px #087bff35,0 0 22px #087bff9c}
+.timer-popover{position:absolute;right:0;top:49px;width:min(230px,calc(100vw - 44px));padding:13px;border:1px solid #087bff;border-radius:14px;background:linear-gradient(145deg,#111b2b,#070b12);box-shadow:0 12px 35px #000b,0 0 18px #087bff30;display:flex;flex-direction:column;gap:9px}
+.timer-popover-title{font-size:10px;letter-spacing:1.5px;font-weight:900;color:#ffe500}
+.timer-popover select{width:100%;min-width:0;background:#080f1b;color:#fff;border:1px solid #287fd0;border-radius:9px;padding:10px;font-size:12px}
+.timer-popover small{display:block;color:#a9c5e8;font-size:10px;line-height:1.4}
+.timer-popover .timer-button{width:100%;padding:10px}
+@media(prefers-reduced-motion:reduce){.timer-icon-button{transition:none}}
+
 </style>
 </head>
 
@@ -430,19 +442,18 @@ button.electric-button::after{border-radius:inherit}
               <option value="shuffle">Aleatorio</option>
             </select>
           </div>
-          <div class="player-tools-advanced">
-            <div class="timer-panel">
-              <label for="playerTimerSelect">⏱ TEMPORIZADOR</label>
-              <div class="timer-controls">
-                <select id="playerTimerSelect" aria-label="Duración del temporizador">
-                  <option value="15">15 minutos</option>
-                  <option value="30">30 minutos</option>
-                  <option value="45">45 minutos</option>
-                  <option value="60">60 minutos</option>
-                  <option value="end">Al terminar la canción</option>
-                </select>
-                <button class="timer-button electric-button" id="playerTimerButton" type="button">ACTIVAR</button>
-              </div>
+          <div class="timer-widget">
+            <button class="timer-icon-button" id="timerToggleButton" type="button" aria-label="Abrir temporizador" aria-expanded="false" title="Temporizador">⏱</button>
+            <div class="timer-popover hidden" id="timerPopover">
+              <div class="timer-popover-title">TEMPORIZADOR</div>
+              <select id="playerTimerSelect" aria-label="Duración del temporizador">
+                <option value="15">15 minutos</option>
+                <option value="30">30 minutos</option>
+                <option value="45">45 minutos</option>
+                <option value="60">60 minutos</option>
+                <option value="end">Al terminar la canción</option>
+              </select>
+              <button class="timer-button electric-button" id="playerTimerButton" type="button">ACTIVAR</button>
               <small id="playerTimerStatus" aria-live="polite">Temporizador apagado</small>
             </div>
           </div>
@@ -1133,6 +1144,25 @@ async function loadPlaylistTrack(index, autoplay) {
       const timerSelect = document.getElementById("playerTimerSelect");
       const timerButton = document.getElementById("playerTimerButton");
       const timerStatus = document.getElementById("playerTimerStatus");
+      const timerToggleButton = document.getElementById("timerToggleButton");
+      const timerPopover = document.getElementById("timerPopover");
+      timerToggleButton.addEventListener("click", function () {
+        const isOpen = !timerPopover.classList.contains("hidden");
+        timerPopover.classList.toggle("hidden", isOpen);
+        timerToggleButton.setAttribute("aria-expanded", String(!isOpen));
+      });
+      document.addEventListener("click", function (event) {
+        if (!event.target.closest(".timer-widget")) {
+          timerPopover.classList.add("hidden");
+          timerToggleButton.setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          timerPopover.classList.add("hidden");
+          timerToggleButton.setAttribute("aria-expanded", "false");
+        }
+      });
       let playerTimerTimeout = null;
       let playerTimerInterval = null;
       let playerTimerEndAt = 0;
@@ -1151,6 +1181,8 @@ async function loadPlaylistTrack(index, autoplay) {
         playerMessage("Temporizador finalizado. La música se ha detenido.");
       }
       timerButton.addEventListener("click", function () {
+        timerPopover.classList.add("hidden");
+        timerToggleButton.setAttribute("aria-expanded", "false");
         if (playerTimerTimeout || stopAtTrackEnd) { clearPlayerTimer(); playerMessage("Temporizador cancelado."); return; }
         if (timerSelect.value === "end") {
           stopAtTrackEnd = true;
