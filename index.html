@@ -438,6 +438,17 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 #videoSection .card{max-width:820px;margin:0 auto}#videoSection video:not([src]){min-height:180px}#videoSection .player-screen-heading h1{font-size:clamp(19px,4vw,27px)}
 
 .vanluc-cinema-shell{margin-top:16px;background:#05080e;border:1px solid #24496a;border-radius:18px;padding:10px;box-shadow:0 18px 55px #0009}
+.vanluc-cloud-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid #20354b}
+.vanluc-cloud-card:last-child{border-bottom:0}
+.vanluc-cloud-title{font-weight:850;color:#f1f5fb;overflow-wrap:anywhere}
+.vanluc-cloud-meta{font-size:11px;color:#91a7bf;margin-top:5px}
+.vanluc-progress-track{height:5px;background:#1a2a3d;border-radius:99px;overflow:hidden;margin-top:9px}
+.vanluc-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#43c8ff,#ffe500);border-radius:99px;box-shadow:0 0 10px #43c8ff88}
+.vanluc-cloud-actions{display:flex;flex-direction:column;gap:6px}
+.vanluc-cloud-actions button{min-width:108px;padding:8px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.4px}
+.vanluc-cloud-actions .vanluc-start-over{background:#101a28;color:#a9c0d8;border:1px solid #35516e}
+.vanluc-cloud-actions button:disabled{opacity:.55}
+@media(max-width:480px){.vanluc-cloud-card{gap:8px}.vanluc-cloud-actions button{min-width:94px;padding:8px 6px;font-size:9px}}
 .vanluc-video-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-bottom:9px}
 .vanluc-video-toolbar button,.vanluc-video-toolbar select{height:34px;min-width:36px;border:1px solid #ffe50088;border-radius:999px;background:#111a27;color:#ffe500;padding:0 10px;font-weight:800}
 .vanluc-video-toolbar button:active{color:#43c8ff;border-color:#43c8ff;box-shadow:0 0 14px #43c8ff88}
@@ -1589,6 +1600,7 @@ async function loadPlaylistTrack(index, autoplay) {
           .from("vanluc_videos")
           .select("id,title,storage_path,mime_type,file_size,created_at,last_position_seconds,duration_seconds,last_watched_at")
           .eq("owner_id", session.user.id)
+          .order("last_watched_at", { ascending: false, nullsFirst: false })
           .order("created_at", { ascending: false });
         if (result.error) {
           console.error("No se pudo cargar la biblioteca de videos:", result.error);
@@ -1602,52 +1614,79 @@ async function loadPlaylistTrack(index, autoplay) {
           return;
         }
         rows.forEach(function (item) {
-          const row = document.createElement("div");
-          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #263b52";
-          const name = document.createElement("span");
-          const titleWrap = document.createElement("div");
-          titleWrap.style.cssText = "min-width:0;display:flex;flex-direction:column;gap:4px";
-          name.textContent = item.title || "Video sin título";
-          name.style.cssText = "overflow-wrap:anywhere;color:#e8edf5";
-          const progress = document.createElement("small");
-          progress.style.cssText = "color:#8fa6bd;font-size:11px";
           const savedPosition = Number(item.last_position_seconds) || 0;
           const savedDuration = Number(item.duration_seconds) || 0;
-          progress.textContent = savedPosition > 0
-            ? "Continuar viendo · " + formatVideoClock(savedPosition) + (savedDuration > 0 ? " / " + formatVideoClock(savedDuration) : "")
-            : "Aún no has comenzado este video";
-          titleWrap.appendChild(name);
-          titleWrap.appendChild(progress);
+          const percent = savedDuration > 0 ? Math.max(0, Math.min(100, savedPosition / savedDuration * 100)) : 0;
+          const row = document.createElement("article");
+          row.className = "vanluc-cloud-card";
+          const info = document.createElement("div");
+          info.style.minWidth = "0";
+          const name = document.createElement("div");
+          name.className = "vanluc-cloud-title";
+          name.textContent = item.title || "Video sin título";
+          const meta = document.createElement("div");
+          meta.className = "vanluc-cloud-meta";
+          meta.textContent = savedPosition > 0
+            ? "CONTINUAR VIENDO · " + formatVideoClock(savedPosition) + (savedDuration > 0 ? " / " + formatVideoClock(savedDuration) + " · " + Math.round(percent) + "%" : "")
+            : "LISTO PARA REPRODUCIR";
+          const track = document.createElement("div");
+          track.className = "vanluc-progress-track";
+          const fill = document.createElement("div");
+          fill.className = "vanluc-progress-fill";
+          fill.style.width = percent + "%";
+          track.appendChild(fill);
+          info.appendChild(name);
+          info.appendChild(meta);
+          info.appendChild(track);
+
+          const actions = document.createElement("div");
+          actions.className = "vanluc-cloud-actions";
           const play = document.createElement("button");
           play.type = "button";
-          play.className = "secondary-button";
-          play.textContent = "REPRODUCIR";
-          play.addEventListener("click", async function () {
+          play.className = "primary-button electric-button";
+          play.textContent = savedPosition > 0 ? "CONTINUAR" : "REPRODUCIR";
+          const restart = document.createElement("button");
+          restart.type = "button";
+          restart.className = "vanluc-start-over";
+          restart.textContent = "DESDE EL INICIO";
+
+          async function openCloudVideo(resume) {
             play.disabled = true;
-            const signed = await window.vanlucSupabase.storage.from("vanluc-videos").createSignedUrl(item.storage_path, 3600);
-            play.disabled = false;
-            if (signed.error || !signed.data || !signed.data.signedUrl) {
-              videoStatus.textContent = "No se pudo abrir el video: " + (signed.error ? signed.error.message : "enlace no disponible");
-              return;
+            restart.disabled = true;
+            try {
+              const signed = await window.vanlucSupabase.storage.from("vanluc-videos").createSignedUrl(item.storage_path, 3600);
+              if (signed.error || !signed.data || !signed.data.signedUrl) {
+                videoStatus.textContent = "No se pudo abrir el video: " + (signed.error ? signed.error.message : "enlace no disponible");
+                return;
+              }
+              if (currentCloudVideoId && currentCloudVideoId !== item.id) await saveCloudVideoProgress(true);
+              if (currentVideoObjectUrl) {
+                URL.revokeObjectURL(currentVideoObjectUrl);
+                currentVideoObjectUrl = null;
+              }
+              currentCloudVideoId = item.id;
+              pendingCloudResumePosition = resume ? savedPosition : 0;
+              lastVideoProgressSaveAt = 0;
+              videoPlayer.src = signed.data.signedUrl;
+              videoTrackTitle.textContent = item.title || "Video de mi biblioteca";
+              videoStatus.textContent = pendingCloudResumePosition > 0
+                ? "Recuperando tu progreso guardado en la nube..."
+                : "Reproduciendo desde el inicio · Tu progreso se guardará automáticamente.";
+              showSection("videoSection");
+              try { await videoPlayer.play(); } catch (error) { videoStatus.textContent = "Video listo. Pulsa reproducir para comenzar."; }
+            } catch (error) {
+              videoStatus.textContent = "No se pudo abrir el video: " + (error.message || String(error));
+            } finally {
+              play.disabled = false;
+              restart.disabled = false;
             }
-            if (currentVideoObjectUrl) {
-              URL.revokeObjectURL(currentVideoObjectUrl);
-              currentVideoObjectUrl = null;
-            }
-            if (currentCloudVideoId) await saveCloudVideoProgress(true);
-            currentCloudVideoId = item.id;
-            pendingCloudResumePosition = Number(item.last_position_seconds) || 0;
-            lastVideoProgressSaveAt = 0;
-            videoPlayer.src = signed.data.signedUrl;
-            videoTrackTitle.textContent = item.title || "Video de mi biblioteca";
-            videoStatus.textContent = pendingCloudResumePosition > 0
-              ? "Recuperando tu progreso guardado en la nube..."
-              : "Reproduciendo desde la biblioteca privada de VANLUC. El progreso se guardará automáticamente.";
-            showSection("videoSection");
-            try { await videoPlayer.play(); } catch (error) { videoStatus.textContent = "Video listo. Pulsa reproducir para comenzar."; }
-          });
-          row.appendChild(titleWrap);
-          row.appendChild(play);
+          }
+          play.addEventListener("click", function () { openCloudVideo(true); });
+          restart.addEventListener("click", function () { openCloudVideo(false); });
+          actions.appendChild(play);
+          actions.appendChild(restart);
+          row.appendChild(info);
+          row.appendChild(actions);
           cloudVideoLibrary.appendChild(row);
         });
       }
