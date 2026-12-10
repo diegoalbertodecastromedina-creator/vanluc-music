@@ -1212,7 +1212,6 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
         document.getElementById("togglePlaybackButton").textContent = playerAudio.paused ? "▶" : "Ⅱ";
         document.getElementById("togglePlaybackButton").setAttribute("aria-label", playerAudio.paused ? "Reproducir" : "Pausar");
         renderPlaylist();
-        if (sectionId === "discoverSection") loadDiscoverHub(false);
         const miniDock = document.getElementById("miniPlayerDock");
         const miniTitle = document.getElementById("miniPlayerTitle");
         const miniSubtitle = document.getElementById("miniPlayerSubtitle");
@@ -1579,6 +1578,7 @@ async function loadPlaylistTrack(index, autoplay) {
           const activeSection = sectionId === "discoverSection" ? "playerSection" : sectionId;
           button.classList.toggle("active", button.dataset.section === activeSection);
         });
+        if (sectionId === "discoverSection") loadDiscoverHub(false);
         const miniDock = document.getElementById("miniPlayerDock");
         if (miniDock) miniDock.classList.add("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
