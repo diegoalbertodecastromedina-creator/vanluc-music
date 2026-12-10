@@ -272,6 +272,13 @@ button.electric-button::after{border-radius:inherit}
 .discover-external-card small{color:#9eb5d0;font-size:11px;margin-top:4px}
 .discover-external-card button{width:100%;margin-top:10px;padding:9px;border:1px solid #ffe500;border-radius:8px;background:#ffe500;color:#090b11;font-weight:900;font-size:10px}
 .discover-source-note{color:#91a9c4;font-size:11px;line-height:1.5;margin:9px 0 0}
+.discover-save-button{width:100%;margin-top:8px;padding:10px;border:1px solid #168dff;border-radius:8px;background:linear-gradient(135deg,#102d4b,#091525);color:#dff5ff;font-weight:900;font-size:10px;letter-spacing:.5px}
+.discover-save-button.saved{border-color:#ffe500;color:#ffe500;background:#ffe50012}
+.discover-saved-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #26364b}
+.discover-saved-row img{width:48px;height:48px;border-radius:7px;object-fit:cover;background:#101a29}
+.discover-saved-copy{flex:1;min-width:0}.discover-saved-copy strong,.discover-saved-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discover-saved-copy small{color:#9eb5d0;font-size:11px;margin-top:4px}
+.discover-remove-button{border:1px solid #52647b;background:#111a28;color:#c8d8ed;border-radius:7px;padding:8px;font-size:10px;font-weight:800}
 
 /* VANLUC player: controles vivos, eléctricos y táctiles */
 .player-tools-advanced{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0}
@@ -2436,6 +2443,7 @@ async function loadPlaylistTrack(index, autoplay) {
       let discoverMode = "all";
       let discoverLoaded = false;
       let discoverExternalResults = [];
+      let discoverSavedTracks = [];
       let discoverSearchTimer = null;
       let discoverSearchToken = 0;
 
@@ -2514,6 +2522,31 @@ async function loadPlaylistTrack(index, autoplay) {
           result.appendChild(group);
         }
 
+        if (discoverSavedTracks.length && discoverMode !== "artists") {
+          const savedGroup = discoverElement("section", "discover-group");
+          const savedHeading = discoverElement("h3", "discover-group-title", "MI BIBLIOTECA GUARDADA");
+          savedHeading.appendChild(discoverElement("small", "", discoverSavedTracks.length + " canción(es)"));
+          savedGroup.appendChild(savedHeading);
+          discoverSavedTracks.forEach(function (saved) {
+            const row = discoverElement("div", "discover-saved-row");
+            const image = document.createElement("img"); image.loading = "lazy"; image.alt = ""; image.src = saved.artwork_url || "";
+            const copy = discoverElement("div", "discover-saved-copy");
+            copy.append(discoverElement("strong", "", saved.track_name), discoverElement("small", "", saved.artist_name + (saved.album_name ? " · " + saved.album_name : "")));
+            const open = discoverElement("button", "discover-remove-button", "ABRIR"); open.type = "button";
+            open.addEventListener("click", function () { if (saved.track_url) window.open(saved.track_url, "_blank", "noopener"); });
+            const remove = discoverElement("button", "discover-remove-button", "✕"); remove.type = "button"; remove.setAttribute("aria-label", "Quitar de mi biblioteca");
+            remove.addEventListener("click", async function () {
+              if (!supabaseClient || !currentSession) return;
+              remove.disabled = true;
+              const deleted = await supabaseClient.from("vanluc_saved_catalog").delete().eq("id", saved.id).eq("owner_id", currentSession.user.id);
+              if (deleted.error) { remove.disabled = false; alert("No se pudo quitar: " + deleted.error.message); return; }
+              await loadSavedCatalogTracks();
+            });
+            row.append(image, copy, open, remove); savedGroup.appendChild(row);
+          });
+          result.appendChild(savedGroup);
+        }
+
         if (query.length > 1) {
           const externalGroup = discoverElement("section", "discover-group");
           const externalHeading = discoverElement("h3", "discover-group-title", "DESCUBRIMIENTO MUSICAL");
@@ -2550,7 +2583,12 @@ async function loadPlaylistTrack(index, autoplay) {
                 try { await audio.play(); }
                 catch (error) { playerMessage("Muestra cargada. Pulsa reproducir para escucharla."); }
               });
-              card.append(cover, title, artist, album, preview);
+              const save = discoverElement("button", "discover-save-button", "＋ AÑADIR A MI BIBLIOTECA");
+              save.type = "button";
+              const alreadySaved = discoverSavedTracks.some(function (saved) { return Number(saved.track_id) === Number(item.trackId); });
+              if (alreadySaved) { save.textContent = "✓ GUARDADA EN MI BIBLIOTECA"; save.classList.add("saved"); save.disabled = true; }
+              save.addEventListener("click", function () { saveExternalTrack(item, save); });
+              card.append(cover, title, artist, album, preview, save);
               externalGrid.appendChild(card);
             });
             externalGroup.appendChild(externalGrid);
@@ -2616,8 +2654,47 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
 
+      async function loadSavedCatalogTracks() {
+        if (!supabaseClient || !currentSession || !currentSession.user) { discoverSavedTracks = []; return; }
+        const response = await supabaseClient.from("vanluc_saved_catalog").select("id, track_id, track_name, artist_name, album_name, artwork_url, track_url, created_at").eq("owner_id", currentSession.user.id).order("created_at", { ascending: false }).limit(100);
+        if (response.error) { console.warn("No se pudo cargar la biblioteca guardada:", response.error.message); return; }
+        discoverSavedTracks = response.data || [];
+        renderDiscoverResults();
+      }
+
+      async function saveExternalTrack(item, button) {
+        if (!supabaseClient) { alert("No hay conexión con Supabase."); return; }
+        const sessionResult = await supabaseClient.auth.getSession();
+        const session = sessionResult.data && sessionResult.data.session;
+        if (sessionResult.error || !session) { alert("Inicia sesión para guardar canciones en tu biblioteca VANLUC."); openAuth(); return; }
+        if (!item.trackId || !item.trackName || !item.artistName) { alert("Este resultado no contiene los datos necesarios para guardarlo."); return; }
+        button.disabled = true; button.textContent = "GUARDANDO…";
+        const record = {
+          owner_id: session.user.id,
+          track_id: Number(item.trackId),
+          track_name: item.trackName,
+          artist_name: item.artistName,
+          album_name: item.collectionName || null,
+          artwork_url: item.artworkUrl100 || null,
+          track_url: item.trackViewUrl || null,
+          genre: item.primaryGenreName || null,
+          release_date: item.releaseDate ? item.releaseDate.slice(0, 10) : null,
+          duration_ms: item.trackTimeMillis || null
+        };
+        const response = await supabaseClient.from("vanluc_saved_catalog").upsert(record, { onConflict: "owner_id,track_id", ignoreDuplicates: true });
+        if (response.error) {
+          console.error("No se pudo guardar el resultado externo:", response.error);
+          button.disabled = false; button.textContent = "＋ AÑADIR A MI BIBLIOTECA";
+          alert("No se pudo guardar. Comprueba que la tabla de biblioteca musical esté creada. Detalle: " + response.error.message);
+          return;
+        }
+        await loadSavedCatalogTracks();
+        button.textContent = "✓ GUARDADA EN MI BIBLIOTECA"; button.classList.add("saved"); button.disabled = true;
+      }
+
       async function loadDiscoverHub(force) {
         const result = document.getElementById("discoverResults");
+        if (currentSession && currentSession.user) await loadSavedCatalogTracks();
         if (!result) return;
         if (discoverLoaded && !force) { renderDiscoverResults(); return; }
         result.textContent = "Buscando artistas de la comunidad VANLUC...";
@@ -2688,6 +2765,7 @@ async function loadPlaylistTrack(index, autoplay) {
             updateProfileView(session);
             loadCloudLibrary(session);
             loadCloudVideoLibrary(session);
+            if (document.getElementById("discoverSection") && !document.getElementById("discoverSection").classList.contains("hidden")) loadSavedCatalogTracks();
           }, 0);
           if (event === "SIGNED_OUT") {
             currentCloudVideoId = null;
@@ -2698,6 +2776,7 @@ async function loadPlaylistTrack(index, autoplay) {
             currentTrackIndex = playlist.length ? 0 : -1;
             renderPlaylist();
             updatePlayerTrackInfo();
+            discoverSavedTracks = [];
             showSection("homeSection");
           }
         });
