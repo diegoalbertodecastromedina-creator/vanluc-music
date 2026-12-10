@@ -646,9 +646,8 @@ button.electric-button::after{border-radius:inherit}
         const client = window.vanlucSupabase;
         const { data, error } = await client
           .from("vanluc_tracks")
-          .select("id, title, storage_path, mime_type, file_size, created_at")
-          .eq("owner_id", userId)
-          .order("created_at", { ascending: false });
+          .select("title, storage_path, mime_type, file_size")
+          .eq("owner_id", userId);
 
         if (error) {
           console.error("No se pudo cargar la biblioteca en la nube:", error);
@@ -663,12 +662,10 @@ button.electric-button::after{border-radius:inherit}
         (data || []).forEach(function (track) {
           if (!track.storage_path || knownPaths.has(track.storage_path)) return;
           playlist.push({
-            id: track.id,
             name: track.title || "Canción sin título",
             storage_path: track.storage_path,
             mime_type: track.mime_type,
-            file_size: track.file_size,
-            created_at: track.created_at
+            file_size: track.file_size
           });
           knownPaths.add(track.storage_path);
         });
@@ -1468,8 +1465,9 @@ document.addEventListener("DOMContentLoaded", function () {
         });
 
       if (registration.error) {
-        console.error(registration.error);
+        console.error("No se pudo registrar la canción en vanluc_tracks:", registration.error);
         await client.storage.from("vanluc-music").remove([path]);
+        status.textContent = "El archivo se subió, pero no se pudo registrar en tu biblioteca: " + registration.error.message;
       } else {
         saved++;
         if (typeof window.vanlucRegisterCloudTrack === "function") {
