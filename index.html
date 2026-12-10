@@ -439,6 +439,31 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 
 .vanluc-cinema-shell{margin-top:16px;background:#05080e;border:1px solid #24496a;border-radius:18px;padding:10px;box-shadow:0 18px 55px #0009}
 #cloudVideoLibrary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:8px 0}
+#cloudVideoLibrary>.vanluc-cinema-hero,#cloudVideoLibrary>.vanluc-collection-heading{grid-column:1/-1}
+.vanluc-cinema-hero{min-height:300px;position:relative;overflow:hidden;isolation:isolate;display:flex;align-items:flex-end;padding:clamp(20px,5vw,38px);margin:4px 0 10px;border:1px solid #345c83;border-radius:18px;background:radial-gradient(ellipse at 78% 28%,#174d83 0%,#10233d 24%,transparent 55%),linear-gradient(112deg,#080d16 5%,#0c1728 58%,#101b2a);box-shadow:0 18px 48px #0009,inset 0 0 55px #087bff16}
+.vanluc-cinema-hero:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,#060a12 0%,#060a12e8 42%,#060a1240 100%),repeating-linear-gradient(125deg,transparent 0 36px,#4dbbff0b 37px 38px)}
+.vanluc-hero-glow{position:absolute;z-index:-1;width:230px;height:230px;right:8%;top:-35px;border:1px solid #43c8ff4a;border-radius:50%;box-shadow:0 0 0 22px #087bff0b,0 0 0 48px #087bff09,0 0 75px #087bff35}
+.vanluc-hero-orbit{position:absolute;z-index:-1;width:190px;height:190px;right:11%;top:0;border:1px solid #ffe50038;border-radius:50%;transform:rotate(-28deg) scaleX(1.7)}
+.vanluc-hero-kicker{position:absolute;top:20px;left:22px;display:flex;align-items:center;gap:9px;color:#d9eaff;font-size:10px;font-weight:1000;letter-spacing:2px}
+.vanluc-live-dot{width:7px;height:7px;border-radius:50%;background:#ffe500;box-shadow:0 0 12px #ffe500;animation:vanlucDotPulse 1.5s infinite}
+.vanluc-hero-tag{color:#7fbce9;border-left:1px solid #45617e;padding-left:9px;font-size:8px}
+.vanluc-hero-copy{position:relative;z-index:1;width:min(100%,570px)}
+.vanluc-hero-eyebrow{color:#ffe500;font-size:10px;font-weight:1000;letter-spacing:2px}
+.vanluc-hero-copy h2{margin:8px 0 6px;color:#fff;font-size:clamp(25px,6vw,42px);line-height:1.08;letter-spacing:-.7px;max-width:560px;overflow-wrap:anywhere;text-shadow:0 4px 25px #000}
+.vanluc-hero-copy p{max-width:440px;margin:9px 0 15px;color:#c0d0e3;font-size:12px;line-height:1.6}
+.vanluc-hero-progress{height:3px;max-width:320px;background:#ffffff25;border-radius:9px;overflow:hidden;margin:0 0 15px}
+.vanluc-hero-progress span{display:block;height:100%;background:linear-gradient(90deg,#43c8ff,#ffe500);box-shadow:0 0 12px #ffe500}
+.vanluc-hero-actions{display:flex;align-items:center;gap:13px;flex-wrap:wrap}
+.vanluc-hero-play{border:1px solid #fff4a4;border-radius:7px;padding:12px 16px;background:linear-gradient(110deg,#fff08a,#ffe000 65%,#e8ad00);color:#090b10;font-size:10px;font-weight:1000;letter-spacing:.8px;box-shadow:0 0 22px #ffe50035}
+.vanluc-hero-play:disabled{opacity:.55}
+.vanluc-hero-count{font-size:9px;color:#a8bfd8;letter-spacing:1px;font-weight:900}
+.vanluc-hero-index{position:absolute;right:18px;bottom:17px;color:#a7c5e5;font-size:9px;letter-spacing:2px}
+.vanluc-hero-index i{display:inline-block;width:28px;height:1px;background:#ffe500;vertical-align:middle;margin:0 7px}
+.vanluc-collection-heading{display:flex;align-items:center;gap:10px;padding:8px 2px 0;color:#ffe500;font-size:11px;font-weight:1000;letter-spacing:1.2px}
+.vanluc-collection-heading i{height:1px;flex:1;background:linear-gradient(90deg,#365a7c,transparent)}
+.vanluc-collection-heading small{color:#7e96b0;font-size:8px;letter-spacing:1px}
+@keyframes vanlucDotPulse{50%{opacity:.35;box-shadow:0 0 3px #ffe500}}
+@media(max-width:620px){.vanluc-cinema-hero{min-height:280px;padding:20px}.vanluc-hero-kicker{top:16px;left:17px;font-size:9px}.vanluc-hero-tag{display:none}.vanluc-hero-glow{right:-80px;top:10px}.vanluc-hero-orbit{right:-50px;top:30px}.vanluc-hero-copy h2{font-size:27px}.vanluc-hero-copy p{max-width:85%}.vanluc-hero-index{right:13px;bottom:13px}.vanluc-collection-heading{font-size:9px;gap:7px}.vanluc-collection-heading small{font-size:7px}}
 .vanluc-cloud-card{display:flex;min-width:0;flex-direction:column;gap:9px;padding:0;border:0;background:transparent;transition:transform .22s ease}
 .vanluc-cloud-card:hover{transform:translateY(-4px)}
 .vanluc-cloud-art{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;border-radius:12px;background:linear-gradient(135deg,#101d30,#05080e);border:1px solid #284766;box-shadow:0 8px 24px #0008;isolation:isolate}
@@ -1681,6 +1706,40 @@ async function loadPlaylistTrack(index, autoplay) {
           cloudVideoLibrary.textContent = "Todavía no tienes videos guardados en la nube.";
           return;
         }
+        const featured = rows[0];
+        const featuredPosition = Number(featured.last_position_seconds) || 0;
+        const featuredDuration = Number(featured.duration_seconds) || 0;
+        const featuredPercent = featuredDuration > 0 ? Math.max(0, Math.min(100, featuredPosition / featuredDuration * 100)) : 0;
+        const cinemaHero = document.createElement("section");
+        cinemaHero.className = "vanluc-cinema-hero";
+        cinemaHero.innerHTML = '<div class="vanluc-hero-glow"></div><div class="vanluc-hero-kicker"><span class="vanluc-live-dot"></span> VANLUC CINEMA <span class="vanluc-hero-tag">TU ESPACIO · TU HISTORIA</span></div><div class="vanluc-hero-copy"><div class="vanluc-hero-eyebrow">' + (featuredPosition > 0 ? "RETOMA TU EXPERIENCIA" : "RECIÉN EN TU COLECCIÓN") + '</div><h2></h2><p>' + (featuredPosition > 0 ? "Tu reproducción quedó guardada. Vuelve exactamente al punto donde lo dejaste." : "Tu entretenimiento, guardado en tu biblioteca privada en la nube.") + '</p><div class="vanluc-hero-progress"><span></span></div><div class="vanluc-hero-actions"><button type="button" class="vanluc-hero-play">▶ ' + (featuredPosition > 0 ? "CONTINUAR VIENDO" : "REPRODUCIR AHORA") + '</button><span class="vanluc-hero-count">' + rows.length + ' VIDEO' + (rows.length === 1 ? "" : "S") + ' EN TU NUBE</span></div></div><div class="vanluc-hero-orbit"></div><div class="vanluc-hero-index">01 <i></i> VANLUC</div>';
+        cinemaHero.querySelector("h2").textContent = featured.title || "Tu próxima historia";
+        cinemaHero.querySelector(".vanluc-hero-progress span").style.width = featuredPercent + "%";
+        cinemaHero.querySelector(".vanluc-hero-play").addEventListener("click", async function () {
+          const button = this;
+          button.disabled = true;
+          try {
+            const signed = await window.vanlucSupabase.storage.from("vanluc-videos").createSignedUrl(featured.storage_path, 3600);
+            if (signed.error || !signed.data || !signed.data.signedUrl) throw new Error(signed.error ? signed.error.message : "Enlace no disponible");
+            if (currentCloudVideoId && currentCloudVideoId !== featured.id) await saveCloudVideoProgress(true);
+            if (currentVideoObjectUrl) { URL.revokeObjectURL(currentVideoObjectUrl); currentVideoObjectUrl = null; }
+            currentCloudVideoId = featured.id;
+            pendingCloudResumePosition = featuredPosition;
+            lastVideoProgressSaveAt = 0;
+            videoPlayer.src = signed.data.signedUrl;
+            videoTrackTitle.textContent = featured.title || "Video de mi biblioteca";
+            videoStatus.textContent = featuredPosition > 0 ? "Recuperando tu progreso guardado en la nube..." : "Reproduciendo desde el inicio · Tu progreso se guardará automáticamente.";
+            showSection("videoSection");
+            try { await videoPlayer.play(); } catch (error) { videoStatus.textContent = "Video listo. Pulsa reproducir para comenzar."; }
+          } catch (error) {
+            videoStatus.textContent = "No se pudo abrir el video: " + (error.message || String(error));
+          } finally { button.disabled = false; }
+        });
+        cloudVideoLibrary.appendChild(cinemaHero);
+        const collectionHeading = document.createElement("div");
+        collectionHeading.className = "vanluc-collection-heading";
+        collectionHeading.innerHTML = '<span>SEGUIR VIENDO Y TU COLECCIÓN</span><i></i><small>CONTENIDO PRIVADO</small>';
+        cloudVideoLibrary.appendChild(collectionHeading);
         rows.forEach(async function (item) {
           const savedPosition = Number(item.last_position_seconds) || 0;
           const savedDuration = Number(item.duration_seconds) || 0;
