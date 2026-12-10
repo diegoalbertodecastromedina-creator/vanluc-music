@@ -387,6 +387,54 @@ button.electric-button::after{border-radius:inherit}
   .timer-icon-button{width:30px;height:30px;min-width:30px;min-height:30px;font-size:16px}
 }
 
+ 
+/* VANLUC — experiencia real: inicio limpio + reproductor independiente */
+body{padding-bottom:156px}
+main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
+.header{height:68px;border-bottom-color:#1c2d43}
+.logo{font-size:23px;letter-spacing:5px}
+.orbit-hero{min-height:390px;margin:10px 0 20px;border-radius:26px;background:radial-gradient(ellipse at 76% 48%,#123b61 0%,#0b1423 35%,#070a10 73%);box-shadow:inset 0 0 80px #087bff18,0 24px 70px #0009}
+.orbit-copy h1{font-size:clamp(38px,7vw,70px);letter-spacing:-2.5px}
+.orbit-cta{border-radius:999px;padding:15px 22px;box-shadow:0 0 22px #ffd50030,0 0 35px #087bff18}
+.signal-lab{padding:clamp(18px,3vw,28px);border-radius:22px;background:linear-gradient(145deg,#111c2b,#090d14 78%);margin-bottom:24px}
+.signal-grid{gap:12px}
+.signal-tile{min-height:118px;border-radius:15px;background:linear-gradient(145deg,#142943,#0a111d)}
+.home-discovery{margin:30px 0 24px}
+.home-section-heading>span,.player-screen-heading>div>span{font-size:9px;letter-spacing:2.2px;color:#83bfff;font-weight:900}
+.home-section-heading h2{font-size:clamp(20px,4vw,27px);letter-spacing:1.2px;color:#f5f7fc;margin:8px 0 17px}
+.home-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.home-feature-card{min-height:170px;position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:18px;border:1px solid #243b56;border-radius:17px;background:linear-gradient(145deg,#111e30,#090e17);color:#f5f7fc;transition:transform .2s,border-color .2s,box-shadow .2s}
+.home-feature-card:active{transform:scale(.98);border-color:#43c8ff;box-shadow:0 0 22px #087bff30}
+.home-feature-card small{font-size:8px;letter-spacing:1.5px;color:#86bfff;margin:10px 0}
+.home-feature-card strong{font-size:16px;line-height:1.35;max-width:190px}
+.feature-symbol{font-size:28px;color:#ffe500;text-shadow:0 0 15px #ffe50050}
+.feature-link{margin-top:auto;padding-top:16px;font-size:9px;font-weight:900;letter-spacing:1.3px;color:#ffe500}
+.player-screen-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 18px;padding:8px 2px 16px;border-bottom:1px solid #243b56}
+.player-screen-heading h1{font-size:clamp(20px,4vw,30px);letter-spacing:2px;margin:5px 0 0;color:#f6f8fc}
+.player-back-button{border:1px solid #2b4c70;border-radius:999px;background:#0c1726;color:#d9eaff;padding:10px 13px;font-size:11px;font-weight:900}
+.player-live-mark{font-size:9px;letter-spacing:1.5px;color:#ffe500;white-space:nowrap}
+#playerSection #vanlucPlayerSection{max-width:760px;margin:0 auto}
+#playerSection .music-player{padding:clamp(18px,4vw,32px);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,#17345a 0%,#101a2a 35%,#090e17 80%);border-color:#31577d;box-shadow:0 20px 65px #0008,0 0 32px #087bff16}
+#playerSection #playerCoverWrap{width:min(76vw,360px);border-radius:22px;box-shadow:0 0 35px #087bff40,0 0 20px #ffe50016}
+#playerSection .now-playing{text-align:center;margin:18px 0 8px}
+#playerSection .now-playing-title{font-size:clamp(21px,5vw,29px)}
+#playerSection .now-playing-subtitle{font-size:13px}
+#playerSection .player-visualizer{height:62px;margin:5px 0 12px}
+#playerSection .player-timeline{margin:10px 0}
+#playerSection .player-controls{margin:18px 0 20px}
+#playerSection .playlist{margin-top:22px}
+#playerSection .player-actions{margin-top:18px}
+.mini-player-dock{position:fixed;z-index:29;left:12px;right:12px;bottom:calc(66px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:680px;margin:auto;display:flex;align-items:center;gap:11px;padding:9px 12px;border:1px solid #35577a;border-radius:16px;background:linear-gradient(110deg,rgba(15,29,47,.98),rgba(7,12,20,.98));color:#f5f7fc;box-shadow:0 8px 30px #000a,0 0 18px #087bff25;text-align:left;backdrop-filter:blur(18px)}
+.mini-player-art{width:37px;height:37px;flex:0 0 37px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle,#244d78,#0a1422);border:1px solid #ffe500;color:#ffe500;font-weight:1000}
+.mini-player-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
+.mini-player-copy strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini-player-copy small{font-size:10px;color:#91a9c5}
+.mini-player-wave{color:#ffe500;letter-spacing:1px;font-size:13px;text-shadow:0 0 9px #ffe50080}
+.mini-player-open{font-size:18px;color:#43c8ff}
+.bottom-nav{z-index:30;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+.bottom-nav button{font-size:10px;letter-spacing:.2px}
+@media(max-width:620px){main{padding:13px}.orbit-hero{min-height:355px;border-radius:21px}.home-feature-grid{grid-template-columns:1fr}.home-feature-card{min-height:128px}.player-screen-heading{align-items:flex-start}.player-screen-heading h1{font-size:21px}.mini-player-dock{left:8px;right:8px;width:calc(100% - 16px)}}
+@media(prefers-reduced-motion:reduce){.home-feature-card{transition:none}}
 </style>
 </head>
 
@@ -434,6 +482,23 @@ button.electric-button::after{border-radius:inherit}
         <div class="signal-foot"><span class="signal-wave">〰〰〰</span><span>RECOMENDACIONES INTELIGENTES · IDENTIDAD · COMUNIDAD</span></div>
       </section>
 
+      </div>
+
+      <section class="home-discovery" aria-label="Explora VANLUC">
+        <div class="home-section-heading"><span>EL UNIVERSO SE MUEVE CONTIGO</span><h2>¿QUÉ QUIERES VIVIR HOY?</h2></div>
+        <div class="home-feature-grid">
+          <button class="home-feature-card" type="button" data-section="discoverSection"><span class="feature-symbol">⌕</span><small>01 / EXPLORAR</small><strong>Encuentra sonidos nuevos</strong><span class="feature-link">DESCUBRIR ↗</span></button>
+          <button class="home-feature-card" type="button" data-section="roomsSection"><span class="feature-symbol">◎</span><small>02 / EN COMUNIDAD</small><strong>La música también se comparte</strong><span class="feature-link">VANLUC PARTY ↗</span></button>
+          <button class="home-feature-card" type="button" data-section="profileSection"><span class="feature-symbol">✳</span><small>03 / TU IDENTIDAD</small><strong>Construye tu espacio musical</strong><span class="feature-link">MI PERFIL ↗</span></button>
+        </div>
+      </section>
+    </section>
+    <section id="playerSection" class="hidden">
+      <div class="player-screen-heading">
+        <button class="player-back-button" type="button" data-section="homeSection" aria-label="Volver al inicio">← <span>INICIO</span></button>
+        <div><span>VANLUC / SOUND EXPERIENCE</span><h1>REPRODUCIENDO</h1></div>
+        <span class="player-live-mark">● LIVE</span>
+      </div>
       <div class="section" id="vanlucPlayerSection">
         <h2>REPRODUCTOR VANLUC</h2>
         <div class="music-player">
@@ -514,31 +579,7 @@ button.electric-button::after{border-radius:inherit}
         </div>
       </div>
 
-      <div class="section">
-        <h2>Bienvenido a VANLUC</h2>
-        <div class="card">
-          <h3>Un espacio para la música</h3>
-          <p>
-            Una plataforma para descubrir artistas, conocer nuevos talentos
-            y construir una comunidad musical.
-          </p>
-        </div>
-      </div>
 
-      <div class="section">
-        <h2>Descubre</h2>
-        <div class="card">
-          <h3>Artistas independientes</h3>
-          <p>
-            Muy pronto podrás descubrir perfiles y propuestas musicales
-            de nuevos artistas.
-          </p>
-          <button class="secondary-button" type="button"
-            data-section="discoverSection">
-            Ver artistas
-          </button>
-        </div>
-      </div>
     </section>
 <section id="artistPublicSection" class="hidden">
   <div class="section">
@@ -676,6 +717,11 @@ button.electric-button::after{border-radius:inherit}
 
   </main>
 
+  <button class="mini-player-dock hidden" id="miniPlayerDock" type="button" aria-label="Abrir reproductor">
+    <span class="mini-player-art">V</span>
+    <span class="mini-player-copy"><strong id="miniPlayerTitle">VANLUC MUSIC</strong><small id="miniPlayerSubtitle">Tu música continúa aquí</small></span>
+    <span class="mini-player-wave" aria-hidden="true">▂▅▇▅▂</span><span class="mini-player-open">↗</span>
+  </button>
   <nav class="bottom-nav">
     <button class="active" type="button" data-section="homeSection">
       ⌂ Inicio
@@ -941,7 +987,7 @@ button.electric-button::after{border-radius:inherit}
             const title = document.createElement("span");
             title.textContent = track.name;
             button.append(number, title);
-            button.addEventListener("click", function () { loadPlaylistTrack(index, true); });
+            button.addEventListener("click", function () { showSection("playerSection"); loadPlaylistTrack(index, true); });
             playlistItems.appendChild(button);
           });
         }
@@ -1007,6 +1053,8 @@ button.electric-button::after{border-radius:inherit}
           console.warn("No se pudo buscar la portada de la canción:", error);
         }
       }
+      const miniPlayerDock = document.getElementById("miniPlayerDock");
+      if (miniPlayerDock) miniPlayerDock.addEventListener("click", function () { showSection("playerSection"); });
       function updatePlayerTrackInfo() {
         const track = playlist[currentTrackIndex];
         const coverToken = ++coverLookupToken;
@@ -1016,6 +1064,14 @@ button.electric-button::after{border-radius:inherit}
         document.getElementById("togglePlaybackButton").textContent = playerAudio.paused ? "▶" : "Ⅱ";
         document.getElementById("togglePlaybackButton").setAttribute("aria-label", playerAudio.paused ? "Reproducir" : "Pausar");
         renderPlaylist();
+        const miniDock = document.getElementById("miniPlayerDock");
+        const miniTitle = document.getElementById("miniPlayerTitle");
+        const miniSubtitle = document.getElementById("miniPlayerSubtitle");
+        if (miniDock) {
+          miniDock.classList.toggle("hidden", !track);
+          if (miniTitle) miniTitle.textContent = track ? track.name : "VANLUC MUSIC";
+          if (miniSubtitle) miniSubtitle.textContent = track ? (playerAudio.paused ? "En pausa · Toca para volver" : "Reproduciendo ahora") : "Tu música continúa aquí";
+        }
       }
 async function loadPlaylistTrack(index, autoplay) {
   if (index < 0 || index >= playlist.length) return;
@@ -1357,6 +1413,7 @@ async function loadPlaylistTrack(index, autoplay) {
       function showSection(sectionId) {
         const sections = [
           "homeSection",
+          "playerSection",
           "discoverSection",
           "roomsSection",
           "profileSection",
