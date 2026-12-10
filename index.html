@@ -622,6 +622,53 @@ button.electric-button::after{border-radius:inherit}
       let playlist = [];
       let currentTrackIndex = -1;
       let playerObjectUrl = null;
+      let cloudLibraryUserId = null;
+
+      async function loadCloudLibrary(session) {
+        if (!session || !session.user || !window.vanlucSupabase) return;
+        const userId = session.user.id;
+        if (cloudLibraryUserId === userId) return;
+
+        const client = window.vanlucSupabase;
+        const { data, error } = await client
+          .from("vanluc_tracks")
+          .select("id, title, storage_path, mime_type, file_size, created_at")
+          .eq("owner_id", userId)
+          .order("created_at", { ascending: false });
+
+        if (error) {
+          console.error("No se pudo cargar la biblioteca en la nube:", error);
+          playerMessage("No se pudo cargar tu biblioteca en la nube: " + error.message);
+          return;
+        }
+
+        playlist = playlist.filter(function (track) { return !!track.file; });
+        currentTrackIndex = playlist.length ? 0 : -1;
+
+        const knownPaths = new Set(playlist.map(function (track) { return track.storage_path; }).filter(Boolean));
+        (data || []).forEach(function (track) {
+          if (!track.storage_path || knownPaths.has(track.storage_path)) return;
+          playlist.push({
+            id: track.id,
+            name: track.title || "Canción sin título",
+            storage_path: track.storage_path,
+            mime_type: track.mime_type,
+            file_size: track.file_size,
+            created_at: track.created_at
+          });
+          knownPaths.add(track.storage_path);
+        });
+
+        cloudLibraryUserId = userId;
+        renderPlaylist();
+        if (currentTrackIndex === -1 && playlist.length) {
+          await loadPlaylistTrack(0, false);
+          playerMessage("Biblioteca recuperada: " + playlist.length + " canción(es) disponibles.");
+        } else {
+          updatePlayerTrackInfo();
+          playerMessage("Biblioteca en la nube sincronizada: " + (data || []).length + " canción(es).");
+        }
+      }
 
       function playerMessage(text) {
         document.getElementById("playerStatus").textContent = text;
@@ -658,7 +705,7 @@ button.electric-button::after{border-radius:inherit}
       function updatePlayerTrackInfo() {
         const track = playlist[currentTrackIndex];
         document.getElementById("playerTrackTitle").textContent = track ? track.name : "Aún no hay una canción seleccionada";
-        document.getElementById("playerTrackSubtitle").textContent = track ? "Archivo de tu dispositivo • " + (currentTrackIndex + 1) + " de " + playlist.length : "Añade canciones desde tu dispositivo para crear tu lista.";
+        document.getElementById("playerTrackSubtitle").textContent = track ? (track.storage_path ? "Biblioteca en la nube" : "Archivo de tu dispositivo") + " • " + (currentTrackIndex + 1) + " de " + playlist.length : "Añade canciones desde tu dispositivo para crear tu lista.";
         document.getElementById("togglePlaybackButton").textContent = playerAudio.paused ? "▶" : "Ⅱ";
         document.getElementById("togglePlaybackButton").setAttribute("aria-label", playerAudio.paused ? "Reproducir" : "Pausar");
         renderPlaylist();
@@ -1245,7 +1292,10 @@ async function loadPlaylistTrack(index, autoplay) {
             console.warn("Error al consultar sesión:", result.error.message);
             return;
           }
-          if (result.data.session) await updateProfileView(result.data.session);
+          if (result.data.session) {
+            await updateProfileView(result.data.session);
+            await loadCloudLibrary(result.data.session);
+          }
         }).catch(function (error) {
           console.warn("No se pudo recuperar la sesión:", error);
         });
@@ -1257,8 +1307,18 @@ async function loadPlaylistTrack(index, autoplay) {
             return;
           }
           // Evitar consultas asíncronas pesadas dentro del callback de Auth.
-          if (session) setTimeout(function () { updateProfileView(session); }, 0);
-          if (event === "SIGNED_OUT") showSection("homeSection");
+          if (session) setTimeout(function () {
+            updateProfileView(session);
+            loadCloudLibrary(session);
+          }, 0);
+          if (event === "SIGNED_OUT") {
+            cloudLibraryUserId = null;
+            playlist = playlist.filter(function (track) { return !!track.file; });
+            currentTrackIndex = playlist.length ? 0 : -1;
+            renderPlaylist();
+            updatePlayerTrackInfo();
+            showSection("homeSection");
+          }
         });
 
         // Detectar retorno del enlace de recuperación si el evento ya ocurrió antes de registrar el listener.
