@@ -337,6 +337,12 @@ button.electric-button::after{border-radius:inherit}
 @media(max-width:620px){.orbit-hero{grid-template-columns:1fr;min-height:0;padding:25px 21px 17px}.orbit-art{position:absolute;right:-65px;top:30px;width:220px;min-width:0;opacity:.58}.orbit-copy{max-width:100%}.orbit-copy h1{font-size:clamp(34px,10vw,54px);max-width:340px}.orbit-copy p{max-width:280px}.orbit-bottomline{margin-top:28px;font-size:7px}.signal-lab{padding:18px}.signal-heading{align-items:flex-start;flex-direction:column}.signal-grid{grid-template-columns:1fr}.signal-tile{min-height:104px}.signal-index{margin-bottom:9px}.signal-foot{font-size:7px;line-height:1.5}}
 @media(prefers-reduced-motion:reduce){.orbit-ring-one,.orbit-ring-two{animation:none!important}}
 
+
+/* Compartir: quinto círculo con la misma firma amarilla de los modos */
+.mode-button.share-track-button{font-size:19px;background:linear-gradient(145deg,#fff08a 0%,var(--yellow) 52%,#e8a900 100%);border:1px solid #fff09a;color:#090b05;box-shadow:0 0 11px #ffd50045,0 0 15px #087bff18,inset 0 1px #fff9}
+.mode-button.share-track-button .mode-icon{font-family:Arial,sans-serif;font-size:23px;font-weight:1000;filter:grayscale(1) brightness(.18)}
+.mode-button.share-track-button:active{transform:scale(.88);box-shadow:0 0 0 2px #087bff55,0 0 20px #168dff}
+
 </style>
 </head>
 
@@ -410,11 +416,12 @@ button.electric-button::after{border-radius:inherit}
           </div>
           <div class="player-mode">
             <label>MODO DE REPRODUCCIÓN</label>
-            <div class="playback-mode-buttons" role="group" aria-label="Modos de reproducción">
+            <div class="playback-mode-buttons" role="group" aria-label="Modos de reproducción y compartir">
               <button type="button" class="mode-button active" data-mode="normal" aria-label="Normal" title="Reproducción normal"><span class="mode-icon" aria-hidden="true">▶️</span></button>
               <button type="button" class="mode-button" data-mode="shuffle" aria-label="Aleatorio" title="Reproducción aleatoria"><span class="mode-icon" aria-hidden="true">🔀</span></button>
               <button type="button" class="mode-button" data-mode="repeat-one" aria-label="Repetir una canción" title="Repetir una canción"><span class="mode-icon" aria-hidden="true">🔂</span></button>
               <button type="button" class="mode-button" data-mode="repeat-all" aria-label="Repetir toda la lista" title="Repetir toda la lista"><span class="mode-icon" aria-hidden="true">🔁</span></button>
+              <button type="button" class="mode-button share-track-button" id="shareTrackButton" aria-label="Compartir canción" title="Compartir canción"><span class="mode-icon" aria-hidden="true">↗</span></button>
             </div>
             <select id="playbackModeSelect" aria-label="Modo de reproducción" class="mode-select-accessory">
               <option value="normal">Normal</option>
@@ -1161,6 +1168,30 @@ async function loadPlaylistTrack(index, autoplay) {
       });
       document.getElementById("rewindTrackButton").addEventListener("click", function () { if (playerAudio.src) playerAudio.currentTime = Math.max(0, playerAudio.currentTime - 10); });
       document.getElementById("forwardTrackButton").addEventListener("click", function () { if (playerAudio.src && Number.isFinite(playerAudio.duration)) playerAudio.currentTime = Math.min(playerAudio.duration, playerAudio.currentTime + 10); });
+      document.getElementById("shareTrackButton").addEventListener("click", async function () {
+        const track = playlist[currentTrackIndex];
+        if (!track) {
+          playerMessage("Selecciona una canción para compartirla.");
+          return;
+        }
+        const shareTitle = track.name + " | VANLUC MUSIC";
+        const shareText = "Estoy escuchando " + track.name + " en VANLUC MUSIC. Descubre tu propio universo sonoro.";
+        const shareUrl = window.location.href.split("#")[0];
+        try {
+          if (navigator.share) {
+            await navigator.share({ title: shareTitle, text: shareText, url: shareUrl });
+            playerMessage("¡Comparte la música y lleva VANLUC contigo!");
+          } else if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(shareText + " " + shareUrl);
+            playerMessage("Enlace y canción copiados. Ya puedes compartirlos.");
+          } else {
+            playerMessage("Tu navegador no permite compartir desde aquí. Copia el enlace de VANLUC para enviarlo.");
+          }
+        } catch (error) {
+          if (error && error.name === "AbortError") return;
+          playerMessage("No se pudo abrir la opción de compartir. Inténtalo de nuevo.");
+        }
+      });
       document.getElementById("togglePlaybackButton").addEventListener("click", async function () {
         if (!playlist.length) { playlistInput.click(); return; }
         if (playerAudio.paused) {
