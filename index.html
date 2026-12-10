@@ -264,6 +264,15 @@ button.electric-button::after{border-radius:inherit}
 @media(max-width:360px){.playback-mode-buttons{gap:9px}.mode-button{flex-basis:49px;width:49px;height:49px;min-width:49px;min-height:49px;font-size:23px}}
 @media(prefers-reduced-motion:reduce){.mode-button,.mode-button.active{animation:none!important}}
 
+/* Resultados del catálogo musical externo: metadatos y muestras autorizadas */
+.discover-external-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.discover-external-card{min-width:0;padding:10px;border:1px solid #254363;border-radius:13px;background:linear-gradient(145deg,#142238,#090e17);color:#f4f7ff;text-align:left}
+.discover-external-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px;margin-bottom:9px;background:#101a29}
+.discover-external-card strong,.discover-external-card small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.discover-external-card small{color:#9eb5d0;font-size:11px;margin-top:4px}
+.discover-external-card button{width:100%;margin-top:10px;padding:9px;border:1px solid #ffe500;border-radius:8px;background:#ffe500;color:#090b11;font-weight:900;font-size:10px}
+.discover-source-note{color:#91a9c4;font-size:11px;line-height:1.5;margin:9px 0 0}
+
 /* VANLUC player: controles vivos, eléctricos y táctiles */
 .player-tools-advanced{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0}
 .timer-panel{min-height:74px;border:1px solid #147fff;border-radius:16px;background:linear-gradient(135deg,#101c30,#080d17);color:#f3f8ff;box-shadow:0 0 18px #087bff20;position:relative;overflow:hidden}
@@ -2426,6 +2435,9 @@ async function loadPlaylistTrack(index, autoplay) {
       let discoverArtists = [];
       let discoverMode = "all";
       let discoverLoaded = false;
+      let discoverExternalResults = [];
+      let discoverSearchTimer = null;
+      let discoverSearchToken = 0;
 
       function discoverElement(tag, className, value) {
         const node = document.createElement(tag);
@@ -2501,6 +2513,80 @@ async function loadPlaylistTrack(index, autoplay) {
           }
           result.appendChild(group);
         }
+
+        if (query.length > 1) {
+          const externalGroup = discoverElement("section", "discover-group");
+          const externalHeading = discoverElement("h3", "discover-group-title", "DESCUBRIMIENTO MUSICAL");
+          externalHeading.appendChild(discoverElement("small", "", discoverExternalResults.length + " resultado(s)"));
+          externalGroup.appendChild(externalHeading);
+          if (discoverExternalResults.length) {
+            const externalGrid = discoverElement("div", "discover-external-grid");
+            discoverExternalResults.forEach(function (item) {
+              const card = discoverElement("article", "discover-external-card");
+              const cover = document.createElement("img");
+              cover.loading = "lazy";
+              cover.alt = "Carátula de " + (item.trackName || "canción");
+              cover.src = item.artworkUrl100 || "";
+              const title = discoverElement("strong", "", item.trackName || "Canción");
+              const artist = discoverElement("small", "", item.artistName || "Artista");
+              const album = discoverElement("small", "", item.collectionName || "Sencillo");
+              const preview = discoverElement("button", "", "▶ ESCUCHAR MUESTRA");
+              preview.type = "button";
+              preview.addEventListener("click", async function () {
+                if (!item.previewUrl) return;
+                const audio = document.getElementById("vanlucAudio");
+                audio.src = item.previewUrl;
+                audio.load();
+                document.getElementById("playerTrackTitle").textContent = item.trackName || "Vista previa";
+                document.getElementById("playerTrackSubtitle").textContent = (item.artistName || "Artista") + " · Muestra de 30 segundos";
+                const playerCover = document.getElementById("playerCoverImage");
+                const fallback = document.getElementById("playerCoverFallback");
+                if (playerCover && item.artworkUrl100) {
+                  playerCover.src = item.artworkUrl100.replace("100x100bb", "600x600bb");
+                  playerCover.classList.add("cover-visible");
+                  if (fallback) fallback.hidden = true;
+                }
+                showSection("playerSection");
+                try { await audio.play(); }
+                catch (error) { playerMessage("Muestra cargada. Pulsa reproducir para escucharla."); }
+              });
+              card.append(cover, title, artist, album, preview);
+              externalGrid.appendChild(card);
+            });
+            externalGroup.appendChild(externalGrid);
+          } else {
+            externalGroup.appendChild(discoverElement("div", "discover-empty", "Busca un artista o canción para explorar el catálogo musical."));
+          }
+          externalGroup.appendChild(discoverElement("p", "discover-source-note", "Resultados de búsqueda y muestras de audio proporcionados por Apple Music/iTunes. Las muestras no son canciones completas ni forman parte todavía del catálogo licenciado de VANLUC."));
+          result.appendChild(externalGroup);
+        }
+      }
+
+      async function searchExternalMusic(query) {
+        const token = ++discoverSearchToken;
+        discoverExternalResults = [];
+        renderDiscoverResults();
+        if (query.length < 2) return;
+        const result = document.getElementById("discoverResults");
+        const status = discoverElement("p", "discover-source-note", "Buscando en el catálogo musical…");
+        result.appendChild(status);
+        try {
+          const url = "https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&entity=song&limit=18&country=CO";
+          const response = await fetch(url);
+          if (!response.ok) throw new Error("Servicio de búsqueda no disponible");
+          const payload = await response.json();
+          if (token !== discoverSearchToken) return;
+          discoverExternalResults = (payload.results || []).filter(function (item) {
+            return item.trackName && item.artistName;
+          });
+          renderDiscoverResults();
+        } catch (error) {
+          if (token !== discoverSearchToken) return;
+          console.warn("Búsqueda musical externa no disponible:", error);
+          renderDiscoverResults();
+          const note = discoverElement("p", "discover-source-note", "No pudimos consultar el catálogo externo en este momento. Puedes volver a intentarlo.");
+          result.appendChild(note);
+        }
       }
 
       async function loadDiscoverHub(force) {
@@ -2525,7 +2611,18 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
 
-      document.getElementById("searchInput").addEventListener("input", renderDiscoverResults);
+      document.getElementById("searchInput").addEventListener("input", function () {
+        const query = this.value.trim();
+        renderDiscoverResults();
+        window.clearTimeout(discoverSearchTimer);
+        if (query.length < 2) {
+          discoverSearchToken++;
+          discoverExternalResults = [];
+          renderDiscoverResults();
+          return;
+        }
+        discoverSearchTimer = window.setTimeout(function () { searchExternalMusic(query); }, 450);
+      });
       document.getElementById("refreshDiscoverButton").addEventListener("click", function () { loadDiscoverHub(true); });
       document.querySelectorAll("[data-discover-mode]").forEach(function (button) {
         button.addEventListener("click", function () {
