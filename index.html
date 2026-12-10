@@ -285,6 +285,32 @@ button.electric-button::after{border-radius:inherit}
 @media(max-width:430px){.player-tools-advanced{grid-template-columns:1fr}.timer-panel{min-height:80px}}
 @media(prefers-reduced-motion:reduce){.player-controls button,.player-controls button.main-play,.mix-button .mix-icon{animation:none!important}}
 
+
+/* Modos compactos: mismo amarillo eléctrico del botón PLAY */
+.playback-mode-buttons{gap:11px;margin:8px 0 5px}
+.mode-button{
+  flex:0 0 38px;width:38px;height:38px;min-width:38px;min-height:38px;
+  border:1px solid #fff09a;border-radius:50%;
+  background:linear-gradient(145deg,#fff08a 0%,var(--yellow) 52%,#e8a900 100%);
+  color:#090b05;font-size:17px;
+  box-shadow:0 0 11px #ffd50045,0 0 15px #087bff18,inset 0 1px #fff9;
+  animation:modeButtonFloat 3s ease-in-out infinite;
+}
+.mode-button .mode-icon{filter:grayscale(1) brightness(.18);font-size:17px}
+.mode-button:active{transform:scale(.88);background:var(--yellow-soft)}
+.mode-button.active{
+  border:2px solid #fff7b0;
+  background:linear-gradient(145deg,#fff7ad 0%,#ffe500 52%,#e8a900 100%);
+  box-shadow:0 0 0 2px #087bff55,0 0 15px #ffe500b0,0 0 22px #087bff85,inset 0 1px #fff;
+  animation:modeButtonActive 1.8s ease-in-out infinite;
+}
+.mode-button.active .mode-icon{transform:scale(1.08);filter:grayscale(1) brightness(.12)}
+@media(max-width:360px){
+  .playback-mode-buttons{gap:9px}
+  .mode-button{flex-basis:35px;width:35px;height:35px;min-width:35px;min-height:35px;font-size:16px}
+  .mode-button .mode-icon{font-size:16px}
+}
+
 </style>
 </head>
 
