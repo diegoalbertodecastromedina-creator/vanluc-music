@@ -624,6 +624,20 @@ button.electric-button::after{border-radius:inherit}
       let playerObjectUrl = null;
       let cloudLibraryUserId = null;
 
+      window.vanlucRegisterCloudTrack = function (file, cloudTrack) {
+        const index = playlist.findIndex(function (track) { return track.file === file; });
+        if (index === -1) return;
+        playlist[index] = {
+          id: cloudTrack.id || null,
+          name: cloudTrack.title || file.name.replace(/\.[^.]+$/, ""),
+          storage_path: cloudTrack.storage_path,
+          mime_type: cloudTrack.mime_type || file.type,
+          file_size: cloudTrack.file_size || file.size
+        };
+        renderPlaylist();
+        updatePlayerTrackInfo();
+      };
+
       async function loadCloudLibrary(session) {
         if (!session || !session.user || !window.vanlucSupabase) return;
         const userId = session.user.id;
@@ -1458,6 +1472,14 @@ document.addEventListener("DOMContentLoaded", function () {
         await client.storage.from("vanluc-music").remove([path]);
       } else {
         saved++;
+        if (typeof window.vanlucRegisterCloudTrack === "function") {
+          window.vanlucRegisterCloudTrack(file, {
+            title: title,
+            storage_path: path,
+            mime_type: file.type,
+            file_size: file.size
+          });
+        }
       }
     }
 
