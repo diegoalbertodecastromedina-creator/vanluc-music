@@ -251,6 +251,13 @@ button.electric-button::after{border-radius:inherit}
 @media(max-width:380px){.player-controls{gap:5px}.player-controls button{flex-basis:42px;width:42px;height:42px;min-width:42px;min-height:42px}.player-controls button.main-play{flex-basis:54px;width:54px;height:54px;min-width:54px;min-height:54px}}
 
 
+.playback-mode-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.mode-button{min-height:48px;padding:10px 8px;border:1px solid #176fc2;border-radius:12px;background:linear-gradient(135deg,#101b2b,#080d16);color:#dcecff;font-size:11px;font-weight:900;letter-spacing:.7px;cursor:pointer;transition:transform .18s,border-color .2s,box-shadow .2s,color .2s}
+.mode-button:active{transform:scale(.96)}
+.mode-button.active{border-color:#ffe500;color:#ffe500;background:linear-gradient(135deg,#22200b,#101522);box-shadow:0 0 12px #ffe50055,0 0 20px #087bff35,inset 0 0 14px #ffe50012}
+.mode-select-accessory{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
+@media(max-width:360px){.playback-mode-buttons{gap:7px}.mode-button{font-size:10px;padding:9px 5px}}
+
 /* VANLUC player: controles vivos, eléctricos y táctiles */
 .player-tools-advanced{display:grid;grid-template-columns:minmax(125px,.85fr) minmax(190px,1.5fr);gap:12px;margin:14px 0}
 .mix-button,.timer-panel{min-height:74px;border:1px solid #147fff;border-radius:16px;background:linear-gradient(135deg,#101c30,#080d17);color:#f3f8ff;box-shadow:0 0 18px #087bff20;position:relative;overflow:hidden}
@@ -326,12 +333,18 @@ button.electric-button::after{border-radius:inherit}
             <button id="nextTrackButton" type="button" aria-label="Canción siguiente" title="Canción siguiente" disabled>⏭</button>
           </div>
           <div class="player-mode">
-            <label for="playbackModeSelect">MODO DE REPRODUCCIÓN</label>
-            <select id="playbackModeSelect" aria-label="Modo de reproducción">
-              <option value="normal">▶ Normal</option>
-              <option value="repeat-one">↻ Repetir una</option>
-              <option value="repeat-all">⟲ Repetir toda la lista</option>
-              <option value="shuffle">⤨ Aleatorio</option>
+            <label>MODO DE REPRODUCCIÓN</label>
+            <div class="playback-mode-buttons" role="group" aria-label="Modos de reproducción">
+              <button type="button" class="mode-button active" data-mode="normal">▶ NORMAL</button>
+              <button type="button" class="mode-button" data-mode="shuffle">⤨ ALEATORIO</button>
+              <button type="button" class="mode-button" data-mode="repeat-one">↻ REPETIR UNA</button>
+              <button type="button" class="mode-button" data-mode="repeat-all">⟲ REPETIR TODO</button>
+            </div>
+            <select id="playbackModeSelect" aria-label="Modo de reproducción" class="mode-select-accessory">
+              <option value="normal">Normal</option>
+              <option value="repeat-one">Repetir una</option>
+              <option value="repeat-all">Repetir toda la lista</option>
+              <option value="shuffle">Aleatorio</option>
             </select>
           </div>
           <div class="player-tools-advanced">
@@ -936,24 +949,47 @@ async function loadPlaylistTrack(index, autoplay) {
         playerMessage(labels[playbackMode]);
       });
 
-      // MIXEAR: activa una cola aleatoria sin perder la biblioteca.
+      // Modos individuales: cada botón selecciona su propio comportamiento.
       const mixButton = document.getElementById("mixTracksButton");
       const modeSelect = document.getElementById("playbackModeSelect");
+      const modeButtons = document.querySelectorAll(".mode-button");
+      function refreshPlaybackModeButtons() {
+        modeButtons.forEach(function (button) {
+          const active = button.dataset.mode === playbackMode;
+          button.classList.toggle("active", active);
+          button.setAttribute("aria-pressed", String(active));
+        });
+      }
+      modeButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+          playbackMode = button.dataset.mode;
+          modeSelect.value = playbackMode;
+          if (currentTrackIndex >= 0) syncPlaybackQueue(currentTrackIndex);
+          refreshPlaybackModeButtons();
+          mixButton.classList.remove("mix-active");
+          mixButton.setAttribute("aria-pressed", "false");
+          const descriptions = {
+            normal: "Modo normal activado.",
+            shuffle: "Modo aleatorio activado.",
+            "repeat-one": "Repetición de una canción activada.",
+            "repeat-all": "Repetición de toda la lista activada."
+          };
+          playerMessage(descriptions[playbackMode]);
+        });
+      });
+      modeSelect.addEventListener("change", refreshPlaybackModeButtons);
+      // MIXEAR reorganiza la cola aleatoria sin cambiar de modo ni borrar canciones.
       mixButton.addEventListener("click", function () {
         if (!playlist.length) { playerMessage("Añade canciones para poder mixear tu lista."); return; }
-        const activate = playbackMode !== "shuffle";
-        playbackMode = activate ? "shuffle" : "normal";
-        modeSelect.value = playbackMode;
+        playbackMode = "shuffle";
+        modeSelect.value = "shuffle";
         syncPlaybackQueue(currentTrackIndex);
-        mixButton.classList.toggle("mix-active", activate);
-        mixButton.setAttribute("aria-pressed", String(activate));
-        playerMessage(activate ? "MIX activado: tu lista se mezcló. ¡Que suene!" : "MIX desactivado: reproducción en orden normal.");
+        refreshPlaybackModeButtons();
+        mixButton.classList.add("mix-active");
+        mixButton.setAttribute("aria-pressed", "true");
+        playerMessage("¡MIX! Se creó un nuevo orden aleatorio para tu lista.");
       });
-      modeSelect.addEventListener("change", function () {
-        const active = this.value === "shuffle";
-        mixButton.classList.toggle("mix-active", active);
-        mixButton.setAttribute("aria-pressed", String(active));
-      });
+      refreshPlaybackModeButtons();
 
       // Temporizador: pausa la reproducción tras el tiempo elegido o al acabar la pista.
       const timerSelect = document.getElementById("playerTimerSelect");
