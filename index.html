@@ -436,6 +436,19 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 @media(max-width:620px){main{padding:13px}.orbit-hero{min-height:355px;border-radius:21px}.home-feature-grid{grid-template-columns:1fr}.home-feature-card{min-height:128px}.player-screen-heading{align-items:flex-start}.player-screen-heading h1{font-size:21px}.mini-player-dock{left:8px;right:8px;width:calc(100% - 16px)}}
 @media(prefers-reduced-motion:reduce){.home-feature-card{transition:none}}
 #videoSection .card{max-width:820px;margin:0 auto}#videoSection video:not([src]){min-height:180px}#videoSection .player-screen-heading h1{font-size:clamp(19px,4vw,27px)}
+
+.vanluc-cinema-shell{margin-top:16px;background:#05080e;border:1px solid #24496a;border-radius:18px;padding:10px;box-shadow:0 18px 55px #0009}
+.vanluc-video-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin-bottom:9px}
+.vanluc-video-toolbar button,.vanluc-video-toolbar select{height:34px;min-width:36px;border:1px solid #ffe50088;border-radius:999px;background:#111a27;color:#ffe500;padding:0 10px;font-weight:800}
+.vanluc-video-toolbar button:active{color:#43c8ff;border-color:#43c8ff;box-shadow:0 0 14px #43c8ff88}
+.vanluc-video-toolbar select{max-width:150px;font-size:11px}
+.vanluc-cinema-frame{width:100%;aspect-ratio:16/9;max-height:72vh;background:#000;border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.vanluc-cinema-frame video{width:100%;height:100%;max-height:72vh;object-fit:contain;background:#000}
+.vanluc-cinema-frame[data-ratio="9 / 16"]{width:min(100%,420px);aspect-ratio:9/16;margin:auto;max-height:72vh}
+.vanluc-cinema-frame[data-ratio="1 / 1"]{aspect-ratio:1/1;max-height:72vh}
+.vanluc-cinema-frame:fullscreen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;border-radius:0}
+.vanluc-cinema-frame:fullscreen video{width:100%;height:100%;max-height:none}
+@media(max-width:620px){.vanluc-cinema-shell{padding:7px;border-radius:14px}.vanluc-video-toolbar{justify-content:center}.vanluc-video-toolbar button,.vanluc-video-toolbar select{height:32px}}
 </style>
 </head>
 
@@ -601,7 +614,19 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
         <span id="videoPermissionStatus" class="player-note" role="status" aria-live="polite" style="display:block;margin-top:10px">Todavía no has seleccionado videos.</span>
       </div>
       <input id="vanlucVideoFiles" class="hidden" type="file" accept="video/*" multiple>
-      <video id="vanlucVideoPlayer" controls playsinline preload="metadata" style="display:block;width:100%;max-height:62vh;background:#000;border:1px solid #31577d;border-radius:16px;margin-top:16px"></video>
+      <div class="vanluc-cinema-shell" id="vanlucCinemaShell">
+        <div class="vanluc-video-toolbar" aria-label="Herramientas de video">
+          <button type="button" id="videoFullscreenButton" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
+          <select id="videoAspectSelect" aria-label="Formato de pantalla" title="Formato de pantalla">
+            <option value="auto">Ajuste original</option><option value="16 / 9">16:9 horizontal</option><option value="9 / 16">9:16 vertical</option><option value="1 / 1">1:1 cuadrado</option>
+          </select>
+          <button type="button" id="videoRepeatButton" aria-pressed="false" title="Repetir video">↻</button>
+          <button type="button" id="videoCaptureButton" title="Capturar fotograma">▣</button>
+          <button type="button" id="videoCastButton" title="Transmitir a TV o dispositivo compatible">⌁</button>
+        </div>
+        <div class="vanluc-cinema-frame" id="vanlucCinemaFrame"><video id="vanlucVideoPlayer" controls playsinline preload="metadata"></video></div>
+        <p id="videoToolStatus" class="player-note" role="status" aria-live="polite">Calidad original del archivo · Herramientas de reproducción.</p>
+      </div>
       <div id="videoTrackTitle" class="track-title">Ningún video seleccionado</div>
       <p id="videoStatus" class="player-note" aria-live="polite">Por ahora, esta versión reproduce videos que elijas desde tu dispositivo. Aún no se guardan en la nube ni se comparten con otros usuarios.</p>
     </div>
@@ -1510,6 +1535,64 @@ async function loadPlaylistTrack(index, autoplay) {
 
       videoPlayer.addEventListener("error", function () {
         if (videoPlayer.src) videoStatus.textContent = "Este formato o códec no es compatible con el navegador. Prueba con un MP4 H.264.";
+      });
+
+      // Herramientas cinematográficas: proporción, repetición, captura, fullscreen y Cast compatible.
+      const cinemaFrame = document.getElementById("vanlucCinemaFrame");
+      const aspectSelect = document.getElementById("videoAspectSelect");
+      const repeatButton = document.getElementById("videoRepeatButton");
+      const captureButton = document.getElementById("videoCaptureButton");
+      const fullscreenButton = document.getElementById("videoFullscreenButton");
+      const castButton = document.getElementById("videoCastButton");
+      const videoToolStatus = document.getElementById("videoToolStatus");
+
+      aspectSelect.addEventListener("change", function () {
+        const ratio = aspectSelect.value;
+        cinemaFrame.dataset.ratio = ratio === "auto" ? "" : ratio;
+        cinemaFrame.style.aspectRatio = ratio === "auto" ? "16 / 9" : ratio;
+        videoToolStatus.textContent = ratio === "auto" ? "Formato original: imagen sin deformación." : "Formato " + ratio + " · Imagen sin deformación.";
+      });
+      repeatButton.addEventListener("click", function () {
+        videoPlayer.loop = !videoPlayer.loop;
+        repeatButton.setAttribute("aria-pressed", String(videoPlayer.loop));
+        repeatButton.style.background = videoPlayer.loop ? "linear-gradient(135deg,#ffe500,#d6a900)" : "#111a27";
+        repeatButton.style.color = videoPlayer.loop ? "#07101b" : "#ffe500";
+        videoToolStatus.textContent = videoPlayer.loop ? "Repetición de este video activada." : "Repetición desactivada.";
+      });
+      fullscreenButton.addEventListener("click", async function () {
+        try {
+          if (document.fullscreenElement) await document.exitFullscreen();
+          else if (cinemaFrame.requestFullscreen) await cinemaFrame.requestFullscreen();
+          else if (videoPlayer.webkitEnterFullscreen) videoPlayer.webkitEnterFullscreen();
+          else videoToolStatus.textContent = "Pantalla completa no disponible en este navegador.";
+        } catch (error) { videoToolStatus.textContent = "No fue posible activar pantalla completa."; }
+      });
+      captureButton.addEventListener("click", function () {
+        if (!videoPlayer.src || !videoPlayer.videoWidth || !videoPlayer.videoHeight) {
+          videoToolStatus.textContent = "Selecciona un video y el fotograma que quieras capturar."; return;
+        }
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = videoPlayer.videoWidth; canvas.height = videoPlayer.videoHeight;
+          canvas.getContext("2d").drawImage(videoPlayer, 0, 0, canvas.width, canvas.height);
+          canvas.toBlob(function (blob) {
+            if (!blob) { videoToolStatus.textContent = "El navegador no pudo generar la captura."; return; }
+            const url = URL.createObjectURL(blob); const link = document.createElement("a");
+            link.href = url; link.download = "VANLUC-captura-" + Date.now() + ".jpg"; link.click();
+            setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+            videoToolStatus.textContent = "Captura preparada para guardar en el dispositivo.";
+          }, "image/jpeg", 0.92);
+        } catch (error) { videoToolStatus.textContent = "Este video puede tener protección que impide capturar fotogramas."; }
+      });
+      castButton.addEventListener("click", async function () {
+        try {
+          if (videoPlayer.remote && videoPlayer.remote.prompt) {
+            await videoPlayer.remote.prompt();
+            videoToolStatus.textContent = "Se abrió la selección de dispositivos compatibles.";
+          } else {
+            videoToolStatus.textContent = "Este navegador no ofrece Cast directo aquí. Usa el menú de transmisión del navegador o abre VANLUC en el TV/PC.";
+          }
+        } catch (error) { videoToolStatus.textContent = "Transmisión cancelada o dispositivo no disponible en la red."; }
       });
 
       function toggleArtistFields() {
