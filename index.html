@@ -324,6 +324,19 @@ button.electric-button::after{border-radius:inherit}
 @keyframes coverReveal{0%{transform:scale(.97);filter:brightness(.65)}100%{transform:scale(1);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.player-cover-wrap,.player-cover-wrap img{transition:none}.player-cover-wrap.cover-changing{animation:none}}
 
+
+/* VANLUC ORBIT — identidad visual propia, no una réplica de un reproductor existente */
+.orbit-hero{position:relative;isolation:isolate;overflow:hidden;min-height:430px;margin:12px 0 24px;padding:clamp(24px,5vw,48px);border:1px solid #263d5b;border-radius:22px;background:radial-gradient(ellipse at 78% 46%,#102d4c 0%,#0b1423 31%,#080b12 70%);box-shadow:inset 0 0 70px #087bff12,0 22px 60px #0008;display:grid;grid-template-columns:1.1fr .9fr;align-items:center}
+.orbit-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background-image:linear-gradient(#5aaaff18 1px,transparent 1px),linear-gradient(90deg,#5aaaff18 1px,transparent 1px);background-size:34px 34px;mask-image:linear-gradient(90deg,transparent,#000)}
+.orbit-copy{position:relative;z-index:2;max-width:510px}.orbit-kicker,.signal-eyebrow{font-size:10px;letter-spacing:2.5px;font-weight:900;color:#8fcaff}.orbit-live-dot,.signal-status i{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:#ffe500;box-shadow:0 0 12px #ffe500;vertical-align:middle}
+.orbit-copy h1{font-size:clamp(34px,7vw,66px);line-height:.99;letter-spacing:-2px;margin:22px 0 16px;font-weight:1000;color:#f4f7ff}.orbit-copy h1 em{font-style:normal;color:#ffe500;text-shadow:0 0 24px #ffe50030}.orbit-copy p{max-width:390px;color:#aabbd1;font-size:14px;line-height:1.75;margin:0 0 24px}
+.orbit-cta{border:1px solid #fff29a;padding:14px 18px;background:linear-gradient(110deg,#fff08a,#ffd500 60%,#e8a900);color:#080b11;font-weight:1000;letter-spacing:1.2px;border-radius:3px;box-shadow:0 0 22px #ffd50035;transition:.2s}.orbit-cta span{font-size:18px;margin-left:14px}.orbit-cta:active{transform:translateY(2px) scale(.98);box-shadow:0 0 28px #168dff}
+.orbit-art{position:relative;justify-self:center;width:min(34vw,300px);min-width:210px;aspect-ratio:1;display:grid;place-items:center}.orbit-ring{position:absolute;border:1px solid #248aff70;border-radius:50%;inset:4%;transform:rotate(-28deg) scaleY(.72);box-shadow:0 0 18px #087bff18}.orbit-ring-one{border-style:dashed;animation:orbitSpin 28s linear infinite}.orbit-ring-two{inset:15%;border-color:#ffe50085;transform:rotate(32deg) scaleY(.72);animation:orbitSpin 18s linear infinite reverse}.orbit-ring-three{inset:27%;border-color:#43c8ff80;transform:rotate(-48deg) scaleY(.72)}.orbit-core{width:39%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 25%,#244b70,#0b1422 68%);border:1px solid #ffe500;box-shadow:0 0 0 8px #ffe5000b,0 0 35px #087bff85,inset 0 0 24px #43c8ff22}.orbit-core span{font-size:clamp(48px,8vw,76px);font-weight:1000;color:#ffe500;text-shadow:0 0 20px #ffe50065}.orbit-core small{text-align:center;font-size:7px;line-height:1.5;letter-spacing:2px;color:#b7dfff}.orbit-node{position:absolute;width:9px;height:9px;border-radius:50%;background:#ffe500;box-shadow:0 0 14px #ffe500}.orbit-node-one{top:12%;left:22%}.orbit-node-two{right:8%;top:53%;background:#43c8ff;box-shadow:0 0 14px #43c8ff}.orbit-node-three{bottom:14%;left:29%;width:6px;height:6px}.orbit-coordinate{position:absolute;right:-5px;bottom:4%;font-size:8px;line-height:1.6;letter-spacing:1.5px;color:#6d91b9}.orbit-bottomline{grid-column:1/-1;display:flex;justify-content:space-between;gap:10px;padding-top:19px;margin-top:10px;border-top:1px solid #35506d;color:#6685a8;font-size:8px;letter-spacing:2px}
+@keyframes orbitSpin{to{rotate:360deg}}
+.signal-lab{padding:24px;margin:0 0 30px;border:1px solid #263b54;border-radius:18px;background:linear-gradient(145deg,#101a29,#090d15 75%);box-shadow:0 15px 40px #0005}.signal-heading{display:flex;justify-content:space-between;align-items:center;gap:12px}.signal-heading h2{font-size:clamp(22px,4vw,30px);letter-spacing:2px;margin:7px 0;color:#f3f7ff}.signal-heading h2 b{color:#ffe500}.signal-status{white-space:nowrap;color:#8ea4bd;font-size:8px;letter-spacing:1px}.signal-status i{width:6px;height:6px;background:#43c8ff;box-shadow:0 0 10px #43c8ff}.signal-intro{max-width:650px;color:#a8b7ca;font-size:13px;line-height:1.7;margin:12px 0 20px}.signal-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.signal-tile{position:relative;min-height:132px;text-align:left;padding:15px;border:1px solid #29435f;border-radius:12px;background:linear-gradient(145deg,#14263b,#0b111c);color:#f4f7ff;transition:transform .2s,border-color .2s,box-shadow .2s}.signal-tile:hover{transform:translateY(-3px);border-color:#43c8ff;box-shadow:0 8px 25px #087bff25}.signal-index{display:block;color:#7bbfff;font-size:8px;letter-spacing:1.5px;margin-bottom:16px}.signal-tile strong{font-size:15px;line-height:1.35}.signal-arrow{position:absolute;right:13px;bottom:10px;color:#ffe500;font-size:20px}.signal-foot{display:flex;align-items:center;gap:12px;margin-top:18px;padding-top:13px;border-top:1px solid #263b54;color:#718aa6;font-size:8px;letter-spacing:1.5px}.signal-wave{color:#ffe500;font-size:19px;letter-spacing:-4px}
+@media(max-width:620px){.orbit-hero{grid-template-columns:1fr;min-height:0;padding:25px 21px 17px}.orbit-art{position:absolute;right:-65px;top:30px;width:220px;min-width:0;opacity:.58}.orbit-copy{max-width:100%}.orbit-copy h1{font-size:clamp(34px,10vw,54px);max-width:340px}.orbit-copy p{max-width:280px}.orbit-bottomline{margin-top:28px;font-size:7px}.signal-lab{padding:18px}.signal-heading{align-items:flex-start;flex-direction:column}.signal-grid{grid-template-columns:1fr}.signal-tile{min-height:104px}.signal-index{margin-bottom:9px}.signal-foot{font-size:7px;line-height:1.5}}
+@media(prefers-reduced-motion:reduce){.orbit-ring-one,.orbit-ring-two{animation:none!important}}
+
 </style>
 </head>
 
@@ -339,17 +352,37 @@ button.electric-button::after{border-radius:inherit}
   <main>
 
     <section id="homeSection">
-      <div class="hero">
-        <h1>VANLUC MUSIC</h1>
-        <p>
-          Descubre nuevos sonidos, encuentra artistas independientes
-          y conecta con la música.
-        </p>
-        <button class="primary-button" id="exploreButton" type="button">
-          Explorar música
-        </button>
+      <div class="orbit-hero">
+        <div class="orbit-copy">
+          <div class="orbit-kicker"><span class="orbit-live-dot"></span> TU UNIVERSO SONORO</div>
+          <h1>NO SIGAS<br><em>LA FRECUENCIA.</em><br>CRÉALA.</h1>
+          <p>Un lugar donde la música conecta historias, artistas y personas. Tu sonido no cabe en una lista.</p>
+          <button class="orbit-cta" id="exploreButton" type="button">ENTRAR AL UNIVERSO <span>↗</span></button>
+        </div>
+        <div class="orbit-art" aria-hidden="true">
+          <div class="orbit-ring orbit-ring-one"></div>
+          <div class="orbit-ring orbit-ring-two"></div>
+          <div class="orbit-ring orbit-ring-three"></div>
+          <div class="orbit-core"><span>V</span><small>FREQUENCY<br>IS YOURS</small></div>
+          <i class="orbit-node orbit-node-one"></i><i class="orbit-node orbit-node-two"></i><i class="orbit-node orbit-node-three"></i>
+          <div class="orbit-coordinate">VL / 001<br>INDEPENDENT<br>BY NATURE</div>
+        </div>
+        <div class="orbit-bottomline"><span>SONIDO SIN FRONTERAS</span><span>VANLUC MUSIC®</span><span>EST. 2026</span></div>
       </div>
 
+      <section class="signal-lab" aria-label="Núcleo inteligente VANLUC">
+        <div class="signal-heading">
+          <div><span class="signal-eyebrow">EL CEREBRO DETRÁS DEL SONIDO</span><h2>VANLUC <b>SIGNAL</b></h2></div>
+          <span class="signal-status"><i></i> NÚCLEO EN CONSTRUCCIÓN</span>
+        </div>
+        <p class="signal-intro">No queremos recomendarte lo mismo que escuchan todos. Queremos descubrir conexiones entre tus gustos, nuevos talentos y comunidades.</p>
+        <div class="signal-grid">
+          <button class="signal-tile" type="button" data-section="discoverSection"><span class="signal-index">01 / DESCUBRIR</span><strong>Encuentra<br>tu próximo sonido.</strong><span class="signal-arrow">↗</span></button>
+          <button class="signal-tile" type="button" data-section="roomsSection"><span class="signal-index">02 / CONECTAR</span><strong>La música<br>se vive en grupo.</strong><span class="signal-arrow">↗</span></button>
+          <button class="signal-tile" type="button" data-section="profileSection"><span class="signal-index">03 / EXPRESAR</span><strong>Tu perfil.<br>Tu identidad.</strong><span class="signal-arrow">↗</span></button>
+        </div>
+        <div class="signal-foot"><span class="signal-wave">〰〰〰</span><span>RECOMENDACIONES INTELIGENTES · IDENTIDAD · COMUNIDAD</span></div>
+      </section>
 
       <div class="section" id="vanlucPlayerSection">
         <h2>REPRODUCTOR VANLUC</h2>
