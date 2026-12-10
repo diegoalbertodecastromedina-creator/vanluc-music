@@ -210,6 +210,10 @@ button.electric-button.electric-active::after{
 .player-visualizer.active span:nth-child(2n){animation-duration:.7s}
 .player-visualizer.active span:nth-child(3n){animation-duration:.38s}
 @keyframes vanlucWave{from{height:7px}to{height:var(--bar-height,45px)}}
+.player-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 16px}
+.player-mode label{color:var(--yellow);font-size:11px;font-weight:900;letter-spacing:1px}
+.player-mode select{min-width:190px;max-width:100%;padding:10px 12px;border:1px solid #287fd0;border-radius:10px;background:#080f1b;color:var(--text);font-weight:800;outline:none}
+.player-mode select:focus{border-color:var(--yellow);box-shadow:0 0 12px #168dff70}
 .player-timeline{display:flex;align-items:center;gap:9px;color:#aebbd0;font-size:11px}
 .player-timeline input{flex:1;min-width:0;accent-color:var(--yellow)}
 .player-controls{display:flex;justify-content:center;align-items:center;gap:clamp(5px,2.4vw,17px);margin:14px 0 18px}
@@ -292,6 +296,15 @@ button.electric-button::after{border-radius:inherit}
             <button id="togglePlaybackButton" class="main-play" type="button" aria-label="Reproducir" title="Reproducir">▶</button>
             <button id="forwardTrackButton" type="button" aria-label="Avanzar 10 segundos" title="Avanzar 10 segundos">↷</button>
             <button id="nextTrackButton" type="button" aria-label="Canción siguiente" title="Canción siguiente" disabled>⏭</button>
+          </div>
+          <div class="player-mode">
+            <label for="playbackModeSelect">MODO DE REPRODUCCIÓN</label>
+            <select id="playbackModeSelect" aria-label="Modo de reproducción">
+              <option value="normal">▶ Normal</option>
+              <option value="repeat-one">↻ Repetir una</option>
+              <option value="repeat-all">⟲ Repetir toda la lista</option>
+              <option value="shuffle">⤨ Aleatorio</option>
+            </select>
           </div>
           <div class="player-actions">
             <button class="secondary-button" id="addTracksButton" type="button">＋ AÑADIR CANCIONES</button>
@@ -621,7 +634,35 @@ button.electric-button::after{border-radius:inherit}
       const playerBars = document.getElementById("playerVisualizer");
       let playlist = [];
       let currentTrackIndex = -1;
+      let playbackMode = "normal";
+      let playbackQueue = [];
+      let playbackQueuePosition = -1;
       let playerObjectUrl = null;
+
+      function buildPlaybackQueue(startIndex) {
+        const indices = playlist.map(function (_, index) { return index; });
+        if (playbackMode === "shuffle") {
+          const rest = indices.filter(function (index) { return index !== startIndex; });
+          for (let i = rest.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [rest[i], rest[j]] = [rest[j], rest[i]];
+          }
+          playbackQueue = startIndex >= 0 ? [startIndex].concat(rest) : rest;
+          playbackQueuePosition = startIndex >= 0 ? 0 : -1;
+        } else {
+          playbackQueue = indices;
+          playbackQueuePosition = startIndex >= 0 ? indices.indexOf(startIndex) : -1;
+        }
+      }
+
+      function syncPlaybackQueue(index) {
+        if (playbackMode === "shuffle") {
+          buildPlaybackQueue(index);
+        } else {
+          playbackQueue = playlist.map(function (_, i) { return i; });
+          playbackQueuePosition = playbackQueue.indexOf(index);
+        }
+      }
       let cloudLibraryUserId = null;
 
       window.vanlucRegisterCloudTrack = function (file, cloudTrack) {
@@ -725,6 +766,8 @@ async function loadPlaylistTrack(index, autoplay) {
   if (index < 0 || index >= playlist.length) return;
 
   currentTrackIndex = index;
+  if (playbackMode === "shuffle" && playbackQueue[playbackQueuePosition] !== index) syncPlaybackQueue(index);
+  else if (playbackMode !== "shuffle") playbackQueuePosition = index;
 
   if (playerObjectUrl) {
     URL.revokeObjectURL(playerObjectUrl);
@@ -776,13 +819,29 @@ async function loadPlaylistTrack(index, autoplay) {
 
       function playNextTrack() {
         if (!playlist.length) return;
-        if (currentTrackIndex < playlist.length - 1) loadPlaylistTrack(currentTrackIndex + 1, true);
-        else {
-          playerAudio.pause();
-          playerAudio.currentTime = 0;
-          updatePlayerTrackInfo();
-          playerMessage("Llegaste al final de tu lista de reproducción.");
+        if (playbackMode === "repeat-one") {
+          loadPlaylistTrack(currentTrackIndex, true);
+          return;
         }
+        if (playbackQueuePosition < 0 || playbackQueue.length !== playlist.length) syncPlaybackQueue(currentTrackIndex);
+        let nextPosition = playbackQueuePosition + 1;
+        if (nextPosition >= playbackQueue.length) {
+          if (playbackMode === "repeat-all") {
+            if (playbackMode === "shuffle") buildPlaybackQueue(currentTrackIndex);
+            nextPosition = playbackMode === "shuffle" ? 1 : 0;
+          } else if (playbackMode === "shuffle") {
+            buildPlaybackQueue(currentTrackIndex);
+            nextPosition = 1;
+          } else {
+            playerAudio.pause();
+            playerAudio.currentTime = 0;
+            updatePlayerTrackInfo();
+            playerMessage("Llegaste al final de tu lista de reproducción.");
+            return;
+          }
+        }
+        playbackQueuePosition = nextPosition;
+        loadPlaylistTrack(playbackQueue[nextPosition], true);
       }
       function playPreviousTrack() {
         if (!playlist.length) return;
@@ -790,8 +849,15 @@ async function loadPlaylistTrack(index, autoplay) {
           playerAudio.currentTime = 0;
           return;
         }
-        if (currentTrackIndex > 0) loadPlaylistTrack(currentTrackIndex - 1, true);
-        else playerAudio.currentTime = 0;
+        if (playbackQueuePosition > 0) {
+          playbackQueuePosition--;
+          loadPlaylistTrack(playbackQueue[playbackQueuePosition], true);
+        } else if (playbackMode === "repeat-all" || playbackMode === "shuffle") {
+          playbackQueuePosition = playbackQueue.length - 1;
+          loadPlaylistTrack(playbackQueue[playbackQueuePosition], true);
+        } else {
+          playerAudio.currentTime = 0;
+        }
       }
       for (let i = 0; i < 30; i++) {
         const bar = document.createElement("span");
@@ -811,6 +877,17 @@ async function loadPlaylistTrack(index, autoplay) {
       });
       document.getElementById("previousTrackButton").addEventListener("click", playPreviousTrack);
       document.getElementById("nextTrackButton").addEventListener("click", playNextTrack);
+      document.getElementById("playbackModeSelect").addEventListener("change", function () {
+        playbackMode = this.value;
+        if (currentTrackIndex >= 0) syncPlaybackQueue(currentTrackIndex);
+        const labels = {
+          normal: "Reproducción normal: la lista se detendrá al terminar.",
+          "repeat-one": "Repetir una: esta canción volverá a empezar al terminar.",
+          "repeat-all": "Repetir lista: la reproducción volverá a la primera canción.",
+          shuffle: "Aleatorio: las canciones se reproducirán en orden mezclado."
+        };
+        playerMessage(labels[playbackMode]);
+      });
       document.getElementById("rewindTrackButton").addEventListener("click", function () { if (playerAudio.src) playerAudio.currentTime = Math.max(0, playerAudio.currentTime - 10); });
       document.getElementById("forwardTrackButton").addEventListener("click", function () { if (playerAudio.src && Number.isFinite(playerAudio.duration)) playerAudio.currentTime = Math.min(playerAudio.duration, playerAudio.currentTime + 10); });
       document.getElementById("togglePlaybackButton").addEventListener("click", async function () {
