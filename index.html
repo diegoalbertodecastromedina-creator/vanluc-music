@@ -593,8 +593,14 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
     <div class="card">
       <h3>La música también se ve.</h3>
       <p class="muted">Selecciona un videoclip o archivo de video de tu dispositivo para reproducirlo aquí.</p>
-      <button class="primary-button electric-button" id="chooseVideoButton" type="button">＋ ELEGIR VIDEO</button>
-      <input id="vanlucVideoFiles" class="hidden" type="file" accept="video/*">
+      <div class="video-connect-panel" style="border:1px solid #31577d;border-radius:14px;padding:16px;margin:14px 0;background:linear-gradient(135deg,#101d30,#090f19)">
+        <div style="font-size:11px;letter-spacing:1.5px;color:#43c8ff;font-weight:900">ACCESO A TU DISPOSITIVO</div>
+        <h3 style="margin:8px 0;color:#ffe500">Conecta tu biblioteca de videos</h3>
+        <p class="player-note">VANLUC abrirá el selector seguro de Android/Chrome. Tú eliges los videos que autorizas; no accedemos a toda tu galería ni exploramos archivos sin tu permiso.</p>
+        <button class="primary-button electric-button" id="chooseVideoButton" type="button">CONECTAR MIS VIDEOS</button>
+        <span id="videoPermissionStatus" class="player-note" role="status" aria-live="polite" style="display:block;margin-top:10px">Todavía no has seleccionado videos.</span>
+      </div>
+      <input id="vanlucVideoFiles" class="hidden" type="file" accept="video/*" multiple>
       <video id="vanlucVideoPlayer" controls playsinline preload="metadata" style="display:block;width:100%;max-height:62vh;background:#000;border:1px solid #31577d;border-radius:16px;margin-top:16px"></video>
       <div id="videoTrackTitle" class="track-title">Ningún video seleccionado</div>
       <p id="videoStatus" class="player-note" aria-live="polite">Por ahora, esta versión reproduce videos que elijas desde tu dispositivo. Aún no se guardan en la nube ni se comparten con otros usuarios.</p>
@@ -1462,25 +1468,38 @@ async function loadPlaylistTrack(index, autoplay) {
       const videoPlayer = document.getElementById("vanlucVideoPlayer");
       const videoTrackTitle = document.getElementById("videoTrackTitle");
       const videoStatus = document.getElementById("videoStatus");
+      const videoPermissionStatus = document.getElementById("videoPermissionStatus");
       let currentVideoObjectUrl = null;
+      let selectedVideoFiles = [];
 
+      // El navegador muestra su selector seguro; la persona autoriza archivos concretos.
       chooseVideoButton.addEventListener("click", function () {
+        videoPermissionStatus.textContent = "Esperando que elijas los videos que quieres autorizar...";
         videoFilesInput.click();
       });
 
       videoFilesInput.addEventListener("change", async function () {
-        const file = videoFilesInput.files && videoFilesInput.files[0];
-        if (!file) return;
-        if (!file.type.startsWith("video/")) {
-          videoStatus.textContent = "El archivo elegido no parece ser un video compatible.";
+        const files = Array.from(videoFilesInput.files || []);
+        if (!files.length) {
+          videoPermissionStatus.textContent = "No seleccionaste videos. VANLUC no recibió acceso a ningún archivo.";
+          return;
+        }
+        const invalid = files.filter(function (file) { return !file.type.startsWith("video/"); });
+        selectedVideoFiles = files.filter(function (file) { return file.type.startsWith("video/"); });
+        if (!selectedVideoFiles.length) {
+          videoStatus.textContent = "No encontramos archivos de video compatibles en tu selección.";
+          videoPermissionStatus.textContent = "No se autorizó ningún video compatible.";
           videoFilesInput.value = "";
           return;
         }
+        videoPermissionStatus.textContent = selectedVideoFiles.length + " video(s) seleccionados por ti. VANLUC puede usarlos mientras esta sesión conserve el acceso a esos archivos.";
+        if (invalid.length) videoStatus.textContent = invalid.length + " archivo(s) omitidos porque no son videos.";
+        const file = selectedVideoFiles[0];
         if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
         currentVideoObjectUrl = URL.createObjectURL(file);
         videoPlayer.src = currentVideoObjectUrl;
-        videoTrackTitle.textContent = file.name.replace(/\\.[^.]+$/, "");
-        videoStatus.textContent = "Video cargado desde tu dispositivo. La reproducción está disponible mientras esta pestaña conserve el archivo seleccionado.";
+        videoTrackTitle.textContent = file.name.replace(/\\.[^.]+$/, "") + (selectedVideoFiles.length > 1 ? " (1 de " + selectedVideoFiles.length + ")" : "");
+        videoStatus.textContent = "Video elegido desde tu dispositivo. La reproducción está disponible mientras esta pestaña conserve el archivo seleccionado.";
         showSection("videoSection");
         try {
           await videoPlayer.play();
