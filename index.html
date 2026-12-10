@@ -1570,6 +1570,7 @@ async function loadPlaylistTrack(index, autoplay) {
       videoPlayer.addEventListener("ended", function () {
         if (currentCloudVideoId) {
           pendingCloudResumePosition = 0;
+          try { videoPlayer.currentTime = 0; } catch (error) {}
           saveCloudVideoProgress(true);
         }
       });
@@ -1633,6 +1634,7 @@ async function loadPlaylistTrack(index, autoplay) {
               URL.revokeObjectURL(currentVideoObjectUrl);
               currentVideoObjectUrl = null;
             }
+            if (currentCloudVideoId) await saveCloudVideoProgress(true);
             currentCloudVideoId = item.id;
             pendingCloudResumePosition = Number(item.last_position_seconds) || 0;
             lastVideoProgressSaveAt = 0;
