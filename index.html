@@ -2562,6 +2562,29 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
 
+      function requestItunesJsonp(url, token) {
+        return new Promise(function (resolve, reject) {
+          const callbackName = "vanlucItunesCallback_" + token;
+          const script = document.createElement("script");
+          let settled = false;
+          const timeout = window.setTimeout(function () {
+            finish(reject, new Error("La búsqueda externa tardó demasiado."));
+          }, 12000);
+          function finish(handler, value) {
+            if (settled) return;
+            settled = true;
+            window.clearTimeout(timeout);
+            try { delete window[callbackName]; } catch (error) { window[callbackName] = undefined; }
+            script.remove();
+            handler(value);
+          }
+          window[callbackName] = function (payload) { finish(resolve, payload || { results: [] }); };
+          script.onerror = function () { finish(reject, new Error("No se pudo conectar con el catálogo de Apple.")); };
+          script.src = url + "&callback=" + callbackName;
+          document.head.appendChild(script);
+        });
+      }
+
       async function searchExternalMusic(query) {
         const token = ++discoverSearchToken;
         discoverExternalResults = [];
@@ -2572,19 +2595,28 @@ async function loadPlaylistTrack(index, autoplay) {
         result.appendChild(status);
         try {
           const url = "https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&entity=song&limit=18&country=CO";
-          const response = await fetch(url);
-          if (!response.ok) throw new Error("Servicio de búsqueda no disponible");
-          const payload = await response.json();
+          let payload;
+          try {
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("HTTP " + response.status);
+            payload = await response.json();
+          } catch (directError) {
+            console.warn("Consulta directa no disponible; probando conexión alternativa:", directError);
+            payload = await requestItunesJsonp(url, token);
+          }
           if (token !== discoverSearchToken) return;
           discoverExternalResults = (payload.results || []).filter(function (item) {
             return item.trackName && item.artistName;
           });
           renderDiscoverResults();
+          if (!discoverExternalResults.length) {
+            result.appendChild(discoverElement("p", "discover-source-note", "No encontramos coincidencias en el catálogo externo. Prueba con el nombre de una canción o artista."));
+          }
         } catch (error) {
           if (token !== discoverSearchToken) return;
           console.warn("Búsqueda musical externa no disponible:", error);
           renderDiscoverResults();
-          const note = discoverElement("p", "discover-source-note", "No pudimos consultar el catálogo externo en este momento. Puedes volver a intentarlo.");
+          const note = discoverElement("p", "discover-source-note", "No pudimos conectar con el catálogo musical externo. Comprueba tu conexión e inténtalo otra vez.");
           result.appendChild(note);
         }
       }
