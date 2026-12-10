@@ -1505,6 +1505,77 @@ async function loadPlaylistTrack(index, autoplay) {
       let selectedVideoFiles = [];
       const saveVideosCloudButton = document.getElementById("saveVideosCloudButton");
       const cloudVideoLibrary = document.getElementById("cloudVideoLibrary");
+      let currentCloudVideoId = null;
+      let pendingCloudResumePosition = 0;
+      let lastVideoProgressSaveAt = 0;
+      let videoProgressSaveInFlight = false;
+
+      function formatVideoClock(seconds) {
+        const value = Math.max(0, Math.floor(Number(seconds) || 0));
+        const hours = Math.floor(value / 3600);
+        const minutes = Math.floor((value % 3600) / 60);
+        const secs = value % 60;
+        return hours
+          ? hours + ":" + String(minutes).padStart(2, "0") + ":" + String(secs).padStart(2, "0")
+          : minutes + ":" + String(secs).padStart(2, "0");
+      }
+
+      async function saveCloudVideoProgress(force) {
+        if (!currentCloudVideoId || !window.vanlucSupabase || videoProgressSaveInFlight) return;
+        const position = Number(videoPlayer.currentTime);
+        if (!Number.isFinite(position) || position < 0) return;
+        const now = Date.now();
+        if (!force && now - lastVideoProgressSaveAt < 8000) return;
+        const client = window.vanlucSupabase;
+        let session = currentSession;
+        if (!session || !session.user) {
+          const auth = await client.auth.getSession();
+          if (auth.error || !auth.data.session) return;
+          session = auth.data.session;
+          currentSession = session;
+        }
+        const videoId = currentCloudVideoId;
+        videoProgressSaveInFlight = true;
+        lastVideoProgressSaveAt = now;
+        try {
+          const update = await client.from("vanluc_videos").update({
+            last_position_seconds: position,
+            duration_seconds: Number.isFinite(videoPlayer.duration) ? videoPlayer.duration : null,
+            last_watched_at: new Date().toISOString()
+          }).eq("id", videoId).eq("owner_id", session.user.id);
+          if (update.error) console.warn("No se pudo guardar el progreso del video:", update.error.message);
+        } catch (error) {
+          console.warn("Error al guardar el progreso del video:", error);
+        } finally {
+          videoProgressSaveInFlight = false;
+        }
+      }
+
+      videoPlayer.addEventListener("loadedmetadata", function () {
+        if (currentCloudVideoId && pendingCloudResumePosition > 0) {
+          const target = Number.isFinite(videoPlayer.duration)
+            ? Math.min(pendingCloudResumePosition, Math.max(0, videoPlayer.duration - 1))
+            : pendingCloudResumePosition;
+          videoPlayer.currentTime = target;
+          videoStatus.textContent = "Continuando desde " + formatVideoClock(target) + ". Tu progreso se guarda en la nube.";
+          pendingCloudResumePosition = 0;
+        }
+      });
+      videoPlayer.addEventListener("timeupdate", function () {
+        if (currentCloudVideoId) saveCloudVideoProgress(false);
+      });
+      videoPlayer.addEventListener("pause", function () {
+        if (currentCloudVideoId) saveCloudVideoProgress(true);
+      });
+      videoPlayer.addEventListener("ended", function () {
+        if (currentCloudVideoId) {
+          pendingCloudResumePosition = 0;
+          saveCloudVideoProgress(true);
+        }
+      });
+      window.addEventListener("pagehide", function () {
+        if (currentCloudVideoId) saveCloudVideoProgress(true);
+      });
 
       async function loadCloudVideoLibrary(session) {
         if (!cloudVideoLibrary) return;
@@ -1515,7 +1586,7 @@ async function loadPlaylistTrack(index, autoplay) {
         cloudVideoLibrary.textContent = "Cargando tu biblioteca de videos...";
         const result = await window.vanlucSupabase
           .from("vanluc_videos")
-          .select("id,title,storage_path,mime_type,file_size,created_at")
+          .select("id,title,storage_path,mime_type,file_size,created_at,last_position_seconds,duration_seconds,last_watched_at")
           .eq("owner_id", session.user.id)
           .order("created_at", { ascending: false });
         if (result.error) {
@@ -1533,8 +1604,19 @@ async function loadPlaylistTrack(index, autoplay) {
           const row = document.createElement("div");
           row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #263b52";
           const name = document.createElement("span");
+          const titleWrap = document.createElement("div");
+          titleWrap.style.cssText = "min-width:0;display:flex;flex-direction:column;gap:4px";
           name.textContent = item.title || "Video sin título";
-          name.style.cssText = "min-width:0;overflow-wrap:anywhere;color:#e8edf5";
+          name.style.cssText = "overflow-wrap:anywhere;color:#e8edf5";
+          const progress = document.createElement("small");
+          progress.style.cssText = "color:#8fa6bd;font-size:11px";
+          const savedPosition = Number(item.last_position_seconds) || 0;
+          const savedDuration = Number(item.duration_seconds) || 0;
+          progress.textContent = savedPosition > 0
+            ? "Continuar viendo · " + formatVideoClock(savedPosition) + (savedDuration > 0 ? " / " + formatVideoClock(savedDuration) : "")
+            : "Aún no has comenzado este video";
+          titleWrap.appendChild(name);
+          titleWrap.appendChild(progress);
           const play = document.createElement("button");
           play.type = "button";
           play.className = "secondary-button";
@@ -1551,13 +1633,18 @@ async function loadPlaylistTrack(index, autoplay) {
               URL.revokeObjectURL(currentVideoObjectUrl);
               currentVideoObjectUrl = null;
             }
+            currentCloudVideoId = item.id;
+            pendingCloudResumePosition = Number(item.last_position_seconds) || 0;
+            lastVideoProgressSaveAt = 0;
             videoPlayer.src = signed.data.signedUrl;
             videoTrackTitle.textContent = item.title || "Video de mi biblioteca";
-            videoStatus.textContent = "Reproduciendo desde la biblioteca privada de VANLUC.";
+            videoStatus.textContent = pendingCloudResumePosition > 0
+              ? "Recuperando tu progreso guardado en la nube..."
+              : "Reproduciendo desde la biblioteca privada de VANLUC. El progreso se guardará automáticamente.";
             showSection("videoSection");
             try { await videoPlayer.play(); } catch (error) { videoStatus.textContent = "Video listo. Pulsa reproducir para comenzar."; }
           });
-          row.appendChild(name);
+          row.appendChild(titleWrap);
           row.appendChild(play);
           cloudVideoLibrary.appendChild(row);
         });
@@ -1651,6 +1738,8 @@ async function loadPlaylistTrack(index, autoplay) {
         if (invalid.length) videoStatus.textContent = invalid.length + " archivo(s) omitidos porque no son videos.";
         const file = selectedVideoFiles[0];
         if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
+        currentCloudVideoId = null;
+        pendingCloudResumePosition = 0;
         currentVideoObjectUrl = URL.createObjectURL(file);
         videoPlayer.src = currentVideoObjectUrl;
         videoTrackTitle.textContent = file.name.replace(/\\.[^.]+$/, "") + (selectedVideoFiles.length > 1 ? " (1 de " + selectedVideoFiles.length + ")" : "");
@@ -2130,6 +2219,8 @@ async function loadPlaylistTrack(index, autoplay) {
             loadCloudVideoLibrary(session);
           }, 0);
           if (event === "SIGNED_OUT") {
+            currentCloudVideoId = null;
+            pendingCloudResumePosition = 0;
             cloudLibraryUserId = null;
             if (cloudVideoLibrary) cloudVideoLibrary.textContent = "Inicia sesión para consultar tus videos guardados.";
             playlist = playlist.filter(function (track) { return !!track.file; });
