@@ -251,12 +251,18 @@ button.electric-button::after{border-radius:inherit}
 @media(max-width:380px){.player-controls{gap:5px}.player-controls button{flex-basis:42px;width:42px;height:42px;min-width:42px;min-height:42px}.player-controls button.main-play{flex-basis:54px;width:54px;height:54px;min-width:54px;min-height:54px}}
 
 
-.playback-mode-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
-.mode-button{min-height:48px;padding:10px 8px;border:1px solid #176fc2;border-radius:12px;background:linear-gradient(135deg,#101b2b,#080d16);color:#dcecff;font-size:11px;font-weight:900;letter-spacing:.7px;cursor:pointer;transition:transform .18s,border-color .2s,box-shadow .2s,color .2s}
-.mode-button:active{transform:scale(.96)}
-.mode-button.active{border-color:#ffe500;color:#ffe500;background:linear-gradient(135deg,#22200b,#101522);box-shadow:0 0 12px #ffe50055,0 0 20px #087bff35,inset 0 0 14px #ffe50012}
+.playback-mode-buttons{display:flex;align-items:center;justify-content:center;gap:13px;margin:12px 0 6px;flex-wrap:wrap}
+.mode-button{display:grid;place-items:center;flex:0 0 54px;width:54px;height:54px;min-width:54px;min-height:54px;padding:0;border:1px solid #1688ff;border-radius:50%;background:radial-gradient(circle at 32% 25%,#1c3553,#09111f 72%);color:#fff;font-size:25px;cursor:pointer;box-shadow:0 0 12px #087bff35,inset 0 0 12px #087bff18;animation:modeButtonFloat 3s ease-in-out infinite;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s}
+.mode-button:nth-child(2){animation-delay:.2s}.mode-button:nth-child(3){animation-delay:.4s}.mode-button:nth-child(4){animation-delay:.6s}
+.mode-button .mode-icon{display:block;line-height:1;filter:drop-shadow(0 0 5px #168dff85);transition:transform .25s,filter .25s}
+.mode-button:active{transform:scale(.88)}
+.mode-button.active{border:2px solid #ffe500;background:radial-gradient(circle at 35% 25%,#45400b,#101522 72%);box-shadow:0 0 10px #ffe500a0,0 0 24px #087bff95,inset 0 0 15px #ffe50025;animation:modeButtonActive 1.8s ease-in-out infinite}
+.mode-button.active .mode-icon{transform:scale(1.16);filter:drop-shadow(0 0 8px #ffe500)}
+@keyframes modeButtonFloat{0%,100%{transform:translateY(0);box-shadow:0 0 10px #087bff35}50%{transform:translateY(-3px);box-shadow:0 0 18px #087bff75}}
+@keyframes modeButtonActive{0%,100%{box-shadow:0 0 10px #ffe50080,0 0 18px #087bff60}50%{box-shadow:0 0 18px #ffe500c0,0 0 30px #087bffb0}}
 .mode-select-accessory{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none!important}
-@media(max-width:360px){.playback-mode-buttons{gap:7px}.mode-button{font-size:10px;padding:9px 5px}}
+@media(max-width:360px){.playback-mode-buttons{gap:9px}.mode-button{flex-basis:49px;width:49px;height:49px;min-width:49px;min-height:49px;font-size:23px}}
+@media(prefers-reduced-motion:reduce){.mode-button,.mode-button.active{animation:none!important}}
 
 /* VANLUC player: controles vivos, eléctricos y táctiles */
 .player-tools-advanced{display:grid;grid-template-columns:minmax(125px,.85fr) minmax(190px,1.5fr);gap:12px;margin:14px 0}
@@ -335,10 +341,10 @@ button.electric-button::after{border-radius:inherit}
           <div class="player-mode">
             <label>MODO DE REPRODUCCIÓN</label>
             <div class="playback-mode-buttons" role="group" aria-label="Modos de reproducción">
-              <button type="button" class="mode-button active" data-mode="normal">▶ NORMAL</button>
-              <button type="button" class="mode-button" data-mode="shuffle">⤨ ALEATORIO</button>
-              <button type="button" class="mode-button" data-mode="repeat-one">↻ REPETIR UNA</button>
-              <button type="button" class="mode-button" data-mode="repeat-all">⟲ REPETIR TODO</button>
+              <button type="button" class="mode-button active" data-mode="normal" aria-label="Normal" title="Reproducción normal"><span class="mode-icon" aria-hidden="true">▶️</span></button>
+              <button type="button" class="mode-button" data-mode="shuffle" aria-label="Aleatorio" title="Reproducción aleatoria"><span class="mode-icon" aria-hidden="true">🔀</span></button>
+              <button type="button" class="mode-button" data-mode="repeat-one" aria-label="Repetir una canción" title="Repetir una canción"><span class="mode-icon" aria-hidden="true">🔂</span></button>
+              <button type="button" class="mode-button" data-mode="repeat-all" aria-label="Repetir toda la lista" title="Repetir toda la lista"><span class="mode-icon" aria-hidden="true">🔁</span></button>
             </div>
             <select id="playbackModeSelect" aria-label="Modo de reproducción" class="mode-select-accessory">
               <option value="normal">Normal</option>
