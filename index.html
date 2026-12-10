@@ -470,7 +470,7 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
  .discover-hero h1{position:relative;z-index:2;margin:17px 0 8px;font-size:clamp(35px,8vw,66px);line-height:.92;letter-spacing:-2px;color:#f5f8ff}
  .discover-hero h1 em{font-style:normal;color:#ffe500;text-shadow:0 0 24px #ffe50035}
  .discover-hero p{position:relative;z-index:2;max-width:420px;color:#b7c9dc;font-size:13px;line-height:1.6}
- .discover-search-wrap{position:relative;z-index:3;display:flex;align-items:center;gap:10px;max-width:540px;margin-top:22px;padding:0 15px;border:1px solid #3b668d;border-radius:12px;background:#07111feF}
+ .discover-search-wrap #discoverSearchButton{flex:0 0 auto;margin:7px 0 15px;padding:12px 14px;font-size:11px;white-space:nowrap}.discover-search-wrap .search-input{min-width:0}.discover-search-wrap{position:relative;z-index:3;display:flex;align-items:center;gap:10px;max-width:540px;margin-top:22px;padding:0 15px;border:1px solid #3b668d;border-radius:12px;background:#07111feF}
  .discover-search-wrap>span{font-size:23px;color:#ffe500}
  .discover-search-wrap .search-input{width:100%;margin:0;padding:15px 0;border:0;background:transparent;box-shadow:none;color:#fff}
  .discover-hero-orbit{position:absolute;z-index:1;right:7%;top:12%;width:180px;height:180px;display:grid;place-items:center;border:1px solid #4dbdff66;border-radius:50%;color:#ffe500;font-size:90px;text-shadow:0 0 35px #ffe50077;box-shadow:0 0 0 18px #087bff0a,0 0 0 38px #087bff08,0 0 65px #087bff30;transform:rotate(-13deg)}
@@ -788,7 +788,7 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
           <span class="discover-kicker">VANLUC MUSIC / EXPLORA SIN FRONTERAS</span>
           <h1>UN MUNDO<br><em>DE MÚSICA.</em></h1>
           <p>Canciones, sonidos y artistas. Tu próximo descubrimiento empieza aquí.</p>
-          <div class="discover-search-wrap"><span>⌕</span><input class="search-input" id="searchInput" type="search" placeholder="Busca canciones o artistas..." autocomplete="off"></div>
+          <div class="discover-search-wrap"><span>⌕</span><input class="search-input" id="searchInput" type="search" placeholder="Busca canciones o artistas..." autocomplete="off"><button class="primary-button" id="discoverSearchButton" type="button">BUSCAR</button></div>
           <div class="discover-hero-orbit" aria-hidden="true">♫</div>
         </div>
         <div class="discover-shortcuts">
@@ -2586,38 +2586,33 @@ async function loadPlaylistTrack(index, autoplay) {
       }
 
       async function searchExternalMusic(query) {
+        const cleanQuery = String(query || "").trim();
         const token = ++discoverSearchToken;
         discoverExternalResults = [];
         renderDiscoverResults();
-        if (query.length < 2) return;
         const result = document.getElementById("discoverResults");
-        const status = discoverElement("p", "discover-source-note", "Buscando en el catálogo musical…");
-        result.appendChild(status);
+        if (cleanQuery.length < 2) {
+          result.appendChild(discoverElement("p", "discover-source-note", "Escribe al menos dos letras y pulsa BUSCAR."));
+          return;
+        }
+        result.appendChild(discoverElement("p", "discover-source-note", "Conectando con el catálogo musical…"));
         try {
-          const url = "https://itunes.apple.com/search?term=" + encodeURIComponent(query) + "&entity=song&limit=18&country=CO";
-          let payload;
-          try {
-            const response = await fetch(url);
-            if (!response.ok) throw new Error("HTTP " + response.status);
-            payload = await response.json();
-          } catch (directError) {
-            console.warn("Consulta directa no disponible; probando conexión alternativa:", directError);
-            payload = await requestItunesJsonp(url, token);
-          }
+          const url = "https://itunes.apple.com/search?term=" + encodeURIComponent(cleanQuery) + "&media=music&entity=song&limit=25&country=CO";
+          const payload = await requestItunesJsonp(url, token);
           if (token !== discoverSearchToken) return;
           discoverExternalResults = (payload.results || []).filter(function (item) {
             return item.trackName && item.artistName;
           });
           renderDiscoverResults();
-          if (!discoverExternalResults.length) {
-            result.appendChild(discoverElement("p", "discover-source-note", "No encontramos coincidencias en el catálogo externo. Prueba con el nombre de una canción o artista."));
-          }
+          const message = discoverExternalResults.length
+            ? "Encontramos " + discoverExternalResults.length + " resultado(s) en el catálogo externo."
+            : "La búsqueda respondió correctamente, pero no hubo coincidencias. Prueba con otro artista o canción.";
+          result.appendChild(discoverElement("p", "discover-source-note", message));
         } catch (error) {
           if (token !== discoverSearchToken) return;
-          console.warn("Búsqueda musical externa no disponible:", error);
+          console.warn("Error real en búsqueda musical externa:", error);
           renderDiscoverResults();
-          const note = discoverElement("p", "discover-source-note", "No pudimos conectar con el catálogo musical externo. Comprueba tu conexión e inténtalo otra vez.");
-          result.appendChild(note);
+          result.appendChild(discoverElement("p", "discover-source-note", "No se pudo conectar con Apple Music/iTunes. Intenta nuevamente en unos segundos."));
         }
       }
 
@@ -2643,17 +2638,21 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
 
-      document.getElementById("searchInput").addEventListener("input", function () {
-        const query = this.value.trim();
-        renderDiscoverResults();
+      const discoverSearchInput = document.getElementById("searchInput");
+      const discoverSearchButton = document.getElementById("discoverSearchButton");
+      function runDiscoverSearch() {
         window.clearTimeout(discoverSearchTimer);
-        if (query.length < 2) {
-          discoverSearchToken++;
-          discoverExternalResults = [];
-          renderDiscoverResults();
-          return;
+        searchExternalMusic(discoverSearchInput.value);
+      }
+      discoverSearchButton.addEventListener("click", runDiscoverSearch);
+      discoverSearchInput.addEventListener("keydown", function (event) {
+        if (event.key === "Enter") {
+          event.preventDefault();
+          runDiscoverSearch();
         }
-        discoverSearchTimer = window.setTimeout(function () { searchExternalMusic(query); }, 450);
+      });
+      discoverSearchInput.addEventListener("input", function () {
+        renderDiscoverResults();
       });
       document.getElementById("refreshDiscoverButton").addEventListener("click", function () { loadDiscoverHub(true); });
       document.querySelectorAll("[data-discover-mode]").forEach(function (button) {
