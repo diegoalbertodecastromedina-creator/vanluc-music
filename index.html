@@ -2655,7 +2655,10 @@ async function loadPlaylistTrack(index, autoplay) {
       }
 
       async function loadSavedCatalogTracks() {
-        if (!supabaseClient || !currentSession || !currentSession.user) { discoverSavedTracks = []; return; }
+        if (!supabaseClient) { discoverSavedTracks = []; return; }
+        const sessionResult = await supabaseClient.auth.getSession();
+        currentSession = sessionResult.data && sessionResult.data.session;
+        if (sessionResult.error || !currentSession || !currentSession.user) { discoverSavedTracks = []; renderDiscoverResults(); return; }
         const response = await supabaseClient.from("vanluc_saved_catalog").select("id, track_id, track_name, artist_name, album_name, artwork_url, track_url, created_at").eq("owner_id", currentSession.user.id).order("created_at", { ascending: false }).limit(100);
         if (response.error) { console.warn("No se pudo cargar la biblioteca guardada:", response.error.message); return; }
         discoverSavedTracks = response.data || [];
