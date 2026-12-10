@@ -1673,7 +1673,7 @@ async function loadPlaylistTrack(index, autoplay) {
           cloudVideoLibrary.textContent = "Todavía no tienes videos guardados en la nube.";
           return;
         }
-        rows.forEach(function (item) {
+        rows.forEach(async function (item) {
           const savedPosition = Number(item.last_position_seconds) || 0;
           const savedDuration = Number(item.duration_seconds) || 0;
           const percent = savedDuration > 0 ? Math.max(0, Math.min(100, savedPosition / savedDuration * 100)) : 0;
