@@ -663,28 +663,59 @@ button.electric-button::after{border-radius:inherit}
         document.getElementById("togglePlaybackButton").setAttribute("aria-label", playerAudio.paused ? "Reproducir" : "Pausar");
         renderPlaylist();
       }
-      async function loadPlaylistTrack(index, autoplay) {
-        if (index < 0 || index >= playlist.length) return;
-        currentTrackIndex = index;
-        if (playerObjectUrl) URL.revokeObjectURL(playerObjectUrl);
-        playerObjectUrl = URL.createObjectURL(playlist[index].file);
-        playerAudio.src = playerObjectUrl;
-        playerAudio.load();
-        document.getElementById("playerSeek").value = "0";
-        document.getElementById("playerCurrentTime").textContent = "0:00";
-        document.getElementById("playerDuration").textContent = "0:00";
-        updatePlayerTrackInfo();
-        if (autoplay) {
-          try {
-            await playerAudio.play();
-            playerMessage("Reproduciendo: " + playlist[index].name);
-          } catch (error) {
-            playerMessage("La canción está cargada. Pulsa reproducir para comenzar.");
-          }
-        } else {
-          playerMessage("Lista para reproducir: " + playlist[index].name);
-        }
-      }
+async function loadPlaylistTrack(index, autoplay) {
+  if (index < 0 || index >= playlist.length) return;
+
+  currentTrackIndex = index;
+
+  if (playerObjectUrl) {
+    URL.revokeObjectURL(playerObjectUrl);
+    playerObjectUrl = null;
+  }
+
+  const track = playlist[index];
+
+  if (track.file) {
+    playerObjectUrl = URL.createObjectURL(track.file);
+    playerAudio.src = playerObjectUrl;
+  } else if (track.storage_path && window.vanlucSupabase) {
+    const result = await window.vanlucSupabase
+      .storage
+      .from("vanluc-music")
+      .createSignedUrl(track.storage_path, 3600);
+
+    if (result.error || !result.data?.signedUrl) {
+      playerMessage("No se pudo recuperar el audio: " +
+        (result.error?.message || "Enlace no disponible"));
+      return;
+    }
+
+    playerAudio.src = result.data.signedUrl;
+  } else {
+    playerMessage("No se encontró el archivo de audio.");
+    return;
+  }
+
+  playerAudio.load();
+
+  document.getElementById("playerSeek").value = "0";
+  document.getElementById("playerCurrentTime").textContent = "0:00";
+  document.getElementById("playerDuration").textContent = "0:00";
+
+  updatePlayerTrackInfo();
+
+  if (autoplay) {
+    try {
+      await playerAudio.play();
+      playerMessage("Reproduciendo: " + track.name);
+    } catch (error) {
+      playerMessage("La canción está cargada. Pulsa reproducir.");
+    }
+  } else {
+    playerMessage("Lista para reproducir: " + track.name);
+  }
+}
+
       function playNextTrack() {
         if (!playlist.length) return;
         if (currentTrackIndex < playlist.length - 1) loadPlaylistTrack(currentTrackIndex + 1, true);
