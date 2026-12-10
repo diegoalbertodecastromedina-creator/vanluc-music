@@ -614,6 +614,13 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
         <span id="videoPermissionStatus" class="player-note" role="status" aria-live="polite" style="display:block;margin-top:10px">Todavía no has seleccionado videos.</span>
       </div>
       <input id="vanlucVideoFiles" class="hidden" type="file" accept="video/*" multiple>
+      <div class="video-cloud-actions" style="margin:12px 0">
+        <button class="primary-button electric-button" id="saveVideosCloudButton" type="button" disabled>GUARDAR SELECCIONADOS EN LA NUBE</button>
+      </div>
+      <section class="video-cloud-library" style="border:1px solid #263b52;border-radius:14px;padding:14px;margin:14px 0;background:#090f19">
+        <h3 style="margin:0 0 10px;color:#ffe500">MI BIBLIOTECA EN LA NUBE</h3>
+        <div id="cloudVideoLibrary" class="player-note" aria-live="polite">Inicia sesión para consultar tus videos guardados.</div>
+      </section>
       <div class="vanluc-cinema-shell" id="vanlucCinemaShell">
         <div class="vanluc-video-toolbar" aria-label="Herramientas de video">
           <button type="button" id="videoFullscreenButton" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
@@ -1496,6 +1503,118 @@ async function loadPlaylistTrack(index, autoplay) {
       const videoPermissionStatus = document.getElementById("videoPermissionStatus");
       let currentVideoObjectUrl = null;
       let selectedVideoFiles = [];
+      const saveVideosCloudButton = document.getElementById("saveVideosCloudButton");
+      const cloudVideoLibrary = document.getElementById("cloudVideoLibrary");
+
+      async function loadCloudVideoLibrary(session) {
+        if (!cloudVideoLibrary) return;
+        if (!session || !session.user || !window.vanlucSupabase) {
+          cloudVideoLibrary.textContent = "Inicia sesión para consultar tus videos guardados.";
+          return;
+        }
+        cloudVideoLibrary.textContent = "Cargando tu biblioteca de videos...";
+        const result = await window.vanlucSupabase
+          .from("vanluc_videos")
+          .select("id,title,storage_path,mime_type,file_size,created_at")
+          .eq("owner_id", session.user.id)
+          .order("created_at", { ascending: false });
+        if (result.error) {
+          console.error("No se pudo cargar la biblioteca de videos:", result.error);
+          cloudVideoLibrary.textContent = "No se pudo cargar la biblioteca: " + result.error.message;
+          return;
+        }
+        cloudVideoLibrary.replaceChildren();
+        const rows = result.data || [];
+        if (!rows.length) {
+          cloudVideoLibrary.textContent = "Todavía no tienes videos guardados en la nube.";
+          return;
+        }
+        rows.forEach(function (item) {
+          const row = document.createElement("div");
+          row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #263b52";
+          const name = document.createElement("span");
+          name.textContent = item.title || "Video sin título";
+          name.style.cssText = "min-width:0;overflow-wrap:anywhere;color:#e8edf5";
+          const play = document.createElement("button");
+          play.type = "button";
+          play.className = "secondary-button";
+          play.textContent = "REPRODUCIR";
+          play.addEventListener("click", async function () {
+            play.disabled = true;
+            const signed = await window.vanlucSupabase.storage.from("vanluc-videos").createSignedUrl(item.storage_path, 3600);
+            play.disabled = false;
+            if (signed.error || !signed.data || !signed.data.signedUrl) {
+              videoStatus.textContent = "No se pudo abrir el video: " + (signed.error ? signed.error.message : "enlace no disponible");
+              return;
+            }
+            if (currentVideoObjectUrl) {
+              URL.revokeObjectURL(currentVideoObjectUrl);
+              currentVideoObjectUrl = null;
+            }
+            videoPlayer.src = signed.data.signedUrl;
+            videoTrackTitle.textContent = item.title || "Video de mi biblioteca";
+            videoStatus.textContent = "Reproduciendo desde la biblioteca privada de VANLUC.";
+            showSection("videoSection");
+            try { await videoPlayer.play(); } catch (error) { videoStatus.textContent = "Video listo. Pulsa reproducir para comenzar."; }
+          });
+          row.appendChild(name);
+          row.appendChild(play);
+          cloudVideoLibrary.appendChild(row);
+        });
+      }
+
+      saveVideosCloudButton.addEventListener("click", async function () {
+        const client = window.vanlucSupabase;
+        if (!client) {
+          videoStatus.textContent = "No hay conexión con Supabase.";
+          return;
+        }
+        const sessionResult = await client.auth.getSession();
+        if (sessionResult.error || !sessionResult.data.session) {
+          videoStatus.textContent = "Inicia sesión para guardar videos permanentemente.";
+          return;
+        }
+        if (!selectedVideoFiles.length) {
+          videoStatus.textContent = "Primero selecciona uno o varios videos.";
+          return;
+        }
+        saveVideosCloudButton.disabled = true;
+        const user = sessionResult.data.session.user;
+        let saved = 0;
+        let failed = 0;
+        for (const file of selectedVideoFiles) {
+          const id = crypto.randomUUID();
+          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+          const path = user.id + "/" + id + "-" + safeName;
+          videoStatus.textContent = "Subiendo a la nube: " + file.name;
+          const upload = await client.storage.from("vanluc-videos").upload(path, file, {
+            contentType: file.type || "application/octet-stream",
+            upsert: false
+          });
+          if (upload.error) {
+            console.error("Error al subir video:", upload.error);
+            failed++;
+            continue;
+          }
+          const record = await client.from("vanluc_videos").insert({
+            owner_id: user.id,
+            title: file.name.replace(/\\.[^.]+$/, ""),
+            storage_path: path,
+            mime_type: file.type || "video/mp4",
+            file_size: file.size
+          });
+          if (record.error) {
+            console.error("Error al registrar video:", record.error);
+            await client.storage.from("vanluc-videos").remove([path]);
+            failed++;
+            continue;
+          }
+          saved++;
+        }
+        saveVideosCloudButton.disabled = false;
+        videoStatus.textContent = saved + " video(s) guardados en la nube." + (failed ? " " + failed + " no se pudieron guardar; revisa el mensaje de error." : "");
+        await loadCloudVideoLibrary(sessionResult.data.session);
+      });
 
       // El navegador muestra su selector seguro; la persona autoriza archivos concretos.
       chooseVideoButton.addEventListener("click", function () {
@@ -1517,7 +1636,8 @@ async function loadPlaylistTrack(index, autoplay) {
           videoFilesInput.value = "";
           return;
         }
-        videoPermissionStatus.textContent = selectedVideoFiles.length + " video(s) seleccionados por ti. VANLUC puede usarlos mientras esta sesión conserve el acceso a esos archivos.";
+        videoPermissionStatus.textContent = selectedVideoFiles.length + " video(s) seleccionados por ti. Puedes reproducirlos aquí o guardarlos en tu biblioteca privada de VANLUC.";
+        saveVideosCloudButton.disabled = false;
         if (invalid.length) videoStatus.textContent = invalid.length + " archivo(s) omitidos porque no son videos.";
         const file = selectedVideoFiles[0];
         if (currentVideoObjectUrl) URL.revokeObjectURL(currentVideoObjectUrl);
@@ -1981,6 +2101,7 @@ async function loadPlaylistTrack(index, autoplay) {
           if (result.data.session) {
             await updateProfileView(result.data.session);
             await loadCloudLibrary(result.data.session);
+            await loadCloudVideoLibrary(result.data.session);
           }
         }).catch(function (error) {
           console.warn("No se pudo recuperar la sesión:", error);
@@ -1996,9 +2117,11 @@ async function loadPlaylistTrack(index, autoplay) {
           if (session) setTimeout(function () {
             updateProfileView(session);
             loadCloudLibrary(session);
+            loadCloudVideoLibrary(session);
           }, 0);
           if (event === "SIGNED_OUT") {
             cloudLibraryUserId = null;
+            if (cloudVideoLibrary) cloudVideoLibrary.textContent = "Inicia sesión para consultar tus videos guardados.";
             playlist = playlist.filter(function (track) { return !!track.file; });
             currentTrackIndex = playlist.length ? 0 : -1;
             renderPlaylist();
