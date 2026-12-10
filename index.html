@@ -453,7 +453,42 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 .player-screen-heading{flex-wrap:wrap}
 #playerSection .section{max-width:760px;margin-left:auto;margin-right:auto}
 #videoSection .section,#discoverSection .section,#roomsSection .section,#profileSection .section{max-width:1000px;margin-left:auto;margin-right:auto}
-.mini-player-dock{display:none!important}
+
+ /* VANLUC DISCOVER — universo musical */
+ #discoverSection .discover-world{max-width:1000px}
+ .discover-hero{position:relative;isolation:isolate;overflow:hidden;min-height:280px;padding:clamp(22px,5vw,42px);border:1px solid #23466b;border-radius:24px;background:radial-gradient(ellipse at 83% 42%,#164b78 0%,#10243b 24%,#080e18 68%);box-shadow:inset 0 0 65px #087bff18,0 18px 48px #0008}
+ .discover-kicker{font-size:9px;letter-spacing:2px;font-weight:1000;color:#63c8ff}
+ .discover-hero h1{position:relative;z-index:2;margin:17px 0 8px;font-size:clamp(35px,8vw,66px);line-height:.92;letter-spacing:-2px;color:#f5f8ff}
+ .discover-hero h1 em{font-style:normal;color:#ffe500;text-shadow:0 0 24px #ffe50035}
+ .discover-hero p{position:relative;z-index:2;max-width:420px;color:#b7c9dc;font-size:13px;line-height:1.6}
+ .discover-search-wrap{position:relative;z-index:3;display:flex;align-items:center;gap:10px;max-width:540px;margin-top:22px;padding:0 15px;border:1px solid #3b668d;border-radius:12px;background:#07111feF}
+ .discover-search-wrap>span{font-size:23px;color:#ffe500}
+ .discover-search-wrap .search-input{width:100%;margin:0;padding:15px 0;border:0;background:transparent;box-shadow:none;color:#fff}
+ .discover-hero-orbit{position:absolute;z-index:1;right:7%;top:12%;width:180px;height:180px;display:grid;place-items:center;border:1px solid #4dbdff66;border-radius:50%;color:#ffe500;font-size:90px;text-shadow:0 0 35px #ffe50077;box-shadow:0 0 0 18px #087bff0a,0 0 0 38px #087bff08,0 0 65px #087bff30;transform:rotate(-13deg)}
+ .discover-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0 30px}
+ .discover-shortcuts button{display:flex;flex-direction:column;align-items:flex-start;gap:6px;min-height:112px;padding:15px;border:1px solid #263f5b;border-radius:14px;background:linear-gradient(145deg,#12243a,#090f19);color:#f3f7ff;text-align:left}
+ .discover-shortcuts button>span{font-size:22px;color:#ffe500}
+ .discover-shortcuts button strong{font-size:11px;letter-spacing:1px}
+ .discover-shortcuts button small{font-size:9px;color:#8fa9c4}
+ .discover-section-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0 15px}
+ .discover-section-heading span{font-size:9px;letter-spacing:1.8px;color:#43c8ff;font-weight:900}
+ .discover-section-heading h2{margin:5px 0 0;font-size:clamp(20px,4vw,27px);color:#f4f7fc}
+ .discover-refresh{border:1px solid #315c83;border-radius:8px;background:#0c1929;color:#c4e7ff;padding:9px 11px;font-size:9px;font-weight:900}
+ .discover-group{margin:20px 0 26px}
+ .discover-group-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px;color:#ffe500;font-size:12px;letter-spacing:1px}
+ .discover-group-title small{font-size:9px;color:#8299b3;font-weight:500;letter-spacing:0}
+ .discover-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ .discover-item{min-width:0;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #223b57;border-radius:13px;background:linear-gradient(140deg,#111e2e,#090e16);color:#f4f7fc;text-align:left}
+ .discover-item:active{border-color:#ffe500;transform:scale(.99)}
+ .discover-item-art{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 35% 25%,#285987,#101b2b 70%);color:#ffe500;font-size:21px}
+ .discover-item-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+ .discover-item-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+ .discover-item-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8fa7c2;font-size:9px}
+ .discover-loading,.discover-empty{padding:22px;border:1px dashed #294765;border-radius:14px;color:#9eb3ca;text-align:center;font-size:12px;line-height:1.6}
+ .discover-footnote{margin:25px 0 8px;color:#71869f;font-size:9px;line-height:1.6}
+ @media(max-width:620px){.discover-hero{min-height:270px;padding:22px 18px}.discover-hero-orbit{right:-34px;top:16%;width:145px;height:145px;font-size:68px;opacity:.55}.discover-hero p{max-width:260px}.discover-shortcuts{gap:7px}.discover-shortcuts button{min-height:106px;padding:11px 9px}.discover-shortcuts button strong{font-size:9px}.discover-shortcuts button small{font-size:8px}.discover-card-grid{grid-template-columns:1fr}.discover-item{padding:10px}}
+
+ .mini-player-dock{display:none!important}
 .bottom-nav{overflow-x:auto;justify-content:space-between;gap:3px;scrollbar-width:none}
 .bottom-nav::-webkit-scrollbar{display:none}
 .bottom-nav button{flex:1 0 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:7px 2px;font-size:9px;font-weight:900;letter-spacing:.45px;white-space:nowrap}
@@ -739,24 +774,22 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
   </div>
 </section>
     <section id="discoverSection" class="hidden">
-      <div class="section">
-        <h2>Descubrir música</h2>
-        <input
-          class="search-input"
-          id="searchInput"
-          type="search"
-          placeholder="Buscar artistas o música..."
-        >
-
-        <div id="discoverResults">
-          <div class="card">
-            <h3>Artistas independientes</h3>
-            <p>
-              Aquí construiremos el catálogo de artistas y canciones
-              de VANLUC MUSIC.
-            </p>
-          </div>
+      <div class="section discover-world">
+        <div class="discover-hero">
+          <span class="discover-kicker">VANLUC MUSIC / EXPLORA SIN FRONTERAS</span>
+          <h1>UN MUNDO<br><em>DE MÚSICA.</em></h1>
+          <p>Canciones, sonidos y artistas. Tu próximo descubrimiento empieza aquí.</p>
+          <div class="discover-search-wrap"><span>⌕</span><input class="search-input" id="searchInput" type="search" placeholder="Busca canciones o artistas..." autocomplete="off"></div>
+          <div class="discover-hero-orbit" aria-hidden="true">♫</div>
         </div>
+        <div class="discover-shortcuts">
+          <button type="button" data-discover-mode="tracks"><span>♫</span><strong>CANCIONES</strong><small>Tu colección en la nube</small></button>
+          <button type="button" data-discover-mode="artists"><span>✦</span><strong>ARTISTAS</strong><small>Talento independiente</small></button>
+          <button type="button" data-section="roomsSection"><span>◎</span><strong>COMUNIDAD</strong><small>Compartir descubrimientos</small></button>
+        </div>
+        <div class="discover-section-heading"><div><span>SONIDOS A TU ALCANCE</span><h2>Explora tu universo</h2></div><button type="button" class="discover-refresh" id="refreshDiscoverButton">↻ ACTUALIZAR</button></div>
+        <div id="discoverResults" aria-live="polite"><div class="discover-loading">Preparando tu universo musical...</div></div>
+        <p class="discover-footnote">El catálogo público de VANLUC crecerá con artistas y contenido autorizado. Tu biblioteca privada solo la ves tú.</p>
       </div>
     </section>
 
@@ -1179,6 +1212,7 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
         document.getElementById("togglePlaybackButton").textContent = playerAudio.paused ? "▶" : "Ⅱ";
         document.getElementById("togglePlaybackButton").setAttribute("aria-label", playerAudio.paused ? "Reproducir" : "Pausar");
         renderPlaylist();
+        if (sectionId === "discoverSection") loadDiscoverHub(false);
         const miniDock = document.getElementById("miniPlayerDock");
         const miniTitle = document.getElementById("miniPlayerTitle");
         const miniSubtitle = document.getElementById("miniPlayerSubtitle");
@@ -2389,23 +2423,116 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       );
 
-      document.getElementById("searchInput").addEventListener(
-        "input",
-        function () {
-          const query = this.value.trim().toLowerCase();
-          const result = document.getElementById("discoverResults");
+      let discoverArtists = [];
+      let discoverMode = "all";
+      let discoverLoaded = false;
 
-          if (query.length === 0) {
-            result.innerHTML =
-              '<div class="card"><h3>Artistas independientes</h3><p>Aquí construiremos el catálogo de artistas y canciones de VANLUC MUSIC.</p></div>';
+      function discoverElement(tag, className, value) {
+        const node = document.createElement(tag);
+        if (className) node.className = className;
+        if (value !== undefined) node.textContent = value;
+        return node;
+      }
+
+      function renderDiscoverResults() {
+        const result = document.getElementById("discoverResults");
+        if (!result) return;
+        const query = (document.getElementById("searchInput").value || "").trim().toLocaleLowerCase();
+        result.textContent = "";
+        const trackMatches = playlist.map(function (track, index) {
+          return { track: track, index: index };
+        }).filter(function (item) {
+          return discoverMode !== "artists" && (!query || String(item.track.name || "").toLocaleLowerCase().includes(query));
+        });
+        const artistMatches = discoverArtists.filter(function (artist) {
+          const text = (String(artist.artist_name || "") + " " + String(artist.bio || "")).toLocaleLowerCase();
+          return discoverMode !== "tracks" && (!query || text.includes(query));
+        });
+
+        if (discoverMode !== "artists") {
+          const group = discoverElement("section", "discover-group");
+          const heading = discoverElement("h3", "discover-group-title", "TU COLECCIÓN");
+          heading.appendChild(discoverElement("small", "", trackMatches.length + " canción(es)"));
+          group.appendChild(heading);
+          if (trackMatches.length) {
+            const grid = discoverElement("div", "discover-card-grid");
+            trackMatches.slice(0, 12).forEach(function (item) {
+              const button = discoverElement("button", "discover-item");
+              button.type = "button";
+              const art = discoverElement("span", "discover-item-art", "♫");
+              const copy = discoverElement("span", "discover-item-copy");
+              copy.append(discoverElement("strong", "", item.track.name || "Canción sin título"), discoverElement("small", "", "Reproducir desde tu biblioteca"));
+              button.append(art, copy);
+              button.addEventListener("click", function () { showSection("playerSection"); loadPlaylistTrack(item.index, true); });
+              grid.appendChild(button);
+            });
+            group.appendChild(grid);
           } else {
-            result.innerHTML =
-              '<div class="card"><h3>Buscando: ' +
-              query.replace(/[&<>"']/g, "") +
-              '</h3><p>El catálogo musical se conectará en una próxima etapa.</p></div>';
+            group.appendChild(discoverElement("div", "discover-empty", query ? "No encontramos canciones de tu colección con esa búsqueda." : "Tu colección aparecerá aquí cuando guardes canciones en VANLUC."));
           }
+          result.appendChild(group);
         }
-      );
+
+        if (discoverMode !== "tracks") {
+          const group = discoverElement("section", "discover-group");
+          const heading = discoverElement("h3", "discover-group-title", "ARTISTAS INDEPENDIENTES");
+          heading.appendChild(discoverElement("small", "", artistMatches.length + " perfil(es)"));
+          group.appendChild(heading);
+          if (artistMatches.length) {
+            const grid = discoverElement("div", "discover-card-grid");
+            artistMatches.slice(0, 18).forEach(function (artist) {
+              const button = discoverElement("button", "discover-item");
+              button.type = "button";
+              const art = discoverElement("span", "discover-item-art", "✦");
+              const copy = discoverElement("span", "discover-item-copy");
+              copy.append(discoverElement("strong", "", artist.artist_name || "Artista VANLUC"), discoverElement("small", "", artist.bio || "Perfil artístico independiente"));
+              button.append(art, copy);
+              button.addEventListener("click", function () {
+                document.getElementById("publicArtistName").textContent = artist.artist_name || "Artista VANLUC";
+                document.getElementById("publicArtistBio").textContent = artist.bio || "Este artista todavía no ha añadido su biografía.";
+                document.getElementById("publicArtistTracks").textContent = "La discografía pública estará disponible cuando el artista publique sus canciones.";
+                showSection("artistPublicSection");
+              });
+              grid.appendChild(button);
+            });
+            group.appendChild(grid);
+          } else {
+            group.appendChild(discoverElement("div", "discover-empty", query ? "No encontramos artistas con esa búsqueda." : "Los perfiles de artistas independientes aparecerán aquí cuando se registren en VANLUC."));
+          }
+          result.appendChild(group);
+        }
+      }
+
+      async function loadDiscoverHub(force) {
+        const result = document.getElementById("discoverResults");
+        if (!result) return;
+        if (discoverLoaded && !force) { renderDiscoverResults(); return; }
+        result.textContent = "Buscando artistas de la comunidad VANLUC...";
+        if (!supabaseClient) {
+          discoverArtists = [];
+          discoverLoaded = true;
+          renderDiscoverResults();
+          return;
+        }
+        const response = await supabaseClient.from("artist_profiles").select("user_id, artist_name, bio").limit(30);
+        if (response.error) {
+          console.warn("No se pudieron cargar los artistas:", response.error.message);
+          result.textContent = "No pudimos actualizar los perfiles ahora. Puedes explorar tu colección musical.";
+        } else {
+          discoverArtists = response.data || [];
+          discoverLoaded = true;
+          renderDiscoverResults();
+        }
+      }
+
+      document.getElementById("searchInput").addEventListener("input", renderDiscoverResults);
+      document.getElementById("refreshDiscoverButton").addEventListener("click", function () { loadDiscoverHub(true); });
+      document.querySelectorAll("[data-discover-mode]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          discoverMode = button.dataset.discoverMode || "all";
+          renderDiscoverResults();
+        });
+      });
 
       if (supabaseClient) {
         supabaseClient.auth.getSession().then(async function (result) {
