@@ -1303,6 +1303,76 @@ button.electric-button::after{border-radius:inherit}
     });
 
     </script>
+// VANLUC MUSIC — GUARDADO PERMANENTE
+document.addEventListener("DOMContentLoaded", function () {
+  const picker = document.getElementById("playlistFiles");
+  const status = document.getElementById("playerStatus");
 
+  if (!picker || !status) return;
+
+  picker.addEventListener("change", async function () {
+    const files = Array.from(picker.files || [])
+      .filter(file => file.type.startsWith("audio/"));
+
+    if (!files.length) return;
+
+    const client = window.vanlucSupabase;
+
+    if (!client) {
+      status.textContent = "No hay conexión con Supabase.";
+      return;
+    }
+
+    const { data, error } = await client.auth.getSession();
+
+    if (error || !data.session) {
+      status.textContent = "Inicia sesión para guardar música permanentemente.";
+      return;
+    }
+
+    const user = data.session.user;
+    let saved = 0;
+
+    for (const file of files) {
+      const id = crypto.randomUUID();
+      const title = file.name.replace(/\.[^.]+$/, "");
+      const path = user.id + "/" + id + "-" +
+        file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+
+      status.textContent = "Guardando: " + title;
+
+      const upload = await client.storage
+        .from("vanluc-music")
+        .upload(path, file, {
+          contentType: file.type,
+          upsert: false
+        });
+
+      if (upload.error) {
+        console.error(upload.error);
+        continue;
+      }
+
+      const registration = await client
+        .from("vanluc_tracks")
+        .insert({
+          owner_id: user.id,
+          title: title,
+          storage_path: path,
+          mime_type: file.type,
+          file_size: file.size
+        });
+
+      if (registration.error) {
+        console.error(registration.error);
+        await client.storage.from("vanluc-music").remove([path]);
+      } else {
+        saved++;
+      }
+    }
+
+    status.textContent = saved + " canción(es) guardada(s) en la nube.";
+  }, true);
+});
 </body>
 </html>
