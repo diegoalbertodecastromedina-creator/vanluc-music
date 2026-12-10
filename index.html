@@ -448,9 +448,20 @@ button.electric-button::after{border-radius:inherit}
           </div>
           <div class="player-actions">
             <button class="secondary-button" id="addTracksButton" type="button">＋ AÑADIR CANCIONES</button>
+            <button class="secondary-button" id="connectMusicFolderButton" type="button">CONECTAR MI MÚSICA</button>
             <button class="secondary-button" id="clearPlaylistButton" type="button">VACIAR LISTA</button>
           </div>
           <input id="playlistFiles" type="file" accept="audio/*" multiple class="hidden">
+          <input id="musicFolderFiles" type="file" accept="audio/*" webkitdirectory directory multiple class="hidden">
+          <section id="musicFolderReview" class="card hidden" style="margin-top:12px;text-align:left">
+            <h3 style="color:var(--yellow);margin:0 0 8px">MÚSICA DETECTADA</h3>
+            <p id="musicFolderSummary" class="player-note">Revisa las canciones antes de importarlas.</p>
+            <div id="musicFolderFileList" style="max-height:230px;overflow:auto"></div>
+            <div class="player-actions" style="margin-top:12px">
+              <button class="primary-button" id="importSelectedMusicButton" type="button">IMPORTAR SELECCIONADAS</button>
+              <button class="secondary-button" id="cancelMusicFolderButton" type="button">CANCELAR</button>
+            </div>
+          </section>
           <audio id="vanlucAudio" preload="metadata"></audio>
           <div class="playlist">
             <div class="playlist-heading"><span>MI LISTA DE REPRODUCCIÓN</span><span id="playlistCount">0 canciones</span></div>
@@ -1863,6 +1874,135 @@ document.addEventListener("DOMContentLoaded", function () {
     status.textContent = saved + " canción(es) guardada(s) en la nube.";
   }, true);
 });
+
+// VANLUC MUSIC — CONEXIÓN AUTORIZADA DE LA BIBLIOTECA DEL DISPOSITIVO
+document.addEventListener("DOMContentLoaded", function () {
+  const connectButton = document.getElementById("connectMusicFolderButton");
+  const folderInput = document.getElementById("musicFolderFiles");
+  const review = document.getElementById("musicFolderReview");
+  const fileList = document.getElementById("musicFolderFileList");
+  const summary = document.getElementById("musicFolderSummary");
+  const importButton = document.getElementById("importSelectedMusicButton");
+  const cancelButton = document.getElementById("cancelMusicFolderButton");
+  const status = document.getElementById("playerStatus");
+  if (!connectButton || !folderInput || !review) return;
+
+  let pendingFiles = [];
+
+  function showReview(files) {
+    pendingFiles = files.filter(file => file.type.startsWith("audio/"));
+    fileList.innerHTML = "";
+    if (!pendingFiles.length) {
+      summary.textContent = "No encontramos archivos de audio compatibles en la selección.";
+      review.classList.remove("hidden");
+      return;
+    }
+    summary.textContent = pendingFiles.length + " canción(es) detectada(s). Todas aparecen seleccionadas; desmarca las que no quieras importar.";
+    pendingFiles.forEach((file, index) => {
+      const label = document.createElement("label");
+      label.style.cssText = "display:flex;gap:9px;align-items:center;padding:9px 4px;border-bottom:1px solid var(--line);color:#dce7f7;font-size:13px";
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = true;
+      checkbox.dataset.fileIndex = String(index);
+      const name = document.createElement("span");
+      name.textContent = file.webkitRelativePath || file.name;
+      name.style.cssText = "overflow-wrap:anywhere";
+      label.append(checkbox, name);
+      fileList.appendChild(label);
+    });
+    review.classList.remove("hidden");
+    status.textContent = "Revisa la selección. Todavía no se ha subido ninguna canción.";
+  }
+
+  connectButton.addEventListener("click", function () {
+    // El selector de carpeta depende del soporte del navegador y del sistema.
+    // En Android, si no aparece la opción de carpeta, se puede usar AÑADIR CANCIONES.
+    folderInput.click();
+  });
+
+  folderInput.addEventListener("change", function () {
+    showReview(Array.from(folderInput.files || []));
+  });
+
+  cancelButton.addEventListener("click", function () {
+    pendingFiles = [];
+    folderInput.value = "";
+    review.classList.add("hidden");
+    status.textContent = "Importación cancelada. No se subió ningún archivo.";
+  });
+
+  importButton.addEventListener("click", async function () {
+    const selected = Array.from(fileList.querySelectorAll('input[type="checkbox"]:checked'))
+      .map(box => pendingFiles[Number(box.dataset.fileIndex)])
+      .filter(Boolean);
+    if (!selected.length) {
+      status.textContent = "Selecciona al menos una canción para importar.";
+      return;
+    }
+    const client = window.vanlucSupabase;
+    if (!client) {
+      status.textContent = "No hay conexión con Supabase.";
+      return;
+    }
+    const { data, error } = await client.auth.getSession();
+    if (error || !data.session) {
+      status.textContent = "Inicia sesión para guardar música permanentemente.";
+      return;
+    }
+    importButton.disabled = true;
+    connectButton.disabled = true;
+    const user = data.session.user;
+    let saved = 0;
+    let failed = 0;
+    for (const file of selected) {
+      const id = crypto.randomUUID();
+      const title = file.name.replace(/\.[^.]+$/, "");
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+      const path = user.id + "/" + id + "-" + safeName;
+      status.textContent = "Importando " + (saved + failed + 1) + " de " + selected.length + ": " + title;
+      const upload = await client.storage.from("vanluc-music").upload(path, file, {
+        contentType: file.type || "application/octet-stream",
+        upsert: false
+      });
+      if (upload.error) {
+        console.error("Error al importar archivo:", upload.error);
+        failed++;
+        continue;
+      }
+      const registration = await client.from("vanluc_tracks").insert({
+        owner_id: user.id,
+        title: title,
+        storage_path: path,
+        mime_type: file.type || "application/octet-stream",
+        file_size: file.size
+      });
+      if (registration.error) {
+        console.error("No se pudo registrar la canción:", registration.error);
+        await client.storage.from("vanluc-music").remove([path]);
+        failed++;
+      } else {
+        saved++;
+        if (typeof window.vanlucRegisterCloudTrack === "function") {
+          window.vanlucRegisterCloudTrack(file, {
+            title: title,
+            storage_path: path,
+            mime_type: file.type,
+            file_size: file.size
+          });
+        }
+      }
+    }
+    importButton.disabled = false;
+    connectButton.disabled = false;
+    pendingFiles = [];
+    folderInput.value = "";
+    review.classList.add("hidden");
+    status.textContent = saved + " canción(es) guardada(s) permanentemente en tu biblioteca." +
+      (failed ? " " + failed + " archivo(s) no se pudieron importar; puedes intentarlo de nuevo." : "");
+  });
+});
+
 </script>
 </body>
 </html>
