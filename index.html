@@ -1569,51 +1569,61 @@ async function loadPlaylistTrack(index, autoplay) {
           videoStatus.textContent = "No hay conexión con Supabase.";
           return;
         }
-        const sessionResult = await client.auth.getSession();
-        if (sessionResult.error || !sessionResult.data.session) {
-          videoStatus.textContent = "Inicia sesión para guardar videos permanentemente.";
-          return;
-        }
-        if (!selectedVideoFiles.length) {
-          videoStatus.textContent = "Primero selecciona uno o varios videos.";
-          return;
-        }
         saveVideosCloudButton.disabled = true;
-        const user = sessionResult.data.session.user;
         let saved = 0;
         let failed = 0;
-        for (const file of selectedVideoFiles) {
-          const id = crypto.randomUUID();
-          const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-          const path = user.id + "/" + id + "-" + safeName;
-          videoStatus.textContent = "Subiendo a la nube: " + file.name;
-          const upload = await client.storage.from("vanluc-videos").upload(path, file, {
-            contentType: file.type || "application/octet-stream",
-            upsert: false
-          });
-          if (upload.error) {
-            console.error("Error al subir video:", upload.error);
-            failed++;
-            continue;
+        let lastError = "";
+        try {
+          const sessionResult = await client.auth.getSession();
+          if (sessionResult.error) throw sessionResult.error;
+          if (!sessionResult.data.session) {
+            videoStatus.textContent = "Inicia sesión para guardar videos permanentemente.";
+            return;
           }
-          const record = await client.from("vanluc_videos").insert({
-            owner_id: user.id,
-            title: file.name.replace(/\\.[^.]+$/, ""),
-            storage_path: path,
-            mime_type: file.type || "video/mp4",
-            file_size: file.size
-          });
-          if (record.error) {
-            console.error("Error al registrar video:", record.error);
-            await client.storage.from("vanluc-videos").remove([path]);
-            failed++;
-            continue;
+          if (!selectedVideoFiles.length) {
+            videoStatus.textContent = "Primero selecciona uno o varios videos.";
+            return;
           }
-          saved++;
+          const user = sessionResult.data.session.user;
+          for (const file of selectedVideoFiles) {
+            try {
+              const id = crypto.randomUUID();
+              const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+              const path = user.id + "/" + id + "-" + safeName;
+              videoStatus.textContent = "Subiendo a la nube: " + file.name;
+              const upload = await client.storage.from("vanluc-videos").upload(path, file, {
+                contentType: file.type || "application/octet-stream",
+                upsert: false
+              });
+              if (upload.error) throw new Error("Storage: " + upload.error.message);
+              const record = await client.from("vanluc_videos").insert({
+                id: id,
+                owner_id: user.id,
+                title: file.name.replace(/\\.[^.]+$/, ""),
+                storage_path: path,
+                mime_type: file.type || "video/mp4",
+                file_size: file.size
+              });
+              if (record.error) {
+                await client.storage.from("vanluc-videos").remove([path]);
+                throw new Error("Base de datos: " + record.error.message);
+              }
+              saved++;
+            } catch (fileError) {
+              console.error("No se pudo guardar el video:", fileError);
+              lastError = fileError.message || String(fileError);
+              failed++;
+            }
+          }
+          videoStatus.textContent = saved + " video(s) guardados en la nube." +
+            (failed ? " " + failed + " fallo(s). Detalle: " + lastError : "");
+          if (saved) await loadCloudVideoLibrary(sessionResult.data.session);
+        } catch (error) {
+          console.error("Error general al guardar videos:", error);
+          videoStatus.textContent = "No se pudo completar el guardado: " + (error.message || String(error));
+        } finally {
+          saveVideosCloudButton.disabled = false;
         }
-        saveVideosCloudButton.disabled = false;
-        videoStatus.textContent = saved + " video(s) guardados en la nube." + (failed ? " " + failed + " no se pudieron guardar; revisa el mensaje de error." : "");
-        await loadCloudVideoLibrary(sessionResult.data.session);
       });
 
       // El navegador muestra su selector seguro; la persona autoriza archivos concretos.
