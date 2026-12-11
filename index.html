@@ -4252,7 +4252,7 @@ async function loadPlaylistTrack(index, autoplay) {
           try{
             const {data:{user},error:userError}=await supabaseClient.auth.getUser();
             if(userError||!user)throw new Error("Inicia sesión para crear una sala.");
-            const {data,error}=await supabaseClient.from("vanluc_rooms").insert({name,description,visibility,queue_mode,owner_id:user.id,status:"open"}).select("id,name,description,visibility,queue_mode,owner_id,created_at").single();
+            const {data,error}=await supabaseClient.from("vanluc_rooms").insert({name,description,visibility,queue_mode,owner_id:user.id,status:"open"}).select("id,name,description,visibility,queue_mode,invite_code,owner_id,created_at").single();
             if(error)throw error;
             const {error:memberError}=await supabaseClient.from("vanluc_room_members").insert({room_id:data.id,user_id:user.id,role:"host"});
             if(memberError)throw new Error("La sala se creó, pero falta registrar al anfitrión: "+memberError.message);
@@ -4269,11 +4269,47 @@ async function loadPlaylistTrack(index, autoplay) {
           const {data:room,error:roomError}=await supabaseClient.from("vanluc_rooms").select("id,visibility,owner_id").eq("id",roomId).single();
           if(roomError)throw roomError;
           if(room.visibility!=="public"&&room.owner_id!==user.id)throw new Error("Esta sala requiere invitación o autorización.");
-          const {error}=await supabaseClient.from("vanluc_room_members").insert({room_id:roomId,user_id:user.id,role:room.owner_id===user.id?"host":"member"});
+          const {error}=await supabaseClient.from("vanluc_room_members").insert({room_id:roomId,user_id:user.id,role:room.owner_id===user.id?"host":"member",can_manage_queue:false});
           if(error&&error.code!=="23505")throw error;
           message.textContent="¡Ya estás dentro de la sala! La sincronización musical será el siguiente módulo.";
           await vanlucLoadRooms();
         }catch(err){message.textContent=err.message||"No fue posible entrar a la sala.";}
+      }
+      async function vanlucInviteRoom(roomId){
+        const message=document.getElementById("roomMessage");
+        try{
+          const {data:{user},error:userError}=await supabaseClient.auth.getUser();
+          if(userError||!user)throw new Error("Inicia sesión para invitar personas.");
+          const {data:room,error}=await supabaseClient.from("vanluc_rooms").select("id,name,invite_code,owner_id").eq("id",roomId).single();
+          if(error)throw error;
+          if(room.owner_id!==user.id)throw new Error("Solo el anfitrión puede crear invitaciones.");
+          const url=new URL(window.location.href);url.search="";url.hash="";
+          url.searchParams.set("party",room.id);url.searchParams.set("invite",room.invite_code);
+          const inviteUrl=url.toString(),shareText="¡Te invito a mi sala «"+room.name+"» en VANLUC PARTY! Entra con este enlace:";
+          if(navigator.share){
+            try{await navigator.share({title:"Invitación a VANLUC PARTY",text:shareText,url:inviteUrl});message.textContent="Invitación compartida.";}
+            catch(shareError){if(shareError&&shareError.name==="AbortError"){message.textContent="Compartir cancelado.";return;}throw shareError;}
+          }else if(navigator.clipboard&&navigator.clipboard.writeText){
+            await navigator.clipboard.writeText(shareText+" "+inviteUrl);message.textContent="Enlace copiado. Ya puedes enviarlo por WhatsApp.";
+          }else{window.prompt("Copia y envía este enlace:",inviteUrl);message.textContent="Enlace de invitación preparado.";}
+        }catch(err){message.textContent="No se pudo crear la invitación: "+(err.message||"error");}
+      }
+      let vanlucInviteHandled=false;
+      async function vanlucAcceptPendingRoomInvite(){
+        if(vanlucInviteHandled)return;
+        const params=new URLSearchParams(window.location.search),roomId=params.get("party"),inviteCode=params.get("invite");
+        if(!roomId||!inviteCode)return;
+        if(!currentSession||!currentSession.user){document.getElementById("roomMessage").textContent="Tienes una invitación a VANLUC PARTY. Inicia sesión o crea tu cuenta para entrar.";showSection("roomsSection");openAuth();return;}
+        vanlucInviteHandled=true;
+        const message=document.getElementById("roomMessage");message.textContent="Aceptando tu invitación...";
+        try{
+          const {data,error}=await supabaseClient.rpc("vanluc_join_by_invite",{p_room_id:roomId,p_invite_code:inviteCode});
+          if(error)throw error;
+          const joined=Array.isArray(data)?data[0]:data;
+          if(!joined)throw new Error("No se pudo confirmar tu entrada a la sala.");
+          message.textContent="¡Bienvenido a «"+(joined.room_name||"VANLUC PARTY")+"»! Ya formas parte de la sala.";
+          window.history.replaceState({},document.title,window.location.pathname);showSection("roomsSection");await vanlucLoadRooms();
+        }catch(err){vanlucInviteHandled=false;message.textContent="No se pudo aceptar la invitación: "+(err.message||"enlace no válido");}
       }
       async function vanlucManageRoom(roomId){
         const message=document.getElementById("roomMessage");
@@ -4335,11 +4371,12 @@ async function loadPlaylistTrack(index, autoplay) {
             const isHost=!!user&&room.owner_id===user.id;
             const privacy=room.visibility==="public"?"PÚBLICA":room.visibility==="friends"?"AMIGOS":"PRIVADA";
             const queueLabel=room.queue_mode==="members"?"COLA COLABORATIVA":"COLA DEL ANFITRIÓN";
-            const action=isHost?'<button type="button" data-manage-room="'+safe(room.id)+'" class="secondary-button" style="padding:9px 12px;font-size:11px">⚙ ADMINISTRAR</button>':room.visibility==="public"?'<button type="button" data-join-room="'+safe(room.id)+'" class="primary-button" style="padding:9px 14px">ENTRAR</button>':'<span style="color:#9bb2c9;font-size:11px">SOLO CON INVITACIÓN</span>';
+            const action=isHost?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-invite-room="'+safe(room.id)+'" class="primary-button" style="padding:9px 12px;font-size:11px">↗ INVITAR</button><button type="button" data-manage-room="'+safe(room.id)+'" class="secondary-button" style="padding:9px 12px;font-size:11px">⚙ ADMINISTRAR</button></div>':room.visibility==="public"?'<button type="button" data-join-room="'+safe(room.id)+'" class="primary-button" style="padding:9px 14px">ENTRAR</button>':'<span style="color:#9bb2c9;font-size:11px">SOLO CON INVITACIÓN</span>';
             return '<article class="card" style="border:1px solid #24496a;background:linear-gradient(145deg,#101f30,#080d14);padding:16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="color:#ffd500">'+safe(room.name)+'</strong><span style="font-size:10px;color:#43c8ff">'+privacy+'</span></div><p style="font-size:10px;letter-spacing:1px;color:#ffd500;margin:8px 0 0">'+queueLabel+'</p><p style="color:#a9bdd2;font-size:12px">'+safe(room.description||"Sala musical VANLUC")+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><small style="color:#7895af">VANLUC PARTY</small>'+action+'</div></article>';
           }).join("");
           list.querySelectorAll("[data-join-room]").forEach(button=>button.addEventListener("click",()=>vanlucJoinRoom(button.dataset.joinRoom)));
           list.querySelectorAll("[data-manage-room]").forEach(button=>button.addEventListener("click",()=>vanlucManageRoom(button.dataset.manageRoom)));
+          list.querySelectorAll("[data-invite-room]").forEach(button=>button.addEventListener("click",()=>vanlucInviteRoom(button.dataset.inviteRoom)));
         }catch(err){list.innerHTML='<div class="card" style="color:#f0c36a">No se pudieron cargar las salas. Verifica las tablas y políticas de acceso en Supabase.</div>';console.warn("VANLUC PARTY:",err);}
       }
       document.getElementById("createRoomButton").addEventListener("click",vanlucShowCreateRoom);
@@ -4948,6 +4985,7 @@ async function loadPlaylistTrack(index, autoplay) {
         supabaseClient.auth.onAuthStateChange(function (event, session) {
           currentSession = session;
           if (session) setTimeout(function(){chatStartNotificationListener();vanlucStartCallSignalListener();}, 0);
+          if (session) setTimeout(vanlucAcceptPendingRoomInvite, 300);
           if (event === "SIGNED_OUT") {
             if (chatNotificationChannel) { supabaseClient.removeChannel(chatNotificationChannel); chatNotificationChannel = null; }
             if (vanlucCallChannel) { supabaseClient.removeChannel(vanlucCallChannel); vanlucCallChannel = null; }
