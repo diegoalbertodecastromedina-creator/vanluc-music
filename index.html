@@ -3521,64 +3521,98 @@ document.addEventListener("DOMContentLoaded", function () {
       status.textContent = "Inicia sesión para guardar música permanentemente.";
       return;
     }
+
     importButton.disabled = true;
     connectButton.disabled = true;
     const user = data.session.user;
     const metadata = window.vanlucReadTrackMetadata();
     let saved = 0;
+    let skipped = 0;
     let failed = 0;
-    for (const file of selected) {
-      const id = crypto.randomUUID();
-      const title = file.name.replace(/\.[^.]+$/, "");
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
-      const path = user.id + "/" + id + "-" + safeName;
-      status.textContent = "Importando " + (saved + failed + 1) + " de " + selected.length + ": " + title;
-      const upload = await client.storage.from("vanluc-music").upload(path, file, {
-        contentType: file.type || "application/octet-stream",
-        upsert: false
-      });
-      if (upload.error) {
-        console.error("Error al importar archivo:", upload.error);
-        failed++;
-        continue;
-      }
-      const registration = await client.from("vanluc_tracks").insert({
-        owner_id: user.id,
-        title: title,
-        storage_path: path,
-        mime_type: file.type || "application/octet-stream",
-        file_size: file.size,
-        artist_name: metadata.artist_name || null,
-        album_name: metadata.album_name || null,
-        artist_image_url: metadata.artist_image_url || null
-      });
-      if (registration.error) {
-        console.error("No se pudo registrar la canción:", registration.error);
-        await client.storage.from("vanluc-music").remove([path]);
-        failed++;
-      } else {
-        saved++;
-        if (typeof window.vanlucRegisterCloudTrack === "function") {
-          window.vanlucRegisterCloudTrack(file, {
+
+    try {
+      status.textContent = "Verificando tu biblioteca...";
+      const existing = await client.from("vanluc_tracks")
+        .select("title,file_size")
+        .eq("owner_id", user.id);
+      if (existing.error) throw existing.error;
+
+      const knownTracks = new Set((existing.data || []).map(track =>
+        String(track.title || "").trim().toLocaleLowerCase() + "|" + Number(track.file_size || 0)
+      ));
+
+      for (let index = 0; index < selected.length; index++) {
+        const file = selected[index];
+        const title = file.name.replace(/\\.[^.]+$/, "").trim();
+        const fingerprint = title.toLocaleLowerCase() + "|" + Number(file.size || 0);
+
+        if (knownTracks.has(fingerprint)) {
+          skipped++;
+          status.textContent = "Revisando " + (index + 1) + " de " + selected.length + " · " + title + " (ya guardada)";
+          continue;
+        }
+
+        const id = crypto.randomUUID();
+        const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "-");
+        const path = user.id + "/" + id + "-" + safeName;
+        status.textContent = "Guardando " + (index + 1) + " de " + selected.length + " · " + title;
+
+        try {
+          const upload = await client.storage.from("vanluc-music").upload(path, file, {
+            contentType: file.type || "audio/mpeg",
+            upsert: false
+          });
+          if (upload.error) throw upload.error;
+
+          const registration = await client.from("vanluc_tracks").insert({
+            owner_id: user.id,
             title: title,
             storage_path: path,
-            mime_type: file.type,
+            mime_type: file.type || "audio/mpeg",
             file_size: file.size,
-            artist_name: metadata.artist_name,
-            album_name: metadata.album_name,
-            artist_image_url: metadata.artist_image_url
+            artist_name: metadata.artist_name || null,
+            album_name: metadata.album_name || null,
+            artist_image_url: metadata.artist_image_url || null
           });
+
+          if (registration.error) {
+            await client.storage.from("vanluc-music").remove([path]);
+            throw registration.error;
+          }
+
+          saved++;
+          knownTracks.add(fingerprint);
+          if (typeof window.vanlucRegisterCloudTrack === "function") {
+            window.vanlucRegisterCloudTrack(file, {
+              title: title,
+              storage_path: path,
+              mime_type: file.type || "audio/mpeg",
+              file_size: file.size,
+              artist_name: metadata.artist_name,
+              album_name: metadata.album_name,
+              artist_image_url: metadata.artist_image_url
+            });
+          }
+        } catch (fileError) {
+          console.error("No se pudo guardar una canción:", fileError);
+          failed++;
         }
       }
+
+      pendingFiles = [];
+      folderInput.value = "";
+      review.classList.add("hidden");
+      status.textContent = "Biblioteca actualizada · " + saved + " canción(es) guardada(s)" +
+        (skipped ? " · " + skipped + " duplicada(s) omitida(s)" : "") +
+        (failed ? " · " + failed + " no se pudieron guardar" : "") + ".";
+    } catch (libraryError) {
+      console.error("No se pudo verificar la biblioteca:", libraryError);
+      status.textContent = "No pudimos verificar tu biblioteca. No se ha eliminado ninguna canción; inténtalo de nuevo.";
+    } finally {
+      importButton.disabled = false;
+      connectButton.disabled = false;
     }
-    importButton.disabled = false;
-    connectButton.disabled = false;
-    pendingFiles = [];
-    folderInput.value = "";
-    review.classList.add("hidden");
-    status.textContent = saved + " canción(es) guardada(s) permanentemente en tu biblioteca." +
-      (failed ? " " + failed + " archivo(s) no se pudieron importar; puedes intentarlo de nuevo." : "");
-  });
+  });;
 });
 
 </script>
