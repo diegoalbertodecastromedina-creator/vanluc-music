@@ -1070,7 +1070,6 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 #chatSection.chat-in-conversation .chat-compose{padding:9px 10px calc(10px + env(safe-area-inset-bottom));gap:8px;border:0;background:#080f1b}
 #chatSection.chat-in-conversation .chat-compose input{min-height:46px;border-radius:15px;padding:12px 14px;background:#0c1929;border-color:#28517c}
 #chatSection.chat-in-conversation .chat-compose button{min-width:52px;width:52px;border-radius:14px;background:linear-gradient(135deg,#fff08a,#ffd500 60%,#e8a900);font-size:0}
-#chatSection.chat-in-conversation .chat-compose button:after{content:"➤";font-size:20px;color:#090b05}
 body:has(#chatSection.chat-in-conversation){overflow:hidden;padding-bottom:0}
 body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-in-conversation)>.bottom-nav{display:none!important}
 @media(max-width:720px){#chatSection.chat-in-conversation .chat-shell{grid-template-columns:1fr}#chatSection.chat-in-conversation .chat-conversation{min-height:0}#chatSection.chat-in-conversation .chat-media-tools button{font-size:9px;padding:8px 3px}#chatSection.chat-in-conversation .chat-bubble{max-width:89%}}
@@ -3596,7 +3595,6 @@ async function loadPlaylistTrack(index, autoplay) {
       const chatAttachmentInput = document.getElementById("chatAttachmentInput");
       const chatPhotoInput = document.getElementById("chatPhotoInput");
       const chatVideoInput = document.getElementById("chatVideoInput");
-      const chatVoiceButton = document.getElementById("chatSendButton");
        let chatRecorder = null;
       let chatRecorderStream = null;
       let chatVoiceChunks = [];
@@ -3666,8 +3664,6 @@ async function loadPlaylistTrack(index, autoplay) {
       if (chatAttachmentInput) chatAttachmentInput.addEventListener("change",function(){const file=chatAttachmentInput.files && chatAttachmentInput.files[0];if(file)chatUploadMedia(file,"audio");chatAttachmentInput.value="";});
       if (chatPhotoInput) chatPhotoInput.addEventListener("change",function(){const file=chatPhotoInput.files && chatPhotoInput.files[0];if(file)chatUploadMedia(file,"image");chatPhotoInput.value="";});
       if (chatVideoInput) chatVideoInput.addEventListener("change",function(){const file=chatVideoInput.files && chatVideoInput.files[0];if(file)chatUploadMedia(file,"video");chatVideoInput.value="";});
-
-      const chatVoiceButton = chatSendButton;
        function chatUpdateSendButton(){
          const recording=!!(chatRecorder&&chatRecorder.state==="recording"),hasText=!!chatComposeInput.value.trim();
          chatSendButton.textContent=recording?"■":hasText?"➤":"🎙";
