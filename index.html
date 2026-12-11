@@ -1211,7 +1211,10 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
           name: cloudTrack.title || file.name.replace(/\.[^.]+$/, ""),
           storage_path: cloudTrack.storage_path,
           mime_type: cloudTrack.mime_type || file.type,
-          file_size: cloudTrack.file_size || file.size
+          file_size: cloudTrack.file_size || file.size,
+          artist_name: cloudTrack.artist_name || "",
+          album_name: cloudTrack.album_name || "",
+          artist_image_url: cloudTrack.artist_image_url || ""
         };
         renderPlaylist();
         updatePlayerTrackInfo();
@@ -3252,6 +3255,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const user = data.session.user;
+    const metadata = readTrackMetadata();
     let saved = 0;
 
     for (const file of files) {
@@ -3281,7 +3285,10 @@ document.addEventListener("DOMContentLoaded", function () {
           title: title,
           storage_path: path,
           mime_type: file.type,
-          file_size: file.size
+          file_size: file.size,
+          artist_name: metadata.artist_name || null,
+          album_name: metadata.album_name || null,
+          artist_image_url: metadata.artist_image_url || null
         });
 
       if (registration.error) {
@@ -3295,7 +3302,10 @@ document.addEventListener("DOMContentLoaded", function () {
             title: title,
             storage_path: path,
             mime_type: file.type,
-            file_size: file.size
+            file_size: file.size,
+            artist_name: metadata.artist_name,
+            album_name: metadata.album_name,
+            artist_image_url: metadata.artist_image_url
           });
         }
       }
@@ -3383,6 +3393,7 @@ document.addEventListener("DOMContentLoaded", function () {
     importButton.disabled = true;
     connectButton.disabled = true;
     const user = data.session.user;
+    const metadata = readTrackMetadata();
     let saved = 0;
     let failed = 0;
     for (const file of selected) {
@@ -3405,7 +3416,10 @@ document.addEventListener("DOMContentLoaded", function () {
         title: title,
         storage_path: path,
         mime_type: file.type || "application/octet-stream",
-        file_size: file.size
+        file_size: file.size,
+        artist_name: metadata.artist_name || null,
+        album_name: metadata.album_name || null,
+        artist_image_url: metadata.artist_image_url || null
       });
       if (registration.error) {
         console.error("No se pudo registrar la canción:", registration.error);
@@ -3418,7 +3432,10 @@ document.addEventListener("DOMContentLoaded", function () {
             title: title,
             storage_path: path,
             mime_type: file.type,
-            file_size: file.size
+            file_size: file.size,
+            artist_name: metadata.artist_name,
+            album_name: metadata.album_name,
+            artist_image_url: metadata.artist_image_url
           });
         }
       }
