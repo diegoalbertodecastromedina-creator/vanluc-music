@@ -2761,7 +2761,7 @@ async function loadPlaylistTrack(index, autoplay) {
           name: name,
           description: descriptionInput.value.trim() || null,
           privacy: privacyInput.value
-        }).select("id").single();
+        });
         button.disabled = false;
         if (created.error) {
           setVanlucPlaylistStatus("No se pudo crear la playlist: " + created.error.message);
@@ -2770,10 +2770,15 @@ async function loadPlaylistTrack(index, autoplay) {
         nameInput.value = "";
         descriptionInput.value = "";
         privacyInput.value = "private";
-        activeVanlucPlaylistId = created.data.id;
+        activeVanlucPlaylistId = null;
         vanlucPlaylistItems = [];
-        setVanlucPlaylistStatus("Playlist creada. Ahora añade canciones de tu biblioteca.");
+        setVanlucPlaylistStatus("Playlist enviada correctamente. Actualizando tu colección…");
         await loadVanlucPlaylists();
+        if (vanlucPlaylists.length) {
+          activeVanlucPlaylistId = vanlucPlaylists[0].id;
+          await loadVanlucPlaylistItems(activeVanlucPlaylistId);
+          setVanlucPlaylistStatus("Playlist creada. Ahora añade canciones de tu biblioteca.");
+        }
       });
 
       function discoverElement(tag, className, value) {
