@@ -1321,6 +1321,9 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
             </form>
             <div id="chatSearchResults" class="chat-search-results"><p class="chat-empty">Busca por nombre o identificador VANLUC.</p></div>
             <div style="height:1px;background:rgba(120,170,220,.16);margin:16px 0"></div>
+            <span class="chat-kicker">TUS CONTACTOS</span>
+            <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos aceptados aparecerán aquí.</p></div>
+            <div style="height:1px;background:rgba(120,170,220,.16);margin:16px 0"></div>
             <span class="chat-kicker">SOLICITUDES RECIBIDAS</span>
             <div id="chatContactRequests" class="chat-list"><p class="chat-empty">No tienes solicitudes pendientes.</p></div>
             <div style="height:1px;background:rgba(120,170,220,.16);margin:16px 0"></div>
@@ -2758,6 +2761,7 @@ async function loadPlaylistTrack(index, autoplay) {
       const chatHandleInput = document.getElementById("chatHandleInput");
       const chatHandleStatus = document.getElementById("chatHandleStatus");
       const chatContactRequests = document.getElementById("chatContactRequests");
+      const chatContactsList = document.getElementById("chatContactsList");
       const chatConversationList = document.getElementById("chatConversationList");
       const chatMessages = document.getElementById("chatMessages");
       const chatActiveTitle = document.getElementById("chatActiveTitle");
@@ -2859,6 +2863,55 @@ async function loadPlaylistTrack(index, autoplay) {
           chatConversationList.appendChild(button);
         });
       }
+      async function chatLoadContacts() {
+        if (!chatRequireSession()) return;
+        const result = await supabaseClient.rpc("vanluc_list_my_contacts");
+        if (result.error) {
+          chatContactsList.textContent = "No se pudieron cargar tus contactos: " + result.error.message;
+          return;
+        }
+        chatContactsList.replaceChildren();
+        if (!result.data || !result.data.length) {
+          const empty = document.createElement("p");
+          empty.className = "chat-empty";
+          empty.textContent = "Todavía no tienes contactos aceptados. Busca personas y envía una solicitud.";
+          chatContactsList.appendChild(empty);
+          return;
+        }
+        result.data.forEach(function(person) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "chat-person";
+          const avatar = document.createElement("span");
+          avatar.className = "chat-avatar";
+          avatar.textContent = (person.display_name || "V").trim().charAt(0).toUpperCase();
+          const copy = document.createElement("span");
+          copy.className = "chat-person-copy";
+          const name = document.createElement("strong");
+          name.textContent = person.display_name || "Usuario VANLUC";
+          const handle = document.createElement("small");
+          handle.textContent = person.handle ? "@" + person.handle : "Contacto VANLUC";
+          copy.append(name, handle);
+          const action = document.createElement("small");
+          action.textContent = "ABRIR";
+          action.style.cssText = "margin-left:auto;color:var(--yellow);font-weight:900";
+          button.append(avatar, copy, action);
+          button.addEventListener("click", async function() {
+            button.disabled = true;
+            const started = await supabaseClient.rpc("vanluc_start_direct_chat", {p_target_user_id:person.contact_user_id});
+            button.disabled = false;
+            if (started.error) {
+              chatSetStatus("No se pudo abrir el chat: " + started.error.message);
+              return;
+            }
+            await chatLoadConversations();
+            await chatOpenConversation(started.data, person.display_name);
+            chatSetStatus("");
+          });
+          chatContactsList.appendChild(button);
+        });
+      }
+
       async function chatLoadMyHandle() {
         if (!chatRequireSession()) return;
         const result = await supabaseClient.rpc("vanluc_get_my_handle");
@@ -2907,7 +2960,7 @@ async function loadPlaylistTrack(index, autoplay) {
             const response=await supabaseClient.rpc("vanluc_respond_contact_request",{p_request_id:request.request_id,p_accept:true});
             if(response.error){chatSetStatus("No se pudo aceptar: "+response.error.message);accept.disabled=false;reject.disabled=false;return;}
             chatSetStatus("Contacto aceptado. Ya pueden escribirse y llamarse cuando las llamadas estén activadas.");
-            await chatLoadContactRequests(); await chatLoadConversations();
+            await chatLoadContactRequests(); await chatLoadContacts(); await chatLoadConversations();
             if(chatSearchInput.value.trim().length>=2) chatSearchForm.requestSubmit();
           });
           reject.addEventListener("click",async function(){
@@ -3049,7 +3102,7 @@ async function loadPlaylistTrack(index, autoplay) {
       });
       document.querySelectorAll('[data-section="chatSection"]').forEach(function(button){
         button.addEventListener("click",function(){
-          if(chatRequireSession()){chatLoadConversations();chatLoadMyHandle();chatLoadContactRequests();}
+          if(chatRequireSession()){chatLoadConversations();chatLoadMyHandle();chatLoadContactRequests();chatLoadContacts();}
         });
       });
 
