@@ -1881,7 +1881,7 @@ async function loadPlaylistTrack(index, autoplay) {
       let spectrumSource = null;
       let spectrumOutput = null;
       let spectrumFrame = 0;
-      const spectrumData = new Uint8Array(128);
+      const spectrumData = new Uint8Array(512);
       function startAudioSpectrum() {
         if (!playerBars) return;
         try {
@@ -1893,8 +1893,10 @@ async function loadPlaylistTrack(index, autoplay) {
           if (!spectrumSource) {
             spectrumSource = spectrumContext.createMediaElementSource(playerAudio);
             spectrumAnalyser = spectrumContext.createAnalyser();
-            spectrumAnalyser.fftSize = 256;
-            spectrumAnalyser.smoothingTimeConstant = 0.78;
+            spectrumAnalyser.fftSize = 1024;
+            spectrumAnalyser.minDecibels = -90;
+            spectrumAnalyser.maxDecibels = -18;
+            spectrumAnalyser.smoothingTimeConstant = 0.58;
             spectrumOutput = spectrumContext.createGain();
             spectrumOutput.gain.value = 1;
             spectrumSource.connect(spectrumAnalyser);
@@ -1912,23 +1914,32 @@ async function loadPlaylistTrack(index, autoplay) {
             }
             spectrumAnalyser.getByteFrequencyData(spectrumData);
             const maxBin = spectrumData.length - 1;
+            // Reparte las 48 barras por bandas de frecuencia logarítmicas.
             bars.forEach(function (bar, index) {
               const position = index / Math.max(1, bars.length - 1);
-              const bin = Math.max(1, Math.min(maxBin, Math.floor(Math.pow(position, 1.55) * maxBin)));
-              const energy = spectrumData[bin] / 255;
-              const low = spectrumData[Math.max(1, Math.floor(bin * .45))] / 255;
-              const next = spectrumData[Math.min(maxBin, bin + 1)] / 255;
-              const level = Math.max(.04, Math.pow(energy * .68 + next * .2 + low * .12, .82));
-              const height = 5 + level * 65;
+              const center = Math.max(2, Math.floor(Math.pow(position, 2.15) * 210));
+              const radius = Math.max(1, Math.floor(center * 0.16));
+              const from = Math.max(1, center - radius);
+              const to = Math.min(maxBin, center + radius + 1);
+              let total = 0;
+              for (let bin = from; bin <= to; bin++) total += spectrumData[bin];
+              const average = total / Math.max(1, to - from + 1) / 255;
+              const level = Math.min(1, Math.pow(average * 2.8, 0.72));
+              const height = 5 + level * 68;
               bar.style.height = height.toFixed(1) + "px";
-              bar.style.opacity = (.5 + level * .5).toFixed(2);
+              bar.style.opacity = (.58 + level * .42).toFixed(2);
               bar.style.setProperty("--bar-energy", level.toFixed(2));
               bar.style.setProperty("--bar-height", height.toFixed(1) + "px");
             });
+            // Cada barra mini resume una banda distinta, no un único punto del espectro.
+            const miniBands = [[2,5],[6,12],[13,28],[29,60],[61,120]];
             miniBars.forEach(function (bar, index) {
-              const bin = [2, 5, 10, 18, 30][index] || 8;
-              const level = spectrumData[bin] / 255;
-              bar.style.height = (4 + level * 22).toFixed(1) + "px";
+              const band = miniBands[index] || [8,24];
+              let total = 0;
+              for (let bin = band[0]; bin <= band[1]; bin++) total += spectrumData[bin] || 0;
+              const average = total / (band[1] - band[0] + 1) / 255;
+              const level = Math.min(1, Math.pow(average * 3.2, 0.7));
+              bar.style.height = (4 + level * 24).toFixed(1) + "px";
               bar.style.opacity = (.55 + level * .45).toFixed(2);
             });
             spectrumFrame = requestAnimationFrame(renderSpectrum);
