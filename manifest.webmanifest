@@ -1,0 +1,19 @@
+{
+  "name": "VANLUC MUSIC",
+  "short_name": "VANLUC",
+  "description": "Tu mundo. Tu música. Tu comunidad.",
+  "lang": "es",
+  "start_url": "/vanluc-music/",
+  "scope": "/vanluc-music/",
+  "display": "standalone",
+  "background_color": "#07090D",
+  "theme_color": "#07090D",
+  "icons": [
+    {
+      "src": "/vanluc-music/assets/vanluc-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
