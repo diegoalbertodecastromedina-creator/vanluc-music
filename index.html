@@ -1780,7 +1780,7 @@ async function loadPlaylistTrack(index, autoplay) {
       function hasSupabase() {
         if (supabaseClient) return true;
         setMessage(authMessage, "No se pudo conectar con el servicio. Revisa tu internet y vuelve a cargar la página.");
-        alert("VANLUC no pudo conectar con Supabase. Revisa tu conexión a internet y vuelve a cargar la página.");
+        alert("VANLUC no pudo conectar con sus servicios. Revisa tu conexión a internet y vuelve a cargar la página.");
         return false;
       }
 
@@ -2114,7 +2114,7 @@ async function loadPlaylistTrack(index, autoplay) {
       saveVideosCloudButton.addEventListener("click", async function () {
         const client = window.vanlucSupabase;
         if (!client) {
-          videoStatus.textContent = "No hay conexión con Supabase.";
+          videoStatus.textContent = "No hay conexión con los servicios de VANLUC.";
           return;
         }
         saveVideosCloudButton.disabled = true;
@@ -2821,7 +2821,7 @@ async function loadPlaylistTrack(index, autoplay) {
         const list = document.getElementById("vanlucPlaylistList");
         if (!list) return;
         if (!supabaseClient) {
-          list.textContent = "No hay conexión con Supabase.";
+          list.textContent = "No hay conexión con los servicios de VANLUC.";
           return;
         }
         const sessionResult = await supabaseClient.auth.getSession();
@@ -2854,7 +2854,7 @@ async function loadPlaylistTrack(index, autoplay) {
       document.getElementById("vanlucPlaylistCreateForm").addEventListener("submit", async function (event) {
         event.preventDefault();
         if (!supabaseClient) {
-          setVanlucPlaylistStatus("No hay conexión con Supabase.");
+          setVanlucPlaylistStatus("No hay conexión con los servicios de VANLUC.");
           return;
         }
         // Confirmar la identidad contra Auth en el servidor antes de escribir.
@@ -3130,7 +3130,7 @@ async function loadPlaylistTrack(index, autoplay) {
       }
 
       async function saveExternalTrack(item, button) {
-        if (!supabaseClient) { alert("No hay conexión con Supabase."); return; }
+        if (!supabaseClient) { alert("No hay conexión con los servicios de VANLUC."); return; }
         const sessionResult = await supabaseClient.auth.getSession();
         const session = sessionResult.data && sessionResult.data.session;
         if (sessionResult.error || !session) { alert("Inicia sesión para guardar canciones en tu biblioteca VANLUC."); openAuth(); return; }
@@ -3341,7 +3341,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const client = window.vanlucSupabase;
 
     if (!client) {
-      status.textContent = "No hay conexión con Supabase.";
+      status.textContent = "No hay conexión con los servicios de VANLUC.";
       return;
     }
 
@@ -3480,7 +3480,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
     const client = window.vanlucSupabase;
     if (!client) {
-      status.textContent = "No hay conexión con Supabase.";
+      status.textContent = "No hay conexión con los servicios de VANLUC.";
       return;
     }
     const { data, error } = await client.auth.getSession();
