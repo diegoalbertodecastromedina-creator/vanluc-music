@@ -1087,7 +1087,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .vanluc-call-end{border:0;background:linear-gradient(145deg,#ff5268,#c51f42);color:#fff;border-radius:24px}
 .vanluc-call-incoming{position:relative;z-index:5;display:none;justify-content:center;gap:14px;padding:15px 0 calc(12px + env(safe-area-inset-bottom))}.vanluc-call-incoming button{border:0;border-radius:18px;padding:16px 22px;font-weight:900;background:#16c878;color:#04150c}.vanluc-call-incoming button+button{background:#e8415e;color:#fff}
 .vanluc-call-overlay.audio-only .vanluc-call-stage{justify-content:center}
-.chat-call-button{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#ffe500,#d29b00);border:1px solid #fff08a;color:#08101b;font-size:20px;box-shadow:0 0 15px #ffe50033}.chat-call-button.video{background:linear-gradient(145deg,#1a9cff,#0753a8);border-color:#65caff;color:#fff;box-shadow:0 0 15px #168cff44}
+.chat-head-actions .chat-call-button{width:auto;min-width:72px;height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:7px;padding:0 11px;border-radius:14px;background:linear-gradient(135deg,#fff06a 0%,#ffd500 45%,#bd8500 100%);border:1px solid #fff3a6;color:#10131a;font-size:10px;font-weight:950;letter-spacing:1px;box-shadow:0 0 0 1px #ffd50022,0 5px 18px #ffd50038,inset 0 1px #ffffff88;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}.chat-head-actions .chat-call-button.video{background:linear-gradient(135deg,#8ee0ff 0%,#159cff 45%,#0751b4 100%);border-color:#9ce6ff;color:#04101e;box-shadow:0 0 0 1px #168cff33,0 5px 18px #168cff55,inset 0 1px #ffffff88}.chat-head-actions .chat-call-button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.chat-head-actions .chat-call-button:active{transform:scale(.92);filter:brightness(1.25);box-shadow:0 0 24px currentColor}
 @media(max-width:520px){.vanluc-call-overlay{padding-left:9px;padding-right:9px}.vanluc-call-videos{inset:-58px -9px -18px;width:calc(100% + 18px);height:calc(100% + 76px)}.vanluc-call-controls{gap:8px}.vanluc-call-control,.vanluc-call-end{border-radius:19px}}
 
 
@@ -1426,7 +1426,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
           </aside>
           <section class="chat-panel chat-conversation" aria-label="Conversación">
-            <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz">☎</button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada">▣</button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
+            <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg><span>VOZ</span></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg><span>VIDEO</span></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
             <div class="chat-media-tools" aria-label="Opciones para compartir">
               <button type="button" id="chatAttachButton" disabled>♫ AUDIO</button>
@@ -1457,7 +1457,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <div id="profilePhotoFallback">V</div>
             <label for="profilePhotoInput">CAMBIAR FOTO DE PERFIL</label>
             <input id="profilePhotoInput" type="file" accept="image/*">
-            <small>Imagen JPG, PNG o WEBP · máximo 5 MB</small>
+            <small>Imagen JPG, PNG o WEBP · máximo 50 MB</small>
           </div>
           <label for="profileName">Nombre</label>
           <input
@@ -3867,8 +3867,8 @@ async function loadPlaylistTrack(index, autoplay) {
       if (profilePhotoInput) profilePhotoInput.addEventListener("change", function () {
         const file = profilePhotoInput.files && profilePhotoInput.files[0];
         if (!file) return;
-        if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-          setMessage(profileMessage, "Elige una imagen de máximo 5 MB.");
+        if (!file.type.startsWith("image/") || file.size > 50 * 1024 * 1024) {
+          setMessage(profileMessage, "Elige una imagen de máximo 50 MB.");
           profilePhotoInput.value = "";
           return;
         }
