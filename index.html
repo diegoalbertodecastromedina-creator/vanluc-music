@@ -1168,6 +1168,7 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
           album_name: trackAlbumInput ? trackAlbumInput.value.trim() : "",
           artist_image_url: trackArtistImageInput ? trackArtistImageInput.value.trim() : "" };
       }
+      window.vanlucReadTrackMetadata = readTrackMetadata;
       const playlistItems = document.getElementById("playlistItems");
       const playerBars = document.getElementById("playerVisualizer");
       let playlist = [];
@@ -1490,7 +1491,7 @@ async function loadPlaylistTrack(index, autoplay) {
       playlistInput.addEventListener("change", function (event) {
         const files = Array.from(event.target.files || []).filter(function (file) { return file.type.startsWith("audio/"); });
         if (!files.length) { playerMessage("No se seleccionaron archivos de audio compatibles."); return; }
-        const metadata = readTrackMetadata();
+        const metadata = window.vanlucReadTrackMetadata();
         files.forEach(function (file) {
           playlist.push({ file: file, name: file.name.replace(/\.[^.]+$/, ""),
             artist_name: metadata.artist_name, album_name: metadata.album_name,
@@ -3257,7 +3258,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const user = data.session.user;
-    const metadata = readTrackMetadata();
+    const metadata = window.vanlucReadTrackMetadata();
     let saved = 0;
 
     for (const file of files) {
@@ -3395,7 +3396,7 @@ document.addEventListener("DOMContentLoaded", function () {
     importButton.disabled = true;
     connectButton.disabled = true;
     const user = data.session.user;
-    const metadata = readTrackMetadata();
+    const metadata = window.vanlucReadTrackMetadata();
     let saved = 0;
     let failed = 0;
     for (const file of selected) {
