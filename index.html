@@ -2991,14 +2991,48 @@ async function loadPlaylistTrack(index, autoplay) {
         [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){if(button)button.disabled=true;});
         await chatLoadConversations();
       });
+      function chatShowActionDialog(title, message) {
+        let modal = document.getElementById("vanlucChatActionDialog");
+        if (!modal) {
+          modal = document.createElement("div");
+          modal.id = "vanlucChatActionDialog";
+          modal.style.cssText = "position:fixed;inset:0;z-index:9999;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,5,14,.78);backdrop-filter:blur(10px)";
+          modal.innerHTML = '<div style="width:min(100%,360px);padding:22px;border:1px solid #287ac0;border-radius:20px;background:linear-gradient(145deg,#122b48,#07111f);box-shadow:0 18px 60px #000b;color:#fff"><div style="color:#ffd500;font-size:11px;letter-spacing:2px;margin-bottom:10px">VANLUC CONNECT</div><h3 id="vanlucChatDialogTitle" style="margin:0 0 10px;font-size:18px"></h3><p id="vanlucChatDialogMessage" style="margin:0 0 20px;color:#b8cce0;font-size:13px;line-height:1.6"></p><button id="vanlucChatDialogClose" type="button" style="width:100%;padding:13px;border:0;border-radius:12px;background:#ffd500;color:#080b10;font-weight:800">ENTENDIDO</button></div>';
+          document.body.appendChild(modal);
+          modal.addEventListener("click", function(e){ if(e.target===modal) modal.remove(); });
+          modal.querySelector("#vanlucChatDialogClose").addEventListener("click", function(){modal.remove();});
+        }
+        modal.querySelector("#vanlucChatDialogTitle").textContent=title;
+        modal.querySelector("#vanlucChatDialogMessage").textContent=message;
+      }
       if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function () {
-        chatSetStatus("Las llamadas de voz aún no están activadas. Falta implementar WebRTC y la señalización segura entre usuarios.");
+        chatShowActionDialog("Llamada de voz", "Este acceso ya está preparado en la interfaz, pero las llamadas todavía no están operativas. Estamos pendientes de conectar WebRTC y el servicio de señalización para que puedas llamar y recibir llamadas reales.");
       });
       if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function () {
-        chatSetStatus("Las videollamadas aún no están activadas. Falta implementar WebRTC y la señalización segura.");
+        chatShowActionDialog("Videollamada", "La videollamada aún no está operativa. Falta conectar WebRTC, los permisos de cámara y micrófono, y la señalización entre usuarios. No queremos mostrarte una llamada falsa.");
       });
       if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
-        chatSetStatus("El menú de opciones avanzadas de esta conversación está en preparación.");
+        let menu = document.getElementById("vanlucChatMoreMenu");
+        if (menu) { menu.remove(); chatMoreButton.setAttribute("aria-expanded","false"); return; }
+        menu = document.createElement("div");
+        menu.id = "vanlucChatMoreMenu";
+        menu.style.cssText = "position:fixed;z-index:500;top:calc(78px + env(safe-area-inset-top));right:10px;width:224px;padding:8px;border:1px solid rgba(75,165,255,.5);border-radius:15px;background:linear-gradient(145deg,#122943,#07111f);box-shadow:0 14px 36px #000b;display:flex;flex-direction:column;gap:5px";
+        menu.innerHTML = '<button type="button" data-action="search" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">⌕　Buscar en conversación</button><button type="button" data-action="latest" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">↓　Ir al último mensaje</button><button type="button" data-action="close" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#ffd500">↩　Volver a conversaciones</button>';
+        document.body.appendChild(menu);
+        chatMoreButton.setAttribute("aria-expanded","true");
+        menu.addEventListener("click", function(e){
+          const action=e.target.closest("button")?.dataset.action;
+          if(!action)return;
+          menu.remove(); chatMoreButton.setAttribute("aria-expanded","false");
+          if(action==="latest"){chatMessages.scrollTo({top:chatMessages.scrollHeight,behavior:"smooth"});}
+          if(action==="close" && chatBackButton)chatBackButton.click();
+          if(action==="search"){
+            const term=window.prompt("¿Qué palabra quieres buscar en esta conversación?");
+            if(term){const needle=term.toLocaleLowerCase();const found=[...chatMessages.querySelectorAll(".chat-bubble")].find(el=>el.textContent.toLocaleLowerCase().includes(needle));if(found){found.scrollIntoView({behavior:"smooth",block:"center"});found.style.outline="2px solid #ffd500";setTimeout(()=>found.style.outline="",1800);}else chatShowActionDialog("Sin resultados","No encontré esa palabra entre los mensajes que están cargados en esta conversación.");}
+          }
+        });
+        const dismiss=function(e){if(!menu.contains(e.target)&&e.target!==chatMoreButton){menu.remove();document.removeEventListener("click",dismiss);chatMoreButton.setAttribute("aria-expanded","false");}};
+        setTimeout(()=>document.addEventListener("click",dismiss),0);
       });
       async function chatOpenConversation(conversationId, title) {
         if (!chatRequireSession()) return;
