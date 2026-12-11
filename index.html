@@ -3403,7 +3403,7 @@ async function loadPlaylistTrack(index, autoplay) {
         chatSectionElement.classList.add("chat-in-conversation");
         chatApplyRoomSettings();
         chatComposeInput.disabled = false; chatSendButton.disabled = false;
-        [chatAttachButton, chatCameraButton].forEach(function(button){ if(button) button.disabled = false; });
+        [chatAttachButton, chatEmojiButton].forEach(function(button){ if(button) button.disabled = false; });
         chatSetStatus("");
         if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
         await chatLoadMessages(conversationId);
@@ -3592,7 +3592,7 @@ async function loadPlaylistTrack(index, autoplay) {
       });
       // Multimedia privada: los archivos se guardan en Storage y el mensaje solo conserva su referencia.
       const chatAttachButton = document.getElementById("chatAttachButton");
-      const chatCameraButton = document.getElementById("chatCameraButton");
+      const chatCameraButton = null;
       const chatAttachmentInput = document.getElementById("chatAttachmentInput");
       const chatPhotoInput = document.getElementById("chatPhotoInput");
       const chatVideoInput = document.getElementById("chatVideoInput");
