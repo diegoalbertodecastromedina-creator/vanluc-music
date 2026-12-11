@@ -440,6 +440,18 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 #playerSection .player-controls{margin:18px 0 20px}
 #playerSection .playlist{margin-top:22px}
 #playerSection .player-actions{margin-top:18px}
+.track-metadata-panel{margin:10px 0 16px;padding:14px;border:1px solid #27415e;border-radius:15px;background:linear-gradient(145deg,#101d2e,#090e17);text-align:left}
+.track-metadata-heading{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;margin-bottom:11px}
+.track-metadata-heading strong{font-size:10px;letter-spacing:1.5px;color:#ffe500}
+.track-metadata-heading span{font-size:8px;letter-spacing:1px;color:#83bfff}
+.track-metadata-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.track-metadata-grid label{display:flex;flex-direction:column;gap:6px;color:#a9c7e8;font-size:9px;font-weight:900;letter-spacing:1px}
+.track-metadata-grid .track-image-field{grid-column:1/-1}
+.track-metadata-grid input{width:100%;min-width:0;padding:11px;border:1px solid #2c527a;border-radius:9px;background:#070d16;color:#f4f7fc;font-size:12px;letter-spacing:0}
+.track-metadata-panel>p{margin:9px 0 0;color:#8299b4;font-size:9px;line-height:1.5}
+#playerSection.is-playing .track-metadata-panel{display:none!important}
+@media(max-width:390px){.track-metadata-grid{grid-template-columns:1fr}.track-metadata-grid .track-image-field{grid-column:auto}}
+
 
 #playerSection.is-playing .player-screen-heading{display:none}
 #playerSection.is-playing{position:relative;min-height:calc(100dvh - 70px);isolation:isolate}
@@ -766,6 +778,15 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
               <small id="playerTimerStatus" aria-live="polite">Temporizador apagado</small>
             </div>
           </div>
+          <section class="track-metadata-panel" aria-label="Datos de las canciones">
+            <div class="track-metadata-heading"><strong>IDENTIDAD DEL ARTISTA</strong><span>DATOS OPCIONALES · SE GUARDAN CON TUS MP3</span></div>
+            <div class="track-metadata-grid">
+              <label>ARTISTA<input id="trackArtistInput" type="text" maxlength="100" placeholder="Nombre del artista"></label>
+              <label>ÁLBUM<input id="trackAlbumInput" type="text" maxlength="120" placeholder="Nombre del álbum"></label>
+              <label class="track-image-field">FOTO DEL ARTISTA — URL DE IMAGEN<input id="trackArtistImageInput" type="url" maxlength="1000" placeholder="https://..."></label>
+            </div>
+            <p>Completa estos datos antes de importar canciones del mismo artista. La foto debe ser una imagen accesible mediante un enlace directo.</p>
+          </section>
           <div class="player-actions">
             <button class="secondary-button" id="addTracksButton" type="button">＋ AÑADIR CANCIONES</button>
             <button class="secondary-button" id="connectMusicFolderButton" type="button">CONECTAR MI MÚSICA</button>
@@ -1139,6 +1160,14 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
       // Reproductor VANLUC: lista local, controles anterior/siguiente y avance automático.
       const playerAudio = document.getElementById("vanlucAudio");
       const playlistInput = document.getElementById("playlistFiles");
+      const trackArtistInput = document.getElementById("trackArtistInput");
+      const trackAlbumInput = document.getElementById("trackAlbumInput");
+      const trackArtistImageInput = document.getElementById("trackArtistImageInput");
+      function readTrackMetadata() {
+        return { artist_name: trackArtistInput ? trackArtistInput.value.trim() : "",
+          album_name: trackAlbumInput ? trackAlbumInput.value.trim() : "",
+          artist_image_url: trackArtistImageInput ? trackArtistImageInput.value.trim() : "" };
+      }
       const playlistItems = document.getElementById("playlistItems");
       const playerBars = document.getElementById("playerVisualizer");
       let playlist = [];
@@ -1194,10 +1223,13 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
         if (cloudLibraryUserId === userId) return;
 
         const client = window.vanlucSupabase;
-        const { data, error } = await client
-          .from("vanluc_tracks")
-          .select("title, storage_path, mime_type, file_size")
+        let { data, error } = await client.from("vanluc_tracks")
+          .select("title, storage_path, mime_type, file_size, artist_name, album_name, artist_image_url")
           .eq("owner_id", userId);
+        if (error && (error.code === "42703" || /column .* does not exist/i.test(error.message || ""))) {
+          const legacy = await client.from("vanluc_tracks").select("title, storage_path, mime_type, file_size").eq("owner_id", userId);
+          if (!legacy.error) { data = legacy.data; error = null; }
+        }
 
         if (error) {
           console.error("No se pudo cargar la biblioteca en la nube:", error);
@@ -1215,7 +1247,10 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
             name: track.title || "Canción sin título",
             storage_path: track.storage_path,
             mime_type: track.mime_type,
-            file_size: track.file_size
+            file_size: track.file_size,
+            artist_name: track.artist_name || "",
+            album_name: track.album_name || "",
+            artist_image_url: track.artist_image_url || ""
           });
           knownPaths.add(track.storage_path);
         });
@@ -1297,7 +1332,8 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
       async function findTrackCover(track, token) {
         setPlayerCover("");
         if (!track) return;
-        if (track.cover_url) { setPlayerCover(track.cover_url); return; }
+        const artistPhoto = track.artist_image_url || track.artwork_url || track.cover_url;
+        if (artistPhoto) { setPlayerCover(artistPhoto); return; }
         const title = String(track.name || "").replace(/\.[^.]+$/, "").trim();
         if (!title) return;
         try {
@@ -1449,7 +1485,12 @@ async function loadPlaylistTrack(index, autoplay) {
       playlistInput.addEventListener("change", function (event) {
         const files = Array.from(event.target.files || []).filter(function (file) { return file.type.startsWith("audio/"); });
         if (!files.length) { playerMessage("No se seleccionaron archivos de audio compatibles."); return; }
-        files.forEach(function (file) { playlist.push({ file: file, name: file.name.replace(/\.[^.]+$/, "") }); });
+        const metadata = readTrackMetadata();
+        files.forEach(function (file) {
+          playlist.push({ file: file, name: file.name.replace(/\.[^.]+$/, ""),
+            artist_name: metadata.artist_name, album_name: metadata.album_name,
+            artist_image_url: metadata.artist_image_url });
+        });
         const shouldStart = currentTrackIndex === -1;
         renderPlaylist();
         if (shouldStart) loadPlaylistTrack(0, false);
