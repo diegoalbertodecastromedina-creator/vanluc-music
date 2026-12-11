@@ -1850,13 +1850,69 @@ async function loadPlaylistTrack(index, autoplay) {
       let spectrumContext = null;
       let spectrumAnalyser = null;
       let spectrumSource = null;
+      let spectrumSilentGain = null;
+      let spectrumStream = null;
       let spectrumFrame = 0;
       const spectrumData = new Uint8Array(128);
       function startAudioSpectrum() {
-        // Modo seguro: no interceptar la salida nativa del elemento <audio>.
-        // En algunos navegadores móviles, MediaElementAudioSource puede dejar el MP3 en silencio.
         if (!playerBars) return;
-        playerBars.classList.add("active");
+        const capture = playerAudio.captureStream || playerAudio.mozCaptureStream;
+        if (!capture) {
+          playerBars.classList.add("active");
+          return;
+        }
+        try {
+          if (!spectrumContext) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) {
+              playerBars.classList.add("active");
+              return;
+            }
+            spectrumContext = new AudioContextClass();
+          }
+          if (!spectrumSource) {
+            // Analiza una copia del flujo reproducido; nunca sustituye ni intercepta
+            // la salida nativa del reproductor, así el MP3 conserva su sonido.
+            spectrumStream = capture.call(playerAudio);
+            spectrumSource = spectrumContext.createMediaStreamSource(spectrumStream);
+            spectrumAnalyser = spectrumContext.createAnalyser();
+            spectrumAnalyser.fftSize = 256;
+            spectrumAnalyser.smoothingTimeConstant = 0.76;
+            spectrumSilentGain = spectrumContext.createGain();
+            spectrumSilentGain.gain.value = 0;
+            spectrumSource.connect(spectrumAnalyser);
+            spectrumAnalyser.connect(spectrumSilentGain);
+            spectrumSilentGain.connect(spectrumContext.destination);
+          }
+          if (spectrumContext.state === "suspended") spectrumContext.resume();
+          if (spectrumFrame) cancelAnimationFrame(spectrumFrame);
+          const bars = Array.from(playerBars.children);
+          const renderSpectrum = function () {
+            if (!spectrumAnalyser || playerAudio.paused || playerAudio.ended) {
+              spectrumFrame = 0;
+              return;
+            }
+            spectrumAnalyser.getByteFrequencyData(spectrumData);
+            const maxBin = spectrumData.length - 1;
+            bars.forEach(function (bar, index) {
+              const position = index / Math.max(1, bars.length - 1);
+              const bin = Math.max(1, Math.min(maxBin, Math.floor(Math.pow(position, 1.65) * maxBin)));
+              const low = spectrumData[Math.max(1, Math.floor(bin * 0.45))] / 255;
+              const energy = spectrumData[bin] / 255;
+              const neighboring = spectrumData[Math.min(maxBin, bin + 1)] / 255;
+              const level = Math.max(0.035, Math.pow((energy * .68 + neighboring * .20 + low * .12), .82));
+              bar.style.height = (4 + level * 94).toFixed(1) + "px";
+              bar.style.opacity = (.48 + level * .52).toFixed(2);
+              bar.style.setProperty("--bar-energy", level.toFixed(2));
+            });
+            spectrumFrame = requestAnimationFrame(renderSpectrum);
+          };
+          playerBars.classList.add("active");
+          renderSpectrum();
+        } catch (error) {
+          console.warn("El análisis de frecuencias no está disponible:", error);
+          playerBars.classList.add("active");
+        }
       }
       function stopAudioSpectrum() {
         if (spectrumFrame) cancelAnimationFrame(spectrumFrame);
