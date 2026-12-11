@@ -2124,6 +2124,10 @@ async function loadPlaylistTrack(index, autoplay) {
         updatePlayerTrackInfo();
         playerMessage("Lista vaciada. Puedes añadir nuevas canciones cuando quieras.");
       });
+      // Una sola fuente de reproducción activa: música o video, nunca ambas.
+      playerAudio.addEventListener("play", function () {
+        if (videoPlayer && !videoPlayer.paused) videoPlayer.pause();
+      });
       playerAudio.addEventListener("play", function () {
         playerBars.classList.add("active");
         startAudioSpectrum();
@@ -2290,6 +2294,10 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
 
+      // Al iniciar un videoclip, detener la música sin alterar su posición.
+      videoPlayer.addEventListener("play", function () {
+        if (playerAudio && !playerAudio.paused) playerAudio.pause();
+      });
       videoPlayer.addEventListener("loadedmetadata", function () {
         if (currentCloudVideoId && pendingCloudResumePosition > 0) {
           const target = Number.isFinite(videoPlayer.duration)
