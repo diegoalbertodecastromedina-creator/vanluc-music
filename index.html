@@ -4268,8 +4268,8 @@ async function loadPlaylistTrack(index, autoplay) {
           const {data:room,error:roomError}=await supabaseClient.from("vanluc_rooms").select("id,visibility,owner_id").eq("id",roomId).single();
           if(roomError)throw roomError;
           if(room.visibility!=="public"&&room.owner_id!==user.id)throw new Error("Esta sala requiere invitación o autorización.");
-          const {error}=await supabaseClient.from("vanluc_room_members").upsert({room_id:roomId,user_id:user.id,role:room.owner_id===user.id?"host":"member"},{onConflict:"room_id,user_id"});
-          if(error)throw error;
+          const {error}=await supabaseClient.from("vanluc_room_members").insert({room_id:roomId,user_id:user.id,role:room.owner_id===user.id?"host":"member"});
+          if(error&&error.code!=="23505")throw error;
           message.textContent="¡Ya estás dentro de la sala! La sincronización musical será el siguiente módulo.";
           await vanlucLoadRooms();
         }catch(err){message.textContent=err.message||"No fue posible entrar a la sala.";}
