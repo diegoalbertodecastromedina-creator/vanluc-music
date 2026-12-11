@@ -1853,45 +1853,10 @@ async function loadPlaylistTrack(index, autoplay) {
       let spectrumFrame = 0;
       const spectrumData = new Uint8Array(128);
       function startAudioSpectrum() {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (!AudioContextClass || !playerBars) return;
-        try {
-          if (!spectrumContext) {
-            spectrumContext = new AudioContextClass();
-            spectrumAnalyser = spectrumContext.createAnalyser();
-            spectrumAnalyser.fftSize = 256;
-            spectrumAnalyser.smoothingTimeConstant = 0.78;
-            spectrumSource = spectrumContext.createMediaElementSource(playerAudio);
-            spectrumSource.connect(spectrumAnalyser);
-            spectrumAnalyser.connect(spectrumContext.destination);
-          }
-          if (spectrumContext.state === "suspended") spectrumContext.resume();
-          if (spectrumFrame) cancelAnimationFrame(spectrumFrame);
-          const bars = Array.from(playerBars.children);
-          const renderSpectrum = function () {
-            if (!spectrumAnalyser || playerAudio.paused || playerAudio.ended) {
-              spectrumFrame = 0;
-              return;
-            }
-            spectrumAnalyser.getByteFrequencyData(spectrumData);
-            const maxBin = spectrumData.length - 1;
-            bars.forEach(function (bar, index) {
-              const position = index / Math.max(1, bars.length - 1);
-              const bin = Math.max(1, Math.min(maxBin, Math.floor(Math.pow(position, 1.65) * maxBin)));
-              const energy = spectrumData[bin] / 255;
-              const neighboring = spectrumData[Math.min(maxBin, bin + 1)] / 255;
-              const level = Math.max(0.045, Math.pow((energy * .78 + neighboring * .22), .82));
-              bar.style.height = (5 + level * 92).toFixed(1) + "px";
-              bar.style.opacity = (.48 + level * .52).toFixed(2);
-              bar.style.setProperty("--bar-energy", level.toFixed(2));
-            });
-            spectrumFrame = requestAnimationFrame(renderSpectrum);
-          };
-          renderSpectrum();
-        } catch (error) {
-          console.warn("El visualizador dinámico no está disponible en este navegador:", error);
-          playerBars.classList.add("active");
-        }
+        // Modo seguro: no interceptar la salida nativa del elemento <audio>.
+        // En algunos navegadores móviles, MediaElementAudioSource puede dejar el MP3 en silencio.
+        if (!playerBars) return;
+        playerBars.classList.add("active");
       }
       function stopAudioSpectrum() {
         if (spectrumFrame) cancelAnimationFrame(spectrumFrame);
