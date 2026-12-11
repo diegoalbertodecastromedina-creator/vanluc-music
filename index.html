@@ -1090,6 +1090,15 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .chat-call-button{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#ffe500,#d29b00);border:1px solid #fff08a;color:#08101b;font-size:20px;box-shadow:0 0 15px #ffe50033}.chat-call-button.video{background:linear-gradient(145deg,#1a9cff,#0753a8);border-color:#65caff;color:#fff;box-shadow:0 0 15px #168cff44}
 @media(max-width:520px){.vanluc-call-overlay{padding-left:9px;padding-right:9px}.vanluc-call-videos{inset:-58px -9px -18px;width:calc(100% + 18px);height:calc(100% + 76px)}.vanluc-call-controls{gap:8px}.vanluc-call-control,.vanluc-call-end{border-radius:19px}}
 
+
+/* VANLUC profile photo editor */
+.vanluc-profile-photo-editor{display:grid;justify-items:center;gap:8px;padding:16px 0 22px}
+.vanluc-profile-photo-editor img,.vanluc-profile-photo-editor #profilePhotoFallback{width:104px;height:104px;border-radius:50%;object-fit:cover;border:2px solid #ffe500;box-shadow:0 0 24px #087bff55}
+.vanluc-profile-photo-editor #profilePhotoFallback{display:grid;place-items:center;background:linear-gradient(135deg,#ffe500,#087bff);color:#07111d;font-size:38px;font-weight:900}
+.vanluc-profile-photo-editor label{color:#ffe500;font-size:11px;font-weight:900;letter-spacing:1px;cursor:pointer}
+.vanluc-profile-photo-editor input{max-width:230px;color:#cce5ff;font-size:11px}
+.vanluc-profile-photo-editor small{color:#8ba9c7;font-size:10px}
+
 </style>
 </head>
 
@@ -1443,6 +1452,13 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         <h2>Mi perfil</h2>
 
         <div class="profile-box">
+          <div class="vanluc-profile-photo-editor">
+            <img id="profilePhotoPreview" alt="Foto de perfil" hidden>
+            <div id="profilePhotoFallback">V</div>
+            <label for="profilePhotoInput">CAMBIAR FOTO DE PERFIL</label>
+            <input id="profilePhotoInput" type="file" accept="image/*">
+            <small>Imagen JPG, PNG o WEBP · máximo 5 MB</small>
+          </div>
           <label for="profileName">Nombre</label>
           <input
             class="field"
@@ -1647,6 +1663,9 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       const artistName = document.getElementById("artistName");
       const artistBio = document.getElementById("artistBio");
       const profileMessage = document.getElementById("profileMessage");
+      const profilePhotoInput = document.getElementById("profilePhotoInput");
+      const profilePhotoPreview = document.getElementById("profilePhotoPreview");
+      let currentProfileAvatarUrl = "";
       const passwordRecoveryForm = document.getElementById("passwordRecoveryForm");
       const newPassword = document.getElementById("newPassword");
       const confirmNewPassword = document.getElementById("confirmNewPassword");
@@ -3594,11 +3613,18 @@ async function loadPlaylistTrack(index, autoplay) {
         // Leer el perfil personal usando el esquema real de la tabla profiles.
         const basicResult = await supabaseClient
           .from("profiles")
-          .select("display_name")
+          .select("display_name, avatar_url")
           .eq("user_id", user.id)
           .maybeSingle();
-        if (!basicResult.error && basicResult.data && basicResult.data.display_name) {
-          profileName.value = basicResult.data.display_name;
+        if (!basicResult.error && basicResult.data) {
+          if (basicResult.data.display_name) profileName.value = basicResult.data.display_name;
+          currentProfileAvatarUrl = basicResult.data.avatar_url || "";
+          if (profilePhotoPreview) {
+            profilePhotoPreview.src = currentProfileAvatarUrl;
+            profilePhotoPreview.hidden = !currentProfileAvatarUrl;
+          }
+          const fallback = document.getElementById("profilePhotoFallback");
+          if (fallback) fallback.style.display = currentProfileAvatarUrl ? "none" : "grid";
         }
 
         // artist_profiles no contiene avatar_url; solo consultamos columnas existentes.
@@ -3823,6 +3849,24 @@ async function loadPlaylistTrack(index, autoplay) {
 
       artistProfile.addEventListener("change", toggleArtistFields);
 
+      if (profilePhotoInput) profilePhotoInput.addEventListener("change", function () {
+        const file = profilePhotoInput.files && profilePhotoInput.files[0];
+        if (!file) return;
+        if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+          setMessage(profileMessage, "Elige una imagen de máximo 5 MB.");
+          profilePhotoInput.value = "";
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = function () {
+          profilePhotoPreview.src = reader.result;
+          profilePhotoPreview.hidden = false;
+          const fallback = document.getElementById("profilePhotoFallback");
+          if (fallback) fallback.style.display = "none";
+        };
+        reader.readAsDataURL(file);
+      });
+
       document.getElementById("saveProfile").addEventListener("click", async function () {
         if (!hasSupabase()) return;
         const name = profileName.value.trim();
@@ -3851,10 +3895,21 @@ async function loadPlaylistTrack(index, autoplay) {
           });
           if (error) throw error;
 
+          let avatarUrl = currentProfileAvatarUrl;
+          const photoFile = profilePhotoInput && profilePhotoInput.files && profilePhotoInput.files[0];
+          if (photoFile) {
+            const extension = (photoFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
+            const objectPath = data.user.id + "/profile-" + Date.now() + "." + extension;
+            const upload = await supabaseClient.storage.from("vanluc-avatars").upload(objectPath, photoFile, { upsert: true, contentType: photoFile.type });
+            if (upload.error) throw upload.error;
+            avatarUrl = supabaseClient.storage.from("vanluc-avatars").getPublicUrl(objectPath).data.publicUrl;
+          }
           const { error: profileError } = await supabaseClient
             .from("profiles")
-            .upsert({ user_id: data.user.id, display_name: name }, { onConflict: "user_id" });
+            .upsert({ user_id: data.user.id, display_name: name, avatar_url: avatarUrl || null }, { onConflict: "user_id" });
           if (profileError) throw profileError;
+          currentProfileAvatarUrl = avatarUrl || "";
+          if (profilePhotoInput) profilePhotoInput.value = "";
 
           if (artistProfile.checked) {
             const { error: artistError } = await supabaseClient
