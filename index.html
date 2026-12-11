@@ -968,6 +968,15 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
   margin:16px auto 18px;padding-left:10px;padding-right:10px;
 }
 
+
+/* Modos del visualizador VANLUC: solo cambia la presentación de las barras */
+#playerSection .player-visualizer{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#playerSection .player-visualizer.mode-bars span{transform:scaleY(1);transform-origin:center}
+#playerSection .player-visualizer.mode-circle{display:flex;align-items:center;justify-content:center;gap:0;overflow:hidden}
+#playerSection .player-visualizer.mode-circle span{position:absolute;left:calc(50% - 2px);top:50%;width:4px;max-width:none;height:clamp(14px,5vw,27px);transform-origin:2px 0;transform:rotate(calc(var(--bar-index)*7.5deg)) translateY(-34px);border-radius:5px}
+#playerSection .player-visualizer.mode-wave{gap:2px;align-items:center}
+#playerSection .player-visualizer.mode-wave span{width:auto;max-width:5px;min-width:1px;height:4px;border-radius:999px;transform:scaleY(1);transform-origin:center}
+#playerSection .player-visualizer:focus-visible{outline:2px solid #ffe500;outline-offset:4px}
 </style>
 </head>
 
@@ -1030,7 +1039,7 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
             <div class="now-playing-title" id="playerTrackTitle">Aún no hay una canción seleccionada</div>
             <div class="now-playing-subtitle" id="playerTrackSubtitle">Añade canciones desde tu dispositivo para crear tu lista.</div>
           </div>
-          <div class="player-visualizer" id="playerVisualizer" aria-hidden="true"></div>
+          <div class="player-visualizer mode-bars" id="playerVisualizer" role="button" tabindex="0" aria-label="Visualizador 1 de 3: Espectro. Toca para cambiar" title="Toca para cambiar el visualizador" data-mode="0"></div>
           <div class="player-timeline">
             <span id="playerCurrentTime">0:00</span>
             <input id="playerSeek" type="range" min="0" max="100" value="0" aria-label="Posición de la canción">
@@ -1879,6 +1888,26 @@ async function loadPlaylistTrack(index, autoplay) {
         bar.style.setProperty("--bar-index", String(i));
         playerBars.appendChild(bar);
       }
+
+      // Tres diseños visuales intercambiables. No modifica ni conecta el audio.
+      const visualizerModeNames = ["ESPECTRO", "CÍRCULO", "ONDA"];
+      let visualizerModeIndex = 0;
+      function cycleVisualizerMode() {
+        if (!playerBars) return;
+        visualizerModeIndex = (visualizerModeIndex + 1) % visualizerModeNames.length;
+        playerBars.classList.remove("mode-bars", "mode-circle", "mode-wave");
+        playerBars.classList.add(["mode-bars", "mode-circle", "mode-wave"][visualizerModeIndex]);
+        playerBars.dataset.mode = String(visualizerModeIndex);
+        playerBars.setAttribute("aria-label", "Visualizador " + (visualizerModeIndex + 1) + " de 3: " + visualizerModeNames[visualizerModeIndex] + ". Toca para cambiar");
+        playerBars.title = "Estilo " + (visualizerModeIndex + 1) + " de 3: " + visualizerModeNames[visualizerModeIndex] + " · Toca para cambiar";
+      }
+      playerBars.addEventListener("click", cycleVisualizerMode);
+      playerBars.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          cycleVisualizerMode();
+        }
+      });
 
       // Espectro real: las bandas responden a las frecuencias de la canción.
       let spectrumContext = null;
