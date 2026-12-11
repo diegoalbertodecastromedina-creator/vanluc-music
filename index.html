@@ -1112,6 +1112,8 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #chatSection.chat-in-conversation .chat-compose button.chat-inline-tool{flex:0 0 34px;min-width:34px;width:34px;height:38px;padding:0;border-radius:50%;background:transparent;color:#aab4b8;font-size:25px;font-weight:400}
 #chatSection.chat-in-conversation .chat-compose #chatSendButton{flex:0 0 52px;min-width:52px;width:52px;height:52px;padding:0;border-radius:50%;background:#ff6b24;color:#101010;font-size:24px;font-weight:500;box-shadow:0 3px 12px #ff6b2438}
 #chatSection.chat-in-conversation .chat-compose #chatSendButton.recording{background:#e94252;color:#fff}
+#chatSection.chat-in-conversation .chat-compose #chatDiscardRecordingButton{flex:0 0 34px;min-width:34px;width:34px;height:34px;padding:0;border:1px solid #e94252;border-radius:50%;background:#35191e;color:#ff8994;font-size:25px;line-height:1}
+#chatSection.chat-in-conversation .chat-compose #chatDiscardRecordingButton[hidden]{display:none!important}
 .vanluc-compose-backdrop{position:fixed;inset:0;z-index:900;background:#0008;display:flex;align-items:flex-end;justify-content:center}
 .vanluc-compose-sheet{width:100%;max-width:560px;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#151a1d;color:#f4f6f7;box-shadow:0 -12px 38px #0008}
 .vanluc-sheet-handle{width:42px;height:5px;border-radius:9px;background:#8a9296;margin:0 auto 17px}
@@ -1464,6 +1466,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
               <button type="button" id="chatEmojiButton" class="chat-inline-tool" disabled aria-label="Emojis" title="Emojis">☺</button>
               <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Mensaje" autocomplete="off" aria-label="Escribe un mensaje" disabled>
               <span id="chatRecordingTime" hidden style="align-self:center;color:#ff697d;font-size:12px;font-weight:900;white-space:nowrap">● 00:00</span>
+               <button type="button" id="chatDiscardRecordingButton" hidden aria-label="Desechar grabación" title="Desechar grabación">×</button>
               <button type="button" id="chatAttachButton" class="chat-inline-tool" disabled aria-label="Adjuntar" title="Adjuntar">＋</button>
               <button type="button" id="chatSendButton" disabled aria-label="Grabar nota de voz" title="Grabar nota de voz">🎙</button>
             </form>
@@ -3600,7 +3603,9 @@ async function loadPlaylistTrack(index, autoplay) {
       let chatVoiceChunks = [];
        let chatRecordingClock = null;
        let chatRecordingStartedAt = 0;
+       let chatDiscardVoiceRecording = false;
        const chatRecordingTime = document.getElementById("chatRecordingTime");
+       const chatDiscardRecordingButton = document.getElementById("chatDiscardRecordingButton");
 
       async function chatUploadMedia(file, kind, forcedName) {
         if (!chatRequireSession() || !activeChatId) { chatSetStatus("Abre una conversación antes de compartir archivos."); return; }
@@ -3682,14 +3687,18 @@ async function loadPlaylistTrack(index, autoplay) {
            chatRecorder.addEventListener("dataavailable",function(event){if(event.data&&event.data.size)chatVoiceChunks.push(event.data);});
            chatRecorder.addEventListener("stop",async function(){
              chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;
+             if(chatDiscardRecordingButton)chatDiscardRecordingButton.hidden=true;
+             const discarded=chatDiscardVoiceRecording;chatDiscardVoiceRecording=false;
              const type=chatRecorder.mimeType||"audio/webm",blob=new Blob(chatVoiceChunks,{type:type});
              if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
-             chatRecorderStream=null;chatRecorder=null;chatUpdateSendButton();
+             chatRecorderStream=null;chatRecorder=null;chatVoiceChunks=[];chatUpdateSendButton();
+             if(discarded){chatSetStatus("Grabación desechada. No se envió.");return;}
              if(blob.size){const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";const file=new File([blob],"Nota-de-voz-"+Date.now()+"."+ext,{type:type});await chatUploadMedia(file,"audio","Nota de voz");}
              else chatSetStatus("La grabación quedó vacía. Inténtalo de nuevo.");
            });
-           chatRecorder.start();chatRecordingStartedAt=Date.now();
+           chatRecorder.start();chatRecordingStartedAt=Date.now();chatDiscardVoiceRecording=false;
            if(chatRecordingTime){chatRecordingTime.hidden=false;chatRecordingTime.textContent="● 00:00";}
+           if(chatDiscardRecordingButton)chatDiscardRecordingButton.hidden=false;
            chatRecordingClock=setInterval(function(){if(!chatRecordingTime)return;const elapsed=Math.floor((Date.now()-chatRecordingStartedAt)/1000);chatRecordingTime.textContent="● "+String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");},250);
            chatUpdateSendButton();chatSetStatus("Grabando nota de voz. Pulsa el mismo botón para terminar y enviar.");
          }catch(error){
@@ -3710,7 +3719,12 @@ async function loadPlaylistTrack(index, autoplay) {
        }
        chatComposeInput.addEventListener("input",chatUpdateSendButton);
        chatComposeInput.addEventListener("keydown",function(event){if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();chatSendButton.click();}});
-       chatSendButton.addEventListener("click",async function(){
+       if(chatDiscardRecordingButton)chatDiscardRecordingButton.addEventListener("click",function(){
+          if(!chatRecorder||chatRecorder.state!=="recording")return;
+          chatDiscardVoiceRecording=true;chatSetStatus("Desechando grabación...");chatRecorder.stop();chatStopRecordingClock();
+          if(chatRecordingTime)chatRecordingTime.hidden=true;chatDiscardRecordingButton.hidden=true;chatUpdateSendButton();
+        });
+        chatSendButton.addEventListener("click",async function(){
          if(!activeChatId||!chatRequireSession())return;
          if(chatRecorder&&chatRecorder.state==="recording"){chatSetStatus("Procesando nota de voz...");chatRecorder.stop();chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();return;}
          if(chatComposeInput.value.trim()){await chatSendTextMessage();return;}
