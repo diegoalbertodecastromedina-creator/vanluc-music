@@ -998,6 +998,14 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 
 /* VANLUC SOCIAL · Mensajería */
 .chat-shell{display:grid;grid-template-columns:minmax(0, .82fr) minmax(0,1.35fr);gap:14px;min-height:520px;margin-top:18px}
+.chat-shell-clean{margin-top:0;min-height:calc(100dvh - 150px);grid-template-columns:minmax(220px,.62fr) minmax(0,1.6fr);gap:10px}
+.chat-contacts-panel{display:flex;flex-direction:column;gap:16px;padding:12px}
+.chat-contacts-panel .chat-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.chat-contacts-panel .chat-section-heading h2{margin:0;font-size:13px;letter-spacing:1.5px}
+.chat-contacts-panel .chat-list{max-height:32vh}
+.chat-contacts-panel .chat-empty{font-size:11px}
+.chat-legacy-tools[hidden],.chat-request-section[hidden]{display:none!important}
+@media(max-width:700px){.chat-shell-clean{display:flex;flex-direction:column;min-height:0}.chat-contacts-panel{order:0}.chat-contacts-panel .chat-list{max-height:22vh}.chat-conversation{order:1;min-height:60vh}}
 .chat-panel{min-width:0;border:1px solid rgba(79,151,230,.22);border-radius:18px;background:linear-gradient(145deg,rgba(12,22,38,.96),rgba(4,9,17,.98));padding:15px;box-shadow:0 14px 38px #0005}
 .chat-kicker{font-size:9px;letter-spacing:2px;color:#58baff;font-weight:900}
 .chat-panel h2,.chat-panel h3{margin:5px 0 12px;color:#f5df38}
@@ -1454,38 +1462,42 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
     </section>
     <section id="chatSection" class="hidden">
       <div class="section">
-        <div class="player-screen-heading">
-          <button class="player-back-button" type="button" data-section="homeSection">← <span>INICIO</span></button>
-          <div><span>VANLUC / SOCIAL EXPERIENCE</span><h1>MENSAJES</h1></div>
-          <span class="player-live-mark">● ONLINE</span>
-        </div>
-        <p class="muted">Conecta con otros miembros de VANLUC. Tu correo y tus datos privados nunca aparecen en las búsquedas.</p>
-        <button type="button" class="primary-button" id="chatEnableNotifications">ACTIVAR NOTIFICACIONES</button>
-        <p id="chatNotificationStatus" class="chat-empty" role="status" aria-live="polite">Activa los avisos para recibir alertas de mensajes mientras VANLUC esté abierto.</p>
-        <div class="chat-shell">
-          <aside class="chat-panel">
-            <span class="chat-kicker">VANLUC NETWORK</span>
-            <h2>TU IDENTIDAD VANLUC</h2>
-            <form class="chat-search-row" id="chatHandleForm">
-              <input id="chatHandleInput" type="text" minlength="3" maxlength="20" placeholder="Crea tu @identificador" autocomplete="off" aria-label="Tu identificador VANLUC">
-              <button type="submit">GUARDAR</button>
-            </form>
-            <p id="chatHandleStatus" class="chat-empty" style="padding:3px 0 10px">Tu identificador será único. No muestra tu correo ni tu teléfono.</p>
-            <h2>ENCUENTRA PERSONAS</h2>
-            <form class="chat-search-row" id="chatSearchForm">
-              <input id="chatSearchInput" type="search" minlength="2" maxlength="60" placeholder="Buscar nombre o @identificador..." autocomplete="off" aria-label="Buscar personas">
-              <button type="submit">BUSCAR</button>
-            </form>
-            <div id="chatSearchResults" class="chat-search-results"><p class="chat-empty">Busca por nombre o identificador VANLUC.</p></div>
-            <div style="height:1px;background:rgba(120,170,220,.16);margin:16px 0"></div>
-            <span class="chat-kicker">TUS CONTACTOS</span>
-            <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos aceptados aparecerán aquí.</p></div>
-            <div style="height:1px;background:rgba(120,170,220,.16);margin:16px 0"></div>
-            <span class="chat-kicker">SOLICITUDES RECIBIDAS</span>
-            <div id="chatContactRequests" class="chat-list"><p class="chat-empty">No tienes solicitudes pendientes.</p></div>
-            <div style="height:1px;background:rgba(120,170,220,.16);margin:16px 0"></div>
-            <span class="chat-kicker">TUS CONVERSACIONES</span>
-            <div id="chatConversationList" class="chat-list"><p class="chat-empty">Inicia sesión para ver tus mensajes.</p></div>
+        <div class="chat-shell chat-shell-clean">
+          <aside class="chat-panel chat-contacts-panel">
+            <div class="chat-legacy-tools" hidden>
+              <div class="player-screen-heading">
+                <button class="player-back-button" type="button" data-section="homeSection">← <span>INICIO</span></button>
+                <div><span>VANLUC / SOCIAL EXPERIENCE</span><h1>MENSAJES</h1></div>
+                <span class="player-live-mark">● ONLINE</span>
+              </div>
+              <p class="muted">Conecta con otros miembros de VANLUC. Tu correo y tus datos privados nunca aparecen en las búsquedas.</p>
+              <button type="button" class="primary-button" id="chatEnableNotifications">ACTIVAR NOTIFICACIONES</button>
+              <p id="chatNotificationStatus" class="chat-empty" role="status" aria-live="polite">Activa los avisos para recibir alertas de mensajes mientras VANLUC esté abierto.</p>
+              <h2>TU IDENTIDAD VANLUC</h2>
+              <form class="chat-search-row" id="chatHandleForm">
+                <input id="chatHandleInput" type="text" minlength="3" maxlength="20" placeholder="Crea tu @identificador" autocomplete="off" aria-label="Tu identificador VANLUC">
+                <button type="submit">GUARDAR</button>
+              </form>
+              <p id="chatHandleStatus" class="chat-empty">Tu identificador será único. No muestra tu correo ni tu teléfono.</p>
+              <h2>ENCUENTRA PERSONAS</h2>
+              <form class="chat-search-row" id="chatSearchForm">
+                <input id="chatSearchInput" type="search" minlength="2" maxlength="60" placeholder="Buscar nombre o @identificador..." autocomplete="off" aria-label="Buscar personas">
+                <button type="submit">BUSCAR</button>
+              </form>
+              <div id="chatSearchResults" class="chat-search-results"><p class="chat-empty">Busca por nombre o identificador VANLUC.</p></div>
+            </div>
+            <div class="chat-contact-section">
+              <div class="chat-section-heading"><span class="chat-kicker">VANLUC</span><h2>CONTACTOS</h2></div>
+              <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos de VANLUC aparecerán aquí.</p></div>
+            </div>
+            <div class="chat-request-section" hidden>
+              <span class="chat-kicker">SOLICITUDES RECIBIDAS</span>
+              <div id="chatContactRequests" class="chat-list"><p class="chat-empty">No tienes solicitudes pendientes.</p></div>
+            </div>
+            <div class="chat-conversations-section">
+              <div class="chat-section-heading"><span class="chat-kicker">MENSAJERÍA</span><h2>CHATS</h2></div>
+              <div id="chatConversationList" class="chat-list"><p class="chat-empty">Tus conversaciones aparecerán aquí.</p></div>
+            </div>
             <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
           </aside>
           <section class="chat-panel chat-conversation" aria-label="Conversación">
