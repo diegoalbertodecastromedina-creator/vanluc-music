@@ -3009,6 +3009,8 @@ async function loadPlaylistTrack(index, autoplay) {
       let vanlucCallChannel = null;
       let vanlucCall = null;
       let vanlucPendingCandidates = [];
+      let vanlucOutgoingCandidates = [];
+      let vanlucIceReady = false;
       let vanlucCallBusy = false;
 
       function vanlucCallStatus(message) {
@@ -3065,16 +3067,22 @@ async function loadPlaylistTrack(index, autoplay) {
         const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]});
         vanlucCall.pc=pc;
         pc.onicecandidate=function(event){
-          if(event.candidate && vanlucCall) vanlucSendSignal("ice",event.candidate.toJSON()).catch(function(error){vanlucCallStatus("No se pudo enviar la conexión: "+error.message);});
+          if(!event.candidate || !vanlucCall)return;
+          const candidate=event.candidate.toJSON();
+          if(!vanlucIceReady){vanlucOutgoingCandidates.push(candidate);return;}
+          vanlucSendSignal("ice",candidate).catch(function(error){vanlucCallStatus("No se pudo enviar la conexión: "+error.message);});
         };
         pc.ontrack=function(event){
           const stream=event.streams && event.streams[0];
           if(!stream)return;
-          const remoteVideo=document.getElementById("vanlucRemoteVideo");
-          if(remoteVideo){remoteVideo.srcObject=stream;remoteVideo.play().catch(function(){});}
-          let audio=document.getElementById("vanlucRemoteAudio");
-          if(!audio){audio=document.createElement("audio");audio.id="vanlucRemoteAudio";audio.autoplay=true;document.body.appendChild(audio);}
-          audio.srcObject=stream;audio.play().catch(function(){});
+          if(vanlucCall && vanlucCall.mode==="video"){
+            const remoteVideo=document.getElementById("vanlucRemoteVideo");
+            if(remoteVideo){remoteVideo.srcObject=stream;remoteVideo.play().catch(function(){});}
+          }else{
+            let audio=document.getElementById("vanlucRemoteAudio");
+            if(!audio){audio=document.createElement("audio");audio.id="vanlucRemoteAudio";audio.autoplay=true;document.body.appendChild(audio);}
+            audio.srcObject=stream;audio.play().catch(function(){});
+          }
         };
         pc.onconnectionstatechange=function(){
           if(!vanlucCall)return;
@@ -3089,6 +3097,11 @@ async function loadPlaylistTrack(index, autoplay) {
         if(!vanlucCall || !vanlucCall.pc || !vanlucCall.pc.remoteDescription)return;
         const queued=vanlucPendingCandidates.splice(0);
         for(const candidate of queued){try{await vanlucCall.pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(error){console.warn("ICE pendiente:",error);}}
+      }
+      async function vanlucFlushOutgoingCandidates() {
+        vanlucIceReady=true;
+        const queued=vanlucOutgoingCandidates.splice(0);
+        for(const candidate of queued){if(vanlucCall)await vanlucSendSignal("ice",candidate);}
       }
       async function vanlucHandleSignal(signal) {
         if(!signal || !currentSession || signal.recipient_id!==currentSession.user.id)return;
@@ -3154,6 +3167,7 @@ async function loadPlaylistTrack(index, autoplay) {
           const offer=await pc.createOffer();
           await pc.setLocalDescription(offer);
           await vanlucSendSignal("offer",{mode:mode,description:pc.localDescription.toJSON()});
+          await vanlucFlushOutgoingCandidates();
           vanlucCallStatus("Llamando a "+activeChatTitle+"… Esperando respuesta.");
         }catch(error){
           await vanlucEndCall(false);
@@ -3177,6 +3191,7 @@ async function loadPlaylistTrack(index, autoplay) {
           const answer=await pc.createAnswer();
           await pc.setLocalDescription(answer);
           await vanlucSendSignal("answer",{description:pc.localDescription.toJSON()});
+          await vanlucFlushOutgoingCandidates();
           vanlucCallStatus("Conectando con la otra persona…");
         }catch(error){
           chatShowActionDialog("No se pudo aceptar",error.message||"Revisa los permisos del dispositivo.");
@@ -3190,7 +3205,7 @@ async function loadPlaylistTrack(index, autoplay) {
       }
       async function vanlucEndCall(notifyPeer) {
         const call=vanlucCall;
-        vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];
+        vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];vanlucOutgoingCandidates=[];vanlucIceReady=false;
         if(call && notifyPeer && currentSession){
           vanlucCall={id:call.id,conversationId:call.conversationId,peerId:call.peerId};
           try{await vanlucSendSignal("hangup",{});}catch(error){console.warn(error);}
