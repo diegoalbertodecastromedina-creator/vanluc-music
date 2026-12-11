@@ -1426,7 +1426,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
           </aside>
           <section class="chat-panel chat-conversation" aria-label="Conversación">
-            <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg><span>VOZ</span></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg><span>VIDEO</span></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
+            <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
             <div class="chat-media-tools" aria-label="Opciones para compartir">
               <button type="button" id="chatAttachButton" disabled>♫ AUDIO</button>
@@ -3868,7 +3868,7 @@ async function loadPlaylistTrack(index, autoplay) {
         const file = profilePhotoInput.files && profilePhotoInput.files[0];
         if (!file) return;
         if (!file.type.startsWith("image/") || file.size > 50 * 1024 * 1024) {
-          setMessage(profileMessage, "Elige una imagen de máximo 50 MB.");
+          setMessage(profileMessage, "Elige una imagen válida de máximo 50 MB.");
           profilePhotoInput.value = "";
           return;
         }
@@ -3878,6 +3878,10 @@ async function loadPlaylistTrack(index, autoplay) {
           profilePhotoPreview.hidden = false;
           const fallback = document.getElementById("profilePhotoFallback");
           if (fallback) fallback.style.display = "none";
+          setMessage(profileMessage, "Foto lista. Pulsa GUARDAR PERFIL para almacenarla.");
+        };
+        reader.onerror = function () {
+          setMessage(profileMessage, "No se pudo abrir esa imagen. Prueba con otra foto.");
         };
         reader.readAsDataURL(file);
       });
@@ -3914,16 +3918,24 @@ async function loadPlaylistTrack(index, autoplay) {
           const photoFile = profilePhotoInput && profilePhotoInput.files && profilePhotoInput.files[0];
           if (photoFile) {
             const extension = (photoFile.name.split(".").pop() || "jpg").toLowerCase().replace(/[^a-z0-9]/g, "") || "jpg";
-            const objectPath = data.user.id + "/profile-" + Date.now() + "." + extension;
-            const upload = await supabaseClient.storage.from("vanluc-avatars").upload(objectPath, photoFile, { upsert: true, contentType: photoFile.type });
-            if (upload.error) throw upload.error;
-            avatarUrl = supabaseClient.storage.from("vanluc-avatars").getPublicUrl(objectPath).data.publicUrl;
+            const objectPath = data.user.id + "/profile." + extension;
+            const upload = await supabaseClient.storage.from("vanluc-avatars").upload(objectPath, photoFile, { upsert: true, contentType: photoFile.type, cacheControl: "3600" });
+            if (upload.error) throw new Error("No se pudo subir la foto: " + upload.error.message);
+            avatarUrl = supabaseClient.storage.from("vanluc-avatars").getPublicUrl(objectPath).data.publicUrl + "?v=" + Date.now();
           }
-          const { error: profileError } = await supabaseClient
+          const { data: savedProfile, error: profileError } = await supabaseClient
             .from("profiles")
-            .upsert({ user_id: data.user.id, display_name: name, avatar_url: avatarUrl || null }, { onConflict: "user_id" });
-          if (profileError) throw profileError;
-          currentProfileAvatarUrl = avatarUrl || "";
+            .upsert({ user_id: data.user.id, display_name: name, avatar_url: avatarUrl || null }, { onConflict: "user_id" })
+            .select("display_name, avatar_url")
+            .single();
+          if (profileError) throw new Error("La foto se subió, pero no se pudo guardar en el perfil: " + profileError.message);
+          currentProfileAvatarUrl = savedProfile.avatar_url || "";
+          if (profilePhotoPreview && currentProfileAvatarUrl) {
+            profilePhotoPreview.src = currentProfileAvatarUrl;
+            profilePhotoPreview.hidden = false;
+          }
+          const photoFallback = document.getElementById("profilePhotoFallback");
+          if (photoFallback) photoFallback.style.display = currentProfileAvatarUrl ? "none" : "grid";
           if (profilePhotoInput) profilePhotoInput.value = "";
 
           if (artistProfile.checked) {
