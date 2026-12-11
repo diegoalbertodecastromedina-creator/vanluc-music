@@ -4236,8 +4236,9 @@ async function loadPlaylistTrack(index, autoplay) {
           <h2 style="margin:12px 0 5px;color:#ffd500">CREAR UNA SALA</h2><p style="margin:0 0 18px;color:#abc2d8;font-size:13px">Prepara tu punto de encuentro musical.</p>
           <label for="vanlucRoomName" style="display:block;font-size:12px;font-weight:900;margin:12px 0 6px">NOMBRE DE LA SALA</label><input id="vanlucRoomName" maxlength="60" required placeholder="Ej. Noches VANLUC" style="box-sizing:border-box;width:100%;padding:13px;border-radius:10px;border:1px solid #315878;background:#07111d;color:#fff">
           <label for="vanlucRoomDescription" style="display:block;font-size:12px;font-weight:900;margin:14px 0 6px">DESCRIPCIÓN (OPCIONAL)</label><textarea id="vanlucRoomDescription" maxlength="180" rows="3" placeholder="¿Qué música vamos a compartir?" style="box-sizing:border-box;width:100%;padding:13px;border-radius:10px;border:1px solid #315878;background:#07111d;color:#fff;resize:vertical"></textarea>
-          <label for="vanlucRoomVisibility" style="display:block;font-size:12px;font-weight:900;margin:14px 0 6px">PRIVACIDAD</label><select id="vanlucRoomVisibility" style="box-sizing:border-box;width:100%;padding:13px;border-radius:10px;border:1px solid #315878;background:#07111d;color:#fff"><option value="public">Pública · cualquiera puede encontrarla</option><option value="friends">Amigos · solo tus contactos</option><option value="private">Privada · mediante invitación</option></select>
-          <p style="font-size:11px;color:#8fa9c1;margin:12px 0">La sala se creará con tu cuenta como anfitrión. La reproducción sincronizada se conectará en la siguiente etapa.</p>
+          <label for="vanlucRoomVisibility" style="display:block;font-size:12px;font-weight:900;margin:14px 0 6px">PRIVACIDAD</label><select id="vanlucRoomVisibility" style="box-sizing:border-box;width:100%;padding:13px;border-radius:10px;border:1pxpx solid #315878;background:#07111d;color:#fff"><option value="public">Pública · cualquiera puede encontrarla</option><option value="friends">Amigos · solo tus contactos</option><option value="private">Privada · mediante invitación</option></select>
+          <label for="vanlucRoomQueueMode" style="display:block;font-size:12px;font-weight:900;margin:14px 0 6px">¿QUIÉN PUEDE ADMINISTRAR LA COLA?</label><select id="vanlucRoomQueueMode" style="box-sizing:border-box;width:100%;padding:13px;border-radius:10px;border:1px solid #315878;background:#07111d;color:#fff"><option value="host">Solo yo, como anfitrión</option><option value="members">Todos los participantes</option></select>
+          <p style="font-size:11px;color:#8fa9c1;margin:12px 0">Podrás conceder o retirar permisos individuales desde la administración de la sala. La reproducción sincronizada se conectará en la siguiente etapa.</p>
           <button type="submit" class="primary-button" style="width:100%;margin-top:8px">CREAR SALA</button><p id="vanlucCreateRoomStatus" role="status" style="font-size:12px;color:#ffd500"></p>
         </form>`;
         document.body.appendChild(modal);
@@ -4245,13 +4246,13 @@ async function loadPlaylistTrack(index, autoplay) {
         modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});
         modal.querySelector("#vanlucCreateRoomForm").addEventListener("submit",async e=>{
           e.preventDefault();const status=modal.querySelector("#vanlucCreateRoomStatus"),submit=modal.querySelector('button[type="submit"]');
-          const name=modal.querySelector("#vanlucRoomName").value.trim(),description=modal.querySelector("#vanlucRoomDescription").value.trim(),visibility=modal.querySelector("#vanlucRoomVisibility").value;
+          const name=modal.querySelector("#vanlucRoomName").value.trim(),description=modal.querySelector("#vanlucRoomDescription").value.trim(),visibility=modal.querySelector("#vanlucRoomVisibility").value,queue_mode=modal.querySelector("#vanlucRoomQueueMode").value;
           if(!name){status.textContent="Escribe un nombre para la sala.";return;}
           submit.disabled=true;status.textContent="Creando tu sala...";
           try{
             const {data:{user},error:userError}=await supabaseClient.auth.getUser();
             if(userError||!user)throw new Error("Inicia sesión para crear una sala.");
-            const {data,error}=await supabaseClient.from("vanluc_rooms").insert({name,description,visibility,owner_id:user.id,status:"open"}).select("id,name,description,visibility,owner_id,created_at").single();
+            const {data,error}=await supabaseClient.from("vanluc_rooms").insert({name,description,visibility,queue_mode,owner_id:user.id,status:"open"}).select("id,name,description,visibility,owner_id,created_at").single();
             if(error)throw error;
             const {error:memberError}=await supabaseClient.from("vanluc_room_members").insert({room_id:data.id,user_id:user.id,role:"host"});
             if(memberError)throw new Error("La sala se creó, pero falta registrar al anfitrión: "+memberError.message);
@@ -4279,15 +4280,16 @@ async function loadPlaylistTrack(index, autoplay) {
         list.innerHTML='<div class="card" style="color:#9bb2c9">Buscando salas...</div>';
         try{
           const {data:{user}}=await supabaseClient.auth.getUser();
-          const {data,error}=await supabaseClient.from("vanluc_rooms").select("id,name,description,visibility,owner_id,created_at").eq("status","open").order("created_at",{ascending:false}).limit(30);
+          const {data,error}=await supabaseClient.from("vanluc_rooms").select("id,name,description,visibility,queue_mode,owner_id,created_at").eq("status","open").order("created_at",{ascending:false}).limit(30);
           if(error)throw error;
           if(!data||!data.length){list.innerHTML='<div class="card" style="color:#9bb2c9">Todavía no hay salas públicas. ¡Crea la primera!</div>';return;}
           const safe=value=>String(value||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
           list.innerHTML=data.map(room=>{
             const isHost=!!user&&room.owner_id===user.id;
             const privacy=room.visibility==="public"?"PÚBLICA":room.visibility==="friends"?"AMIGOS":"PRIVADA";
+            const queueLabel=room.queue_mode==="members"?"COLA COLABORATIVA":"COLA DEL ANFITRIÓN";
             const action=isHost?'<span style="color:#ffd500;font-size:11px;font-weight:900">★ ANFITRIÓN</span>':room.visibility==="public"?'<button type="button" data-join-room="'+safe(room.id)+'" class="primary-button" style="padding:9px 14px">ENTRAR</button>':'<span style="color:#9bb2c9;font-size:11px">SOLO CON INVITACIÓN</span>';
-            return '<article class="card" style="border:1px solid #24496a;background:linear-gradient(145deg,#101f30,#080d14);padding:16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="color:#ffd500">'+safe(room.name)+'</strong><span style="font-size:10px;color:#43c8ff">'+privacy+'</span></div><p style="color:#a9bdd2;font-size:12px">'+safe(room.description||"Sala musical VANLUC")+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><small style="color:#7895af">VANLUC PARTY</small>'+action+'</div></article>';
+            return '<article class="card" style="border:1px solid #24496a;background:linear-gradient(145deg,#101f30,#080d14);padding:16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="color:#ffd500">'+safe(room.name)+'</strong><span style="font-size:10px;color:#43c8ff">'+privacy+'</span></div><p style="font-size:10px;letter-spacing:1px;color:#ffd500;margin:8px 0 0">'+queueLabel+'</p><p style="color:#a9bdd2;font-size:12px">'+safe(room.description||"Sala musical VANLUC")+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><small style="color:#7895af">VANLUC PARTY</small>'+action+'</div></article>';
           }).join("");
           list.querySelectorAll("[data-join-room]").forEach(button=>button.addEventListener("click",()=>vanlucJoinRoom(button.dataset.joinRoom)));
         }catch(err){list.innerHTML='<div class="card" style="color:#f0c36a">No se pudieron cargar las salas. Verifica las tablas y políticas de acceso en Supabase.</div>';console.warn("VANLUC PARTY:",err);}
