@@ -1435,12 +1435,10 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><img id="chatPeerAvatar" class="chat-peer-avatar" alt="Foto del contacto" hidden><span id="chatPeerAvatarFallback" class="chat-peer-avatar-fallback">V</span><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
             <div class="chat-media-tools" aria-label="Opciones para compartir">
-              <button type="button" id="chatAttachButton" disabled>♫ AUDIO</button>
-              <button type="button" id="chatPhotoButton" disabled>▧ FOTO</button>
-              <button type="button" id="chatVideoButton" disabled>▶ VIDEO</button>
-              <button type="button" id="chatVoiceButton" disabled>● VOZ</button>
+              <button type="button" id="chatAttachButton" disabled aria-label="Audio" title="Audio">♫</button>
+              <button type="button" id="chatCameraButton" disabled aria-label="Foto o video" title="Cámara">▣</button>
             </div>
-            <input id="chatAttachmentInput" type="file" accept="audio/*,image/*,video/*" hidden>
+            <input id="chatAttachmentInput" type="file" accept="audio/*" hidden>
             <input id="chatPhotoInput" type="file" accept="image/*" capture="environment" hidden>
             <input id="chatVideoInput" type="file" accept="video/*" capture="environment" hidden>
             <form id="chatComposeForm" class="chat-compose">
@@ -3039,7 +3037,7 @@ async function loadPlaylistTrack(index, autoplay) {
         if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
         activeChatId = null;
         chatComposeInput.disabled = true; chatSendButton.disabled = true;
-        [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){if(button)button.disabled=true;});
+        [chatAttachButton, chatCameraButton].forEach(function(button){if(button)button.disabled=true;});
         await chatLoadConversations();
       });
       function chatShowActionDialog(title, message) {
@@ -3382,7 +3380,7 @@ async function loadPlaylistTrack(index, autoplay) {
         chatSectionElement.classList.add("chat-in-conversation");
         chatApplyRoomSettings();
         chatComposeInput.disabled = false; chatSendButton.disabled = false;
-        [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){ if(button) button.disabled = false; });
+        [chatAttachButton, chatCameraButton].forEach(function(button){ if(button) button.disabled = false; });
         chatSetStatus("");
         if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
         await chatLoadMessages(conversationId);
@@ -3571,9 +3569,7 @@ async function loadPlaylistTrack(index, autoplay) {
       });
       // Multimedia privada: los archivos se guardan en Storage y el mensaje solo conserva su referencia.
       const chatAttachButton = document.getElementById("chatAttachButton");
-      const chatPhotoButton = document.getElementById("chatPhotoButton");
-      const chatVideoButton = document.getElementById("chatVideoButton");
-      const chatVoiceButton = document.getElementById("chatVoiceButton");
+      const chatCameraButton = document.getElementById("chatCameraButton");
       const chatAttachmentInput = document.getElementById("chatAttachmentInput");
       const chatPhotoInput = document.getElementById("chatPhotoInput");
       const chatVideoInput = document.getElementById("chatVideoInput");
@@ -3591,7 +3587,7 @@ async function loadPlaylistTrack(index, autoplay) {
         const ext = (file.name && file.name.includes(".") ? file.name.split(".").pop() : file.type.split("/").pop()).replace(/[^a-zA-Z0-9]/g,"").slice(0,8) || "bin";
         const path = currentSession.user.id + "/" + activeChatId + "/" + crypto.randomUUID() + "." + ext;
         chatSetStatus("Subiendo " + (kind === "image" ? "fotografía" : kind === "video" ? "video" : "audio") + "...");
-        [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){if(button)button.disabled=true;});
+        [chatAttachButton, chatCameraButton].forEach(function(button){if(button)button.disabled=true;});
         try {
           const safeMime = file.type.split(";")[0].trim();
           const upload = await supabaseClient.storage.from("vanluc-chat-media").upload(path, file, {contentType:safeMime, upsert:false});
@@ -3606,14 +3602,18 @@ async function loadPlaylistTrack(index, autoplay) {
           console.error("VANLUC multimedia:",error);
           chatSetStatus("No se pudo enviar el archivo: " + (error.message || "comprueba la conexión y los permisos de almacenamiento."));
         } finally {
-          [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){if(button)button.disabled=!activeChatId;});
+          [chatAttachButton, chatCameraButton].forEach(function(button){if(button)button.disabled=!activeChatId;});
         }
       }
 
       if (chatAttachButton) chatAttachButton.addEventListener("click",function(){chatAttachmentInput.click();});
-      if (chatPhotoButton) chatPhotoButton.addEventListener("click",function(){chatPhotoInput.click();});
-      if (chatVideoButton) chatVideoButton.addEventListener("click",function(){chatVideoInput.click();});
-      if (chatAttachmentInput) chatAttachmentInput.addEventListener("change",function(){const file=chatAttachmentInput.files && chatAttachmentInput.files[0];if(file){const kind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"audio";chatUploadMedia(file,kind);}chatAttachmentInput.value="";});
+       if (chatCameraButton) chatCameraButton.addEventListener("click",function(){
+         const chooser=document.createElement("div");chooser.style.cssText="position:fixed;inset:0;z-index:850;display:flex;align-items:center;justify-content:center;padding:22px;background:#000b";
+         chooser.innerHTML='<div style="width:min(100%,320px);padding:20px;border:1px solid #287fd0;border-radius:16px;background:#0b192a;color:#fff"><h3 style="margin:0 0 14px;color:#ffd500">CÁMARA</h3><button type="button" data-pick="photo" style="width:100%;padding:14px;margin:5px 0;border:1px solid #287fd0;border-radius:10px;background:#142d49;color:#fff">▧ Tomar una foto</button><button type="button" data-pick="video" style="width:100%;padding:14px;margin:5px 0;border:1px solid #287fd0;border-radius:10px;background:#142d49;color:#fff">▶ Grabar un video</button><button type="button" data-pick="cancel" style="width:100%;padding:11px;margin-top:8px;border:0;background:transparent;color:#9fc8ed">Cancelar</button></div>';
+         document.body.appendChild(chooser);chooser.addEventListener("click",function(e){const pick=e.target.closest("[data-pick]")?.dataset.pick;if(!pick)return;chooser.remove();if(pick==="photo")chatPhotoInput.click();if(pick==="video")chatVideoInput.click();});
+       });
+      
+      if (chatAttachmentInput) chatAttachmentInput.addEventListener("change",function(){const file=chatAttachmentInput.files && chatAttachmentInput.files[0];if(file)chatUploadMedia(file,"audio");chatAttachmentInput.value="";});
       if (chatPhotoInput) chatPhotoInput.addEventListener("change",function(){const file=chatPhotoInput.files && chatPhotoInput.files[0];if(file)chatUploadMedia(file,"image");chatPhotoInput.value="";});
       if (chatVideoInput) chatVideoInput.addEventListener("change",function(){const file=chatVideoInput.files && chatVideoInput.files[0];if(file)chatUploadMedia(file,"video");chatVideoInput.value="";});
 
