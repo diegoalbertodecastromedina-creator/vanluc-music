@@ -3005,12 +3005,205 @@ async function loadPlaylistTrack(index, autoplay) {
         modal.querySelector("#vanlucChatDialogTitle").textContent=title;
         modal.querySelector("#vanlucChatDialogMessage").textContent=message;
       }
-      if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function () {
-        chatShowActionDialog("Llamada de voz", "Este acceso ya está preparado en la interfaz, pero las llamadas todavía no están operativas. Estamos pendientes de conectar WebRTC y el servicio de señalización para que puedas llamar y recibir llamadas reales.");
-      });
-      if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function () {
-        chatShowActionDialog("Videollamada", "La videollamada aún no está operativa. Falta conectar WebRTC, los permisos de cámara y micrófono, y la señalización entre usuarios. No queremos mostrarte una llamada falsa.");
-      });
+      // VANLUC CONNECT: señalización y medios en tiempo real mediante WebRTC + Supabase.
+      let vanlucCallChannel = null;
+      let vanlucCall = null;
+      let vanlucPendingCandidates = [];
+      let vanlucCallBusy = false;
+
+      function vanlucCallStatus(message) {
+        const node = document.getElementById("vanlucCallStatus");
+        if (node) node.textContent = message || "";
+      }
+      function vanlucCallOverlay() {
+        let root = document.getElementById("vanlucCallOverlay");
+        if (root) return root;
+        root = document.createElement("div");
+        root.id = "vanlucCallOverlay";
+        root.style.cssText = "position:fixed;inset:0;z-index:10020;background:radial-gradient(circle at 50% 10%,#153b62,#050a12 65%);color:#f4f8ff;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));";
+        root.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="letter-spacing:3px;color:#ffd500">VANLUC CONNECT</b><span id="vanlucCallMode" style="font-size:11px;color:#9fcaff">LLAMADA</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0"><div id="vanlucCallAvatar" style="width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd500,#1b8cff);color:#07111c;font-size:36px;font-weight:900;box-shadow:0 0 45px #168cff66">V</div><h2 id="vanlucCallName" style="margin:0;text-align:center;font-size:24px"></h2><p id="vanlucCallStatus" style="margin:0;color:#b8cce0;text-align:center;font-size:14px">Conectando…</p><div id="vanlucCallVideos" style="display:none;position:relative;width:100%;max-width:520px;aspect-ratio:4/5;max-height:55vh;background:#02050a;border:1px solid #287ac0;border-radius:22px;overflow:hidden"><video id="vanlucRemoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video><video id="vanlucLocalVideo" autoplay muted playsinline style="position:absolute;right:12px;bottom:12px;width:30%;aspect-ratio:3/4;object-fit:cover;border:2px solid #ffd500;border-radius:13px;background:#101820"></video></div></div><div id="vanlucCallIncomingActions" style="display:none;gap:12px;justify-content:center;margin-bottom:14px"><button id="vanlucCallAccept" type="button" style="padding:15px 22px;border:0;border-radius:16px;background:#20c878;color:#03130b;font-weight:900">ACEPTAR</button><button id="vanlucCallReject" type="button" style="padding:15px 22px;border:0;border-radius:16px;background:#e84d62;color:white;font-weight:900">RECHAZAR</button></div><div style="display:flex;justify-content:center;gap:14px"><button id="vanlucCallMute" type="button" style="padding:14px 18px;border:1px solid #438acb;border-radius:14px;background:#10243a;color:white">MICRÓFONO</button><button id="vanlucCallHangup" type="button" style="padding:14px 24px;border:0;border-radius:14px;background:#e84d62;color:white;font-weight:900">COLGAR</button></div>';
+        document.body.appendChild(root);
+        root.querySelector("#vanlucCallHangup").addEventListener("click", function(){ vanlucEndCall(true); });
+        root.querySelector("#vanlucCallMute").addEventListener("click", function(){
+          if (!vanlucCall || !vanlucCall.localStream) return;
+          const tracks=vanlucCall.localStream.getAudioTracks();
+          if (!tracks.length) return;
+          const enabled=!tracks[0].enabled;
+          tracks.forEach(function(track){track.enabled=enabled;});
+          this.textContent=enabled?"MICRÓFONO":"MICRÓFONO SILENCIADO";
+        });
+        root.querySelector("#vanlucCallAccept").addEventListener("click", function(){ vanlucAcceptIncoming(); });
+        root.querySelector("#vanlucCallReject").addEventListener("click", function(){ vanlucRejectIncoming(); });
+        return root;
+      }
+      function vanlucCallShow(name, mode, status, incoming) {
+        const root=vanlucCallOverlay();
+        root.style.display="flex";
+        root.querySelector("#vanlucCallName").textContent=name||"Usuario VANLUC";
+        root.querySelector("#vanlucCallMode").textContent=mode==="video"?"VIDEOLLAMADA":"LLAMADA DE VOZ";
+        root.querySelector("#vanlucCallStatus").textContent=status||"";
+        root.querySelector("#vanlucCallAvatar").style.display=mode==="video"?"none":"grid";
+        root.querySelector("#vanlucCallVideos").style.display=mode==="video"?"block":"none";
+        root.querySelector("#vanlucCallIncomingActions").style.display=incoming?"flex":"none";
+        root.querySelector("#vanlucCallHangup").style.display=incoming?"none":"inline-block";
+        root.querySelector("#vanlucCallMute").style.display=incoming?"none":"inline-block";
+      }
+      function vanlucCallHide() {
+        const root=document.getElementById("vanlucCallOverlay");
+        if(root)root.remove();
+      }
+      async function vanlucSendSignal(type, payload) {
+        if(!vanlucCall || !currentSession) throw new Error("No hay una llamada activa.");
+        const result=await supabaseClient.from("vanluc_call_signals").insert({
+          call_id:vanlucCall.id,conversation_id:vanlucCall.conversationId,
+          sender_id:currentSession.user.id,recipient_id:vanlucCall.peerId,
+          signal_type:type,payload:payload||{}
+        });
+        if(result.error)throw result.error;
+      }
+      async function vanlucCreatePeerConnection() {
+        const pc=new RTCPeerConnection({iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun.cloudflare.com:3478"}]});
+        vanlucCall.pc=pc;
+        pc.onicecandidate=function(event){
+          if(event.candidate && vanlucCall) vanlucSendSignal("ice",event.candidate.toJSON()).catch(function(error){vanlucCallStatus("No se pudo enviar la conexión: "+error.message);});
+        };
+        pc.ontrack=function(event){
+          const stream=event.streams && event.streams[0];
+          if(!stream)return;
+          const remoteVideo=document.getElementById("vanlucRemoteVideo");
+          if(remoteVideo){remoteVideo.srcObject=stream;remoteVideo.play().catch(function(){});}
+          let audio=document.getElementById("vanlucRemoteAudio");
+          if(!audio){audio=document.createElement("audio");audio.id="vanlucRemoteAudio";audio.autoplay=true;document.body.appendChild(audio);}
+          audio.srcObject=stream;audio.play().catch(function(){});
+        };
+        pc.onconnectionstatechange=function(){
+          if(!vanlucCall)return;
+          if(pc.connectionState==="connected")vanlucCallStatus("Conexión establecida. Disfruta la llamada.");
+          if(pc.connectionState==="failed")vanlucCallStatus("No se pudo conectar. La red puede necesitar un servidor TURN.");
+          if(pc.connectionState==="disconnected")vanlucCallStatus("Conexión interrumpida. Intentando recuperar…");
+        };
+        if(vanlucCall && vanlucCall.localStream)vanlucCall.localStream.getTracks().forEach(function(track){pc.addTrack(track,vanlucCall.localStream);});
+        return pc;
+      }
+      async function vanlucApplyQueuedCandidates() {
+        if(!vanlucCall || !vanlucCall.pc || !vanlucCall.pc.remoteDescription)return;
+        const queued=vanlucPendingCandidates.splice(0);
+        for(const candidate of queued){try{await vanlucCall.pc.addIceCandidate(new RTCIceCandidate(candidate));}catch(error){console.warn("ICE pendiente:",error);}}
+      }
+      async function vanlucHandleSignal(signal) {
+        if(!signal || !currentSession || signal.recipient_id!==currentSession.user.id)return;
+        if(signal.signal_type==="offer"){
+          if(vanlucCallBusy || vanlucCall){
+            const busy={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id};
+            vanlucCall=busy;
+            await vanlucSendSignal("busy",{});
+            vanlucCall=null;
+            return;
+          }
+          const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:signal.conversation_id});
+          if(peer.error || peer.data!==signal.sender_id)return;
+          vanlucCall={id:signal.call_id,conversationId:signal.conversation_id,peerId:signal.sender_id,mode:(signal.payload&&signal.payload.mode)||"audio",incomingOffer:signal.payload&&signal.payload.description};
+          vanlucCallBusy=true;
+          vanlucCallShow("Llamada entrante",vanlucCall.mode,"Te están llamando por VANLUC.",true);
+          return;
+        }
+        if(!vanlucCall || signal.call_id!==vanlucCall.id || signal.sender_id!==vanlucCall.peerId)return;
+        if(signal.signal_type==="reject" || signal.signal_type==="busy"){
+          vanlucCallStatus(signal.signal_type==="busy"?"La persona está ocupada.":"La llamada fue rechazada.");
+          setTimeout(function(){vanlucEndCall(false);},1300);return;
+        }
+        if(signal.signal_type==="hangup"){vanlucCallStatus("La otra persona terminó la llamada.");setTimeout(function(){vanlucEndCall(false);},900);return;}
+        if(signal.signal_type==="answer" && vanlucCall.pc){
+          await vanlucCall.pc.setRemoteDescription(new RTCSessionDescription(signal.payload.description));
+          await vanlucApplyQueuedCandidates();
+        }
+        if(signal.signal_type==="ice"){
+          if(vanlucCall.pc && vanlucCall.pc.remoteDescription){
+            try{await vanlucCall.pc.addIceCandidate(new RTCIceCandidate(signal.payload));}catch(error){console.warn("No se pudo añadir ICE:",error);}
+          }else vanlucPendingCandidates.push(signal.payload);
+        }
+      }
+      function vanlucStartCallSignalListener() {
+        if(!supabaseClient || !currentSession || !currentSession.user)return;
+        if(vanlucCallChannel)supabaseClient.removeChannel(vanlucCallChannel);
+        const uid=currentSession.user.id;
+        vanlucCallChannel=supabaseClient.channel("vanluc-call-signals-"+uid)
+          .on("postgres_changes",{event:"INSERT",schema:"public",table:"vanluc_call_signals",filter:"recipient_id=eq."+uid},function(payload){
+            vanlucHandleSignal(payload.new).catch(function(error){console.error("Señal de llamada:",error);chatShowActionDialog("VANLUC CONNECT",error.message||"No se pudo procesar la llamada.");});
+          }).subscribe();
+      }
+      async function vanlucBeginCall(mode) {
+        if(!chatRequireSession())return;
+        if(!activeChatId){chatShowActionDialog("Abre una conversación","Para llamar, primero entra al chat de la persona.");return;}
+        if(vanlucCallBusy || vanlucCall){chatShowActionDialog("Llamada en curso","Ya existe una llamada activa en este dispositivo.");return;}
+        if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.RTCPeerConnection){
+          chatShowActionDialog("Dispositivo no compatible","Este navegador no permite acceder a cámara/micrófono o no admite WebRTC. Abre VANLUC desde Chrome actualizado y mediante HTTPS.");return;
+        }
+        vanlucCallBusy=true;
+        try{
+          const peer=await supabaseClient.rpc("vanluc_get_chat_peer",{p_conversation_id:activeChatId});
+          if(peer.error)throw peer.error;
+          vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,mode:mode,localStream:null,pc:null};
+          vanlucCallShow(activeChatTitle,mode,"Solicitando permiso de "+(mode==="video"?"cámara y micrófono…":"micrófono…"),false);
+          vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
+          if(mode==="video"){
+            const local=document.getElementById("vanlucLocalVideo");
+            if(local){local.srcObject=vanlucCall.localStream;local.play().catch(function(){});}
+          }
+          const pc=await vanlucCreatePeerConnection();
+          const offer=await pc.createOffer();
+          await pc.setLocalDescription(offer);
+          await vanlucSendSignal("offer",{mode:mode,description:pc.localDescription.toJSON()});
+          vanlucCallStatus("Llamando a "+activeChatTitle+"… Esperando respuesta.");
+        }catch(error){
+          await vanlucEndCall(false);
+          chatShowActionDialog("No se pudo iniciar la llamada",error.message||"Revisa los permisos de cámara y micrófono.");
+        }
+      }
+      async function vanlucAcceptIncoming() {
+        if(!vanlucCall || !vanlucCall.incomingOffer)return;
+        const call=vanlucCall;
+        try{
+          vanlucCallBusy=true;
+          vanlucCallShow("Conectando…",call.mode,"Solicitando permiso de "+(call.mode==="video"?"cámara y micrófono…":"micrófono…"),false);
+          call.localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.mode==="video"});
+          if(call.mode==="video"){
+            const local=document.getElementById("vanlucLocalVideo");
+            if(local){local.srcObject=call.localStream;local.play().catch(function(){});}
+          }
+          const pc=await vanlucCreatePeerConnection();
+          await pc.setRemoteDescription(new RTCSessionDescription(call.incomingOffer));
+          await vanlucApplyQueuedCandidates();
+          const answer=await pc.createAnswer();
+          await pc.setLocalDescription(answer);
+          await vanlucSendSignal("answer",{description:pc.localDescription.toJSON()});
+          vanlucCallStatus("Conectando con la otra persona…");
+        }catch(error){
+          chatShowActionDialog("No se pudo aceptar",error.message||"Revisa los permisos del dispositivo.");
+          await vanlucEndCall(true);
+        }
+      }
+      async function vanlucRejectIncoming() {
+        if(!vanlucCall)return;
+        try{await vanlucSendSignal("reject",{});}catch(error){console.warn(error);}
+        await vanlucEndCall(false);
+      }
+      async function vanlucEndCall(notifyPeer) {
+        const call=vanlucCall;
+        vanlucCall=null;vanlucCallBusy=false;vanlucPendingCandidates=[];
+        if(call && notifyPeer && currentSession){
+          vanlucCall={id:call.id,conversationId:call.conversationId,peerId:call.peerId};
+          try{await vanlucSendSignal("hangup",{});}catch(error){console.warn(error);}
+          vanlucCall=null;
+        }
+        if(call && call.pc){call.pc.onicecandidate=null;call.pc.ontrack=null;call.pc.close();}
+        if(call && call.localStream)call.localStream.getTracks().forEach(function(track){track.stop();});
+        const audio=document.getElementById("vanlucRemoteAudio");if(audio){audio.pause();audio.srcObject=null;audio.remove();}
+        vanlucCallHide();
+      }
+      if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function(){vanlucBeginCall("audio");});
+      if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function(){vanlucBeginCall("video");});
+
       if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
         let menu = document.getElementById("vanlucChatMoreMenu");
         if (menu) { menu.remove(); chatMoreButton.setAttribute("aria-expanded","false"); return; }
@@ -4254,6 +4447,7 @@ async function loadPlaylistTrack(index, autoplay) {
             currentSession = session || null;
             if (!session) return;
             chatStartNotificationListener();
+            vanlucStartCallSignalListener();
             await updateProfileView(session);
             await loadCloudLibrary(session);
             await loadCloudVideoLibrary(session);
@@ -4275,9 +4469,11 @@ async function loadPlaylistTrack(index, autoplay) {
 
         supabaseClient.auth.onAuthStateChange(function (event, session) {
           currentSession = session;
-          if (session) setTimeout(chatStartNotificationListener, 0);
+          if (session) setTimeout(function(){chatStartNotificationListener();vanlucStartCallSignalListener();}, 0);
           if (event === "SIGNED_OUT") {
             if (chatNotificationChannel) { supabaseClient.removeChannel(chatNotificationChannel); chatNotificationChannel = null; }
+            if (vanlucCallChannel) { supabaseClient.removeChannel(vanlucCallChannel); vanlucCallChannel = null; }
+            vanlucEndCall(false);
           }
           if (event === "PASSWORD_RECOVERY") {
             openPasswordRecovery();
