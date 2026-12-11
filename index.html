@@ -1066,7 +1066,7 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 #chatSection.chat-in-conversation .chat-bubble{max-width:min(84%,520px);padding:12px 15px;border-radius:17px 17px 17px 5px;background:linear-gradient(145deg,#142c49,#0d1a2c);border:1px solid rgba(76,161,240,.3);box-shadow:0 7px 18px #0004;font-size:14px;line-height:1.45}
 #chatSection.chat-in-conversation .chat-bubble.mine{border-radius:17px 17px 5px 17px;background:linear-gradient(145deg,#403a0d,#17283d);border-color:rgba(255,213,0,.38)}
 #chatSection.chat-in-conversation .chat-media-tools{padding:10px 10px 7px;border-top:1px solid rgba(72,160,255,.17);background:#080f1b;gap:6px}
-#chatSection.chat-in-conversation .chat-media-tools button{min-width:0;min-height:40px;border-radius:12px;background:linear-gradient(145deg,#15375b,#0a1727);border:1px solid rgba(68,164,255,.5);color:#dff4ff;box-shadow:inset 0 0 12px #087bff1a}
+#chatSection.chat-in-conversation .chat-media-tools button{flex:0 0 44px;width:44px;min-width:44px;min-height:42px;padding:0;border-radius:12px;background:linear-gradient(145deg,#15375b,#0a1727);border:1px solid rgba(68,164,255,.5);color:#dff4ff;font-size:20px;box-shadow:inset 0 0 12px #087bff1a}
 #chatSection.chat-in-conversation .chat-compose{padding:9px 10px calc(10px + env(safe-area-inset-bottom));gap:8px;border:0;background:#080f1b}
 #chatSection.chat-in-conversation .chat-compose input{min-height:46px;border-radius:15px;padding:12px 14px;background:#0c1929;border-color:#28517c}
 #chatSection.chat-in-conversation .chat-compose button{min-width:52px;width:52px;border-radius:14px;background:linear-gradient(135deg,#fff08a,#ffd500 60%,#e8a900);font-size:0}
@@ -1443,7 +1443,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <input id="chatVideoInput" type="file" accept="video/*" capture="environment" hidden>
             <form id="chatComposeForm" class="chat-compose">
               <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Escribe un mensaje..." autocomplete="off" aria-label="Escribe un mensaje" disabled>
-              <span id="chatRecordingTime" hidden style="align-self:center;color:#ff697d;font-size:12px;font-weight:900;white-space:nowrap">● 00:00</span><button type="submit" id="chatSendButton" disabled>🎙</button>
+              <span id="chatRecordingTime" hidden style="align-self:center;color:#ff697d;font-size:12px;font-weight:900;white-space:nowrap">● 00:00</span><button type="button" id="chatSendButton" disabled aria-label="Grabar nota de voz" title="Grabar nota de voz">🎙</button>
             </form>
           </section>
         </div>
@@ -3621,42 +3621,60 @@ async function loadPlaylistTrack(index, autoplay) {
       if (chatPhotoInput) chatPhotoInput.addEventListener("change",function(){const file=chatPhotoInput.files && chatPhotoInput.files[0];if(file)chatUploadMedia(file,"image");chatPhotoInput.value="";});
       if (chatVideoInput) chatVideoInput.addEventListener("change",function(){const file=chatVideoInput.files && chatVideoInput.files[0];if(file)chatUploadMedia(file,"video");chatVideoInput.value="";});
 
-      if (chatVoiceButton) chatVoiceButton.addEventListener("click",async function(){
-         if (chatComposeInput.value.trim()) return;
-         if (!activeChatId || !chatRequireSession()) return;
-        if (chatRecorder && chatRecorder.state === "recording") { chatRecorder.stop(); chatVoiceButton.textContent="🎙"; chatVoiceButton.classList.remove("recording"); clearInterval(chatRecordingClock); if(chatRecordingTime)chatRecordingTime.hidden=true; chatSetStatus("Procesando nota de voz..."); return; }
-        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { chatSetStatus("Este navegador no permite grabar voz aquí. Puedes adjuntar un audio."); return; }
-        try {
-          chatRecorderStream = await navigator.mediaDevices.getUserMedia({audio:true});
-          chatVoiceChunks = [];
-          chatRecorder = new MediaRecorder(chatRecorderStream);
-          chatRecorder.addEventListener("dataavailable",function(event){if(event.data && event.data.size)chatVoiceChunks.push(event.data);});
-          chatRecorder.addEventListener("stop",async function(){
-            const type = chatRecorder.mimeType || "audio/webm";
-            const blob = new Blob(chatVoiceChunks,{type:type});
-            chatRecorderStream.getTracks().forEach(function(track){track.stop();}); chatRecorderStream=null;
-            if(blob.size){const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";const file=new File([blob],"Nota-de-voz-"+Date.now()+"."+ext,{type:type});await chatUploadMedia(file,"audio","Nota de voz");}
-          });
-          chatRecorder.start();
-          chatVoiceButton.textContent="■ DETENER";
-          chatVoiceButton.classList.add("recording");
-          chatSetStatus("Grabando nota de voz. Pulsa DETENER para enviarla.");
-        } catch(error) { chatSetStatus("No se pudo acceder al micrófono. Revisa el permiso del navegador."); }
-      });
-
-      chatComposeForm.addEventListener("submit",async function(event){
-        event.preventDefault();
-        if(!chatRequireSession() || !activeChatId)return;
-        const body=chatComposeInput.value.trim();if(!body)return;
-        chatSendButton.disabled=true;
-        const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body}).select("id,conversation_id,sender_id,body,created_at").single();
-        chatSendButton.disabled=false;
-        if(result.error){chatSetStatus("No se pudo enviar: "+result.error.message);return;}
-        const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();
-        chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatComposeInput.value="";
-        chatLoadConversations();
-      });
-      document.querySelectorAll('[data-section="chatSection"]').forEach(function(button){
+      const chatVoiceButton = chatSendButton;
+       function chatUpdateSendButton(){
+         const recording=!!(chatRecorder&&chatRecorder.state==="recording"),hasText=!!chatComposeInput.value.trim();
+         chatSendButton.textContent=recording?"■":hasText?"➤":"🎙";
+         chatSendButton.setAttribute("aria-label",recording?"Detener y enviar nota de voz":hasText?"Enviar mensaje":"Grabar nota de voz");
+         chatSendButton.title=recording?"Detener grabación":hasText?"Enviar mensaje":"Grabar nota de voz";
+         chatSendButton.classList.toggle("recording",recording);
+       }
+       function chatStopRecordingClock(){if(chatRecordingClock){clearInterval(chatRecordingClock);chatRecordingClock=null;}}
+       async function chatStartVoiceRecording(){
+         if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){chatSetStatus("Este navegador no permite grabar voz. Revisa los permisos de Chrome.");return;}
+         try{
+           chatRecorderStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+           chatVoiceChunks=[];
+           const preferred=MediaRecorder.isTypeSupported("audio/webm;codecs=opus")?"audio/webm;codecs=opus":(MediaRecorder.isTypeSupported("audio/webm")?"audio/webm":"");
+           chatRecorder=new MediaRecorder(chatRecorderStream,preferred?{mimeType:preferred}:{});
+           chatRecorder.addEventListener("dataavailable",function(event){if(event.data&&event.data.size)chatVoiceChunks.push(event.data);});
+           chatRecorder.addEventListener("stop",async function(){
+             chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;
+             const type=chatRecorder.mimeType||"audio/webm",blob=new Blob(chatVoiceChunks,{type:type});
+             if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
+             chatRecorderStream=null;chatRecorder=null;chatUpdateSendButton();
+             if(blob.size){const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";const file=new File([blob],"Nota-de-voz-"+Date.now()+"."+ext,{type:type});await chatUploadMedia(file,"audio","Nota de voz");}
+             else chatSetStatus("La grabación quedó vacía. Inténtalo de nuevo.");
+           });
+           chatRecorder.start();chatRecordingStartedAt=Date.now();
+           if(chatRecordingTime){chatRecordingTime.hidden=false;chatRecordingTime.textContent="● 00:00";}
+           chatRecordingClock=setInterval(function(){if(!chatRecordingTime)return;const elapsed=Math.floor((Date.now()-chatRecordingStartedAt)/1000);chatRecordingTime.textContent="● "+String(Math.floor(elapsed/60)).padStart(2,"0")+":"+String(elapsed%60).padStart(2,"0");},250);
+           chatUpdateSendButton();chatSetStatus("Grabando nota de voz. Pulsa el mismo botón para terminar y enviar.");
+         }catch(error){
+           if(chatRecorderStream)chatRecorderStream.getTracks().forEach(function(track){track.stop();});
+           chatRecorderStream=null;chatRecorder=null;chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();
+           chatSetStatus("No se pudo acceder al micrófono. Revisa el permiso del navegador.");
+         }
+       }
+       async function chatSendTextMessage(){
+         if(!chatRequireSession()||!activeChatId)return;
+         const body=chatComposeInput.value.trim();if(!body)return;
+         chatSendButton.disabled=true;
+         const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:body}).select("id,conversation_id,sender_id,body,created_at").single();
+         chatSendButton.disabled=false;
+         if(result.error){chatSetStatus("No se pudo enviar: "+result.error.message);return;}
+         const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();
+         chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatComposeInput.value="";chatUpdateSendButton();chatLoadConversations();
+       }
+       chatComposeInput.addEventListener("input",chatUpdateSendButton);
+       chatComposeInput.addEventListener("keydown",function(event){if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();chatSendButton.click();}});
+       chatSendButton.addEventListener("click",async function(){
+         if(!activeChatId||!chatRequireSession())return;
+         if(chatRecorder&&chatRecorder.state==="recording"){chatSetStatus("Procesando nota de voz...");chatRecorder.stop();chatStopRecordingClock();if(chatRecordingTime)chatRecordingTime.hidden=true;chatUpdateSendButton();return;}
+         if(chatComposeInput.value.trim()){await chatSendTextMessage();return;}
+         await chatStartVoiceRecording();
+       });
+       document.querySelectorAll('[data-section="chatSection"]').forEach(function(button){
         button.addEventListener("click",function(){
           if(chatRequireSession()){chatLoadConversations();chatLoadMyHandle();chatLoadContactRequests();chatLoadContacts();}
         });
