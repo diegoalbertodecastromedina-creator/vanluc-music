@@ -1069,6 +1069,27 @@ body:has(#chatSection.chat-in-conversation){overflow:hidden;padding-bottom:0}
 body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-in-conversation)>.bottom-nav{display:none!important}
 @media(max-width:720px){#chatSection.chat-in-conversation .chat-shell{grid-template-columns:1fr}#chatSection.chat-in-conversation .chat-conversation{min-height:0}#chatSection.chat-in-conversation .chat-media-tools button{font-size:9px;padding:8px 3px}#chatSection.chat-in-conversation .chat-bubble{max-width:89%}}
 
+
+/* VANLUC CONNECT full-screen video calling */
+.vanluc-call-overlay{position:fixed;inset:0;z-index:10020;display:flex;flex-direction:column;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#164878 0%,#081626 38%,#02050b 100%);color:#f5f9ff;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
+.vanluc-call-top{position:relative;z-index:4;display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:0 5px}.vanluc-call-top b{font-size:13px;letter-spacing:2px;color:#ffe500}.vanluc-call-top b span{color:#54bdff}.vanluc-call-top>span{font-size:10px;letter-spacing:1.5px;color:#a8d8ff}
+.vanluc-call-stage{position:relative;z-index:2;display:flex;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;pointer-events:none}.vanluc-call-stage h2{margin:0;font-size:clamp(21px,5vw,30px);text-shadow:0 3px 18px #000}.vanluc-call-stage p{margin:0;color:#c1d8ed;font-size:13px}
+.vanluc-call-avatar{width:112px;height:112px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffe500,#087bff);box-shadow:0 0 45px #168cff66;color:#06111e;font-size:42px;font-weight:900}
+.vanluc-call-videos{display:none;position:absolute;inset:-58px -14px -18px;width:calc(100% + 28px);height:calc(100% + 76px);max-width:none;max-height:none;overflow:hidden;background:#010308;pointer-events:auto}
+.vanluc-call-videos #vanlucRemoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#02050a}
+.vanluc-call-videos #vanlucLocalVideo{position:absolute;z-index:3;right:14px;top:18px;width:clamp(104px,29vw,150px);height:clamp(142px,37vw,205px);object-fit:cover;border:2px solid #ffe500;border-radius:18px;background:#101820;box-shadow:0 8px 30px #0009;cursor:pointer}
+.vanluc-call-videos.local-large #vanlucLocalVideo{inset:0;width:100%;height:100%;border:0;border-radius:0;z-index:2}
+.vanluc-call-videos.local-large #vanlucRemoteVideo{inset:auto 14px 18px auto;width:clamp(104px,29vw,150px);height:clamp(142px,37vw,205px);border:2px solid #54bdff;border-radius:18px;z-index:3;box-shadow:0 8px 30px #0009;cursor:pointer}
+.vanluc-video-hint{position:absolute;z-index:4;left:50%;bottom:18px;transform:translateX(-50%);padding:7px 11px;border-radius:20px;background:#02050a88;color:#e7f5ff;font-size:10px;white-space:nowrap;pointer-events:none}
+.vanluc-call-controls{position:relative;z-index:5;display:flex;justify-content:center;align-items:center;gap:clamp(9px,3vw,18px);padding:14px 5px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(0deg,#02050be8,#02050b00);pointer-events:auto}
+.vanluc-call-control,.vanluc-call-end{width:clamp(58px,16vw,72px);height:clamp(58px,16vw,72px);border:1px solid #4c83b6;border-radius:22px;background:linear-gradient(145deg,#163653,#081725);color:#f2f8ff;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;box-shadow:0 8px 24px #0007}
+.vanluc-call-control>span,.vanluc-call-end>span{font-size:23px;line-height:1}.vanluc-call-control small,.vanluc-call-end small{font-size:9px;font-weight:800}.vanluc-call-control.is-off{border-color:#ff6477;background:linear-gradient(145deg,#612536,#26101a);color:#fff}
+.vanluc-call-end{border:0;background:linear-gradient(145deg,#ff5268,#c51f42);color:#fff;border-radius:24px}
+.vanluc-call-incoming{position:relative;z-index:5;display:none;justify-content:center;gap:14px;padding:15px 0 calc(12px + env(safe-area-inset-bottom))}.vanluc-call-incoming button{border:0;border-radius:18px;padding:16px 22px;font-weight:900;background:#16c878;color:#04150c}.vanluc-call-incoming button+button{background:#e8415e;color:#fff}
+.vanluc-call-overlay.audio-only .vanluc-call-stage{justify-content:center}
+.chat-call-button{width:42px;height:42px;border-radius:14px;background:linear-gradient(145deg,#ffe500,#d29b00);border:1px solid #fff08a;color:#08101b;font-size:20px;box-shadow:0 0 15px #ffe50033}.chat-call-button.video{background:linear-gradient(145deg,#1a9cff,#0753a8);border-color:#65caff;color:#fff;box-shadow:0 0 15px #168cff44}
+@media(max-width:520px){.vanluc-call-overlay{padding-left:9px;padding-right:9px}.vanluc-call-videos{inset:-58px -9px -18px;width:calc(100% + 18px);height:calc(100% + 76px)}.vanluc-call-controls{gap:8px}.vanluc-call-control,.vanluc-call-end{border-radius:19px}}
+
 </style>
 </head>
 
@@ -3023,37 +3044,51 @@ async function loadPlaylistTrack(index, autoplay) {
         if (node) node.textContent = message || "";
       }
       function vanlucCallOverlay() {
-        let root = document.getElementById("vanlucCallOverlay");
-        if (root) return root;
-        root = document.createElement("div");
-        root.id = "vanlucCallOverlay";
-        root.style.cssText = "position:fixed;inset:0;z-index:10020;background:radial-gradient(circle at 50% 10%,#153b62,#050a12 65%);color:#f4f8ff;display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));";
-        root.innerHTML = '<div style="display:flex;justify-content:space-between;align-items:center"><b style="letter-spacing:3px;color:#ffd500">VANLUC CONNECT</b><span id="vanlucCallMode" style="font-size:11px;color:#9fcaff">LLAMADA</span></div><div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0"><div id="vanlucCallAvatar" style="width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ffd500,#1b8cff);color:#07111c;font-size:36px;font-weight:900;box-shadow:0 0 45px #168cff66">V</div><h2 id="vanlucCallName" style="margin:0;text-align:center;font-size:24px"></h2><p id="vanlucCallStatus" style="margin:0;color:#b8cce0;text-align:center;font-size:14px">Conectando…</p><div id="vanlucCallVideos" style="display:none;position:relative;width:100%;max-width:520px;aspect-ratio:4/5;max-height:55vh;background:#02050a;border:1px solid #287ac0;border-radius:22px;overflow:hidden"><video id="vanlucRemoteVideo" autoplay playsinline style="width:100%;height:100%;object-fit:cover"></video><video id="vanlucLocalVideo" autoplay muted playsinline style="position:absolute;right:12px;bottom:12px;width:30%;aspect-ratio:3/4;object-fit:cover;border:2px solid #ffd500;border-radius:13px;background:#101820"></video></div></div><div id="vanlucCallIncomingActions" style="display:none;gap:12px;justify-content:center;margin-bottom:14px"><button id="vanlucCallAccept" type="button" style="padding:15px 22px;border:0;border-radius:16px;background:#20c878;color:#03130b;font-weight:900">ACEPTAR</button><button id="vanlucCallReject" type="button" style="padding:15px 22px;border:0;border-radius:16px;background:#e84d62;color:white;font-weight:900">RECHAZAR</button></div><div style="display:flex;justify-content:center;gap:14px"><button id="vanlucCallMute" type="button" style="padding:14px 18px;border:1px solid #438acb;border-radius:14px;background:#10243a;color:white">MICRÓFONO</button><button id="vanlucCallHangup" type="button" style="padding:14px 24px;border:0;border-radius:14px;background:#e84d62;color:white;font-weight:900">COLGAR</button></div>';
+        let root=document.getElementById("vanlucCallOverlay");
+        if(root)return root;
+        root=document.createElement("div");root.id="vanlucCallOverlay";root.className="vanluc-call-overlay";
+        root.innerHTML='<div class="vanluc-call-top"><b>VANLUC <span>CONNECT</span></b><span id="vanlucCallMode">LLAMADA</span></div><div class="vanluc-call-stage"><div id="vanlucCallAvatar" class="vanluc-call-avatar">V</div><h2 id="vanlucCallName">Usuario VANLUC</h2><p id="vanlucCallStatus">Conectando…</p><div id="vanlucCallVideos" class="vanluc-call-videos"><video id="vanlucRemoteVideo" autoplay playsinline></video><video id="vanlucLocalVideo" autoplay muted playsinline></video><span class="vanluc-video-hint">Toca una ventana para ampliarla</span></div></div><div id="vanlucCallIncomingActions" class="vanluc-call-incoming"><button id="vanlucCallAccept" type="button">✓ ACEPTAR</button><button id="vanlucCallReject" type="button">✕ RECHAZAR</button></div><div class="vanluc-call-controls"><button id="vanlucCallMute" class="vanluc-call-control" type="button"><span>🎙</span><small>Silenciar</small></button><button id="vanlucCallCamera" class="vanluc-call-control" type="button"><span>▣</span><small>Cámara</small></button><button id="vanlucCallSwitchCamera" class="vanluc-call-control" type="button"><span>↻</span><small>Girar</small></button><button id="vanlucCallHangup" class="vanluc-call-end" type="button"><span>☎</span><small>Finalizar</small></button></div>';
         document.body.appendChild(root);
-        root.querySelector("#vanlucCallHangup").addEventListener("click", function(){ vanlucEndCall(true); });
-        root.querySelector("#vanlucCallMute").addEventListener("click", function(){
-          if (!vanlucCall || !vanlucCall.localStream) return;
-          const tracks=vanlucCall.localStream.getAudioTracks();
-          if (!tracks.length) return;
-          const enabled=!tracks[0].enabled;
-          tracks.forEach(function(track){track.enabled=enabled;});
-          this.textContent=enabled?"MICRÓFONO":"MICRÓFONO SILENCIADO";
+        root.querySelector("#vanlucCallHangup").addEventListener("click",()=>vanlucEndCall(true));
+        root.querySelector("#vanlucCallMute").addEventListener("click",function(){
+          if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getAudioTracks();if(!tracks.length)return;
+          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?"Silenciar":"Micrófono off";
         });
-        root.querySelector("#vanlucCallAccept").addEventListener("click", function(){ vanlucAcceptIncoming(); });
-        root.querySelector("#vanlucCallReject").addEventListener("click", function(){ vanlucRejectIncoming(); });
+        root.querySelector("#vanlucCallCamera").addEventListener("click",function(){
+          if(!vanlucCall||!vanlucCall.localStream)return;const tracks=vanlucCall.localStream.getVideoTracks();if(!tracks.length)return;
+          const enabled=!tracks[0].enabled;tracks.forEach(t=>t.enabled=enabled);this.classList.toggle("is-off",!enabled);this.querySelector("small").textContent=enabled?"Cámara":"Cámara off";
+        });
+        root.querySelector("#vanlucCallSwitchCamera").addEventListener("click",vanlucSwitchCamera);
+        root.querySelector("#vanlucCallAccept").addEventListener("click",vanlucAcceptIncoming);
+        root.querySelector("#vanlucCallReject").addEventListener("click",vanlucRejectIncoming);
+        root.querySelector("#vanlucRemoteVideo").addEventListener("click",vanlucSwapVideoViews);
+        root.querySelector("#vanlucLocalVideo").addEventListener("click",vanlucSwapVideoViews);
         return root;
       }
-      function vanlucCallShow(name, mode, status, incoming) {
-        const root=vanlucCallOverlay();
-        root.style.display="flex";
+      function vanlucSwapVideoViews(){const stage=document.getElementById("vanlucCallVideos");if(stage)stage.classList.toggle("local-large");}
+      async function vanlucSwitchCamera(){
+        if(!vanlucCall||!vanlucCall.localStream||vanlucCall.mode!=="video")return;
+        const oldTrack=vanlucCall.localStream.getVideoTracks()[0];if(!oldTrack)return;
+        const nextFacing=(vanlucCall.cameraFacing||"user")==="user"?"environment":"user";
+        try{
+          const fresh=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:nextFacing},width:{ideal:1280},height:{ideal:720}},audio:false});
+          const nextTrack=fresh.getVideoTracks()[0];const sender=vanlucCall.pc&&vanlucCall.pc.getSenders().find(item=>item.track&&item.track.kind==="video");
+          if(sender)await sender.replaceTrack(nextTrack);vanlucCall.localStream.removeTrack(oldTrack);vanlucCall.localStream.addTrack(nextTrack);oldTrack.stop();vanlucCall.cameraFacing=nextFacing;
+          const local=document.getElementById("vanlucLocalVideo");if(local){local.srcObject=vanlucCall.localStream;local.play().catch(()=>{});}
+        }catch(error){vanlucCallStatus("No se pudo cambiar la cámara: "+error.message);}
+      }
+      function vanlucCallShow(name,mode,status,incoming){
+        const root=vanlucCallOverlay();root.style.display="flex";root.classList.toggle("audio-only",mode!=="video");
         root.querySelector("#vanlucCallName").textContent=name||"Usuario VANLUC";
         root.querySelector("#vanlucCallMode").textContent=mode==="video"?"VIDEOLLAMADA":"LLAMADA DE VOZ";
         root.querySelector("#vanlucCallStatus").textContent=status||"";
         root.querySelector("#vanlucCallAvatar").style.display=mode==="video"?"none":"grid";
         root.querySelector("#vanlucCallVideos").style.display=mode==="video"?"block":"none";
         root.querySelector("#vanlucCallIncomingActions").style.display=incoming?"flex":"none";
-        root.querySelector("#vanlucCallHangup").style.display=incoming?"none":"inline-block";
-        root.querySelector("#vanlucCallMute").style.display=incoming?"none":"inline-block";
+        root.querySelector("#vanlucCallHangup").style.display=incoming?"none":"flex";
+        root.querySelector("#vanlucCallMute").style.display=incoming?"none":"flex";
+        root.querySelector("#vanlucCallCamera").style.display=mode==="video"&&!incoming?"flex":"none";
+        root.querySelector("#vanlucCallSwitchCamera").style.display=mode==="video"&&!incoming?"flex":"none";
       }
       function vanlucCallHide() {
         const root=document.getElementById("vanlucCallOverlay");
@@ -3163,7 +3198,7 @@ async function loadPlaylistTrack(index, autoplay) {
           if(peer.error)throw peer.error;
           vanlucCall={id:crypto.randomUUID(),conversationId:activeChatId,peerId:peer.data,mode:mode,localStream:null,pc:null};
           vanlucCallShow(activeChatTitle,mode,"Solicitando permiso de "+(mode==="video"?"cámara y micrófono…":"micrófono…"),false);
-          vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:mode==="video"});
+          vanlucCall.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
           if(mode==="video"){
             const local=document.getElementById("vanlucLocalVideo");
             if(local){local.srcObject=vanlucCall.localStream;local.play().catch(function(){});}
@@ -3185,7 +3220,8 @@ async function loadPlaylistTrack(index, autoplay) {
         try{
           vanlucCallBusy=true;
           vanlucCallShow("Conectando…",call.mode,"Solicitando permiso de "+(call.mode==="video"?"cámara y micrófono…":"micrófono…"),false);
-          call.localStream=await navigator.mediaDevices.getUserMedia({audio:true,video:call.mode==="video"});
+          call.localStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:call.mode==="video"?{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}:false});
+          call.cameraFacing="user";
           if(call.mode==="video"){
             const local=document.getElementById("vanlucLocalVideo");
             if(local){local.srcObject=call.localStream;local.play().catch(function(){});}
