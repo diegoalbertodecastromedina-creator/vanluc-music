@@ -1596,7 +1596,11 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 
       if ("mediaSession" in navigator) {
         const mediaActions = {
-          play: function () { playerAudio.play().catch(function () {}); },
+          play: function () {
+            prepareAudioOutput().then(function () { return playerAudio.play(); }).catch(function (error) {
+              console.warn("No se pudo reanudar la reproducción:", error);
+            });
+          },
           pause: function () { playerAudio.pause(); },
           previoustrack: function () { playPreviousTrack(); },
           nexttrack: function () { playNextTrack(); },
@@ -1640,7 +1644,12 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
             const title = document.createElement("span");
             title.textContent = track.name;
             button.append(number, title);
-            button.addEventListener("click", function () { showSection("playerSection"); loadPlaylistTrack(index, true); });
+            button.addEventListener("click", function () {
+              showSection("playerSection");
+              prepareAudioOutput().then(function () { return loadPlaylistTrack(index, true); }).catch(function (error) {
+                playerMessage("No se pudo iniciar el audio: " + error.message);
+              });
+            });
             playlistItems.appendChild(button);
           });
         }
@@ -1893,6 +1902,19 @@ async function loadPlaylistTrack(index, autoplay) {
           bar.style.setProperty("--bar-energy", "0");
         });
       }
+
+      // Reactiva Web Audio desde una acción directa del usuario.
+      // Un AudioContext suspendido puede dejar avanzar el MP3 sin emitir sonido.
+      async function prepareAudioOutput() {
+        startAudioSpectrum();
+        if (spectrumContext && spectrumContext.state === "suspended") {
+          try {
+            await spectrumContext.resume();
+          } catch (error) {
+            console.warn("No se pudo reactivar el motor de audio:", error);
+          }
+        }
+      }
       document.getElementById("addTracksButton").addEventListener("click", function () { playlistInput.click(); });
       playlistInput.addEventListener("change", function (event) {
         const files = Array.from(event.target.files || []).filter(function (file) { return file.type.startsWith("audio/"); });
@@ -2050,8 +2072,13 @@ async function loadPlaylistTrack(index, autoplay) {
       document.getElementById("togglePlaybackButton").addEventListener("click", async function () {
         if (!playlist.length) { playlistInput.click(); return; }
         if (playerAudio.paused) {
-          try { await playerAudio.play(); playerMessage("Reproduciendo: " + (playlist[currentTrackIndex]?.name || "VANLUC MUSIC")); }
-          catch (error) { playerMessage("No se pudo reproducir este archivo: " + error.message); }
+          try {
+            await prepareAudioOutput();
+            await playerAudio.play();
+            playerMessage("Reproduciendo: " + (playlist[currentTrackIndex]?.name || "VANLUC MUSIC"));
+          } catch (error) {
+            playerMessage("No se pudo reproducir este archivo: " + error.message);
+          }
         } else playerAudio.pause();
         updatePlayerTrackInfo();
       });
