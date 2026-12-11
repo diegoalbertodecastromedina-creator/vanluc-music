@@ -235,34 +235,24 @@ begin
 end;
 $$;
 
--- Solo contactos aceptados pueden leer o enviar mensajes en chats directos.
+-- Las nuevas membresías de conversaciones directas solo se crean mediante
+-- vanluc_start_direct_chat(), que exige aceptación mutua. Se conserva la política
+-- por membresía para que los chats heredados sigan funcionando sin exponerlos.
 drop policy if exists "Members can read messages" on public.vanluc_messages;
 create policy "Members can read messages"
 on public.vanluc_messages for select to authenticated
-using (
-  exists(select 1 from public.vanluc_conversation_members m where m.conversation_id=vanluc_messages.conversation_id and m.user_id=auth.uid())
-  and exists(
-    select 1 from public.vanluc_conversation_members a
-    join public.vanluc_conversation_members b on b.conversation_id=a.conversation_id and b.user_id<>a.user_id
-    join public.vanluc_contacts c1 on c1.user_id=a.user_id and c1.contact_user_id=b.user_id
-    join public.vanluc_contacts c2 on c2.user_id=b.user_id and c2.contact_user_id=a.user_id
-    where a.conversation_id=vanluc_messages.conversation_id
-      and (select count(*) from public.vanluc_conversation_members x where x.conversation_id=a.conversation_id)=2
-  )
-);
+using (exists (
+  select 1 from public.vanluc_conversation_members m
+  where m.conversation_id=vanluc_messages.conversation_id and m.user_id=auth.uid()
+));
 drop policy if exists "Members can send their own messages" on public.vanluc_messages;
 create policy "Members can send their own messages"
 on public.vanluc_messages for insert to authenticated
 with check (
   sender_id=auth.uid()
-  and exists(select 1 from public.vanluc_conversation_members m where m.conversation_id=vanluc_messages.conversation_id and m.user_id=auth.uid())
-  and exists(
-    select 1 from public.vanluc_conversation_members a
-    join public.vanluc_conversation_members b on b.conversation_id=a.conversation_id and b.user_id<>a.user_id
-    join public.vanluc_contacts c1 on c1.user_id=a.user_id and c1.contact_user_id=b.user_id
-    join public.vanluc_contacts c2 on c2.user_id=b.user_id and c2.contact_user_id=a.user_id
-    where a.conversation_id=vanluc_messages.conversation_id
-      and (select count(*) from public.vanluc_conversation_members x where x.conversation_id=a.conversation_id)=2
+  and exists (
+    select 1 from public.vanluc_conversation_members m
+    where m.conversation_id=vanluc_messages.conversation_id and m.user_id=auth.uid()
   )
 );
 
