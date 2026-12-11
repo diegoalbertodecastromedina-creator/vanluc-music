@@ -3573,7 +3573,8 @@ async function loadPlaylistTrack(index, autoplay) {
       const chatAttachmentInput = document.getElementById("chatAttachmentInput");
       const chatPhotoInput = document.getElementById("chatPhotoInput");
       const chatVideoInput = document.getElementById("chatVideoInput");
-      let chatRecorder = null;
+      const chatVoiceButton = document.getElementById("chatSendButton");
+       let chatRecorder = null;
       let chatRecorderStream = null;
       let chatVoiceChunks = [];
 
@@ -3618,7 +3619,8 @@ async function loadPlaylistTrack(index, autoplay) {
       if (chatVideoInput) chatVideoInput.addEventListener("change",function(){const file=chatVideoInput.files && chatVideoInput.files[0];if(file)chatUploadMedia(file,"video");chatVideoInput.value="";});
 
       if (chatVoiceButton) chatVoiceButton.addEventListener("click",async function(){
-        if (!activeChatId || !chatRequireSession()) return;
+         if (chatComposeInput.value.trim()) return;
+         if (!activeChatId || !chatRequireSession()) return;
         if (chatRecorder && chatRecorder.state === "recording") { chatRecorder.stop(); chatVoiceButton.textContent="● VOZ"; chatVoiceButton.classList.remove("recording"); chatSetStatus("Procesando nota de voz..."); return; }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { chatSetStatus("Este navegador no permite grabar voz aquí. Puedes adjuntar un audio."); return; }
         try {
