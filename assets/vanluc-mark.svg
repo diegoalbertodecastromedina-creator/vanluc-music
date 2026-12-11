@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">VANLUC MUSIC</title><desc id="desc">Emblema V con auriculares y un relámpago azul eléctrico.</desc>
+<defs>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff27a"/><stop offset=".42" stop-color="#ffd500"/><stop offset="1" stop-color="#b87900"/></linearGradient>
+ <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e9fcff"/><stop offset=".35" stop-color="#43c8ff"/><stop offset="1" stop-color="#087bff"/></linearGradient>
+ <filter id="glowB" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="9" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <filter id="glowY" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="#07090d"/>
+<path d="M68 112 Q256 18 444 112 L444 398 Q256 494 68 398Z" fill="none" stroke="#15304d" stroke-width="7"/>
+<path d="M118 173 Q118 74 256 74 Q394 74 394 173" fill="none" stroke="url(#blue)" stroke-width="18" stroke-linecap="round" filter="url(#glowB)"/>
+<path d="M116 177 Q96 177 96 203 V282 Q96 308 123 308 H147 V184Z" fill="url(#gold)" stroke="#fff07a" stroke-width="5" filter="url(#glowY)"/>
+<path d="M396 177 Q416 177 416 203 V282 Q416 308 389 308 H365 V184Z" fill="url(#gold)" stroke="#fff07a" stroke-width="5" filter="url(#glowY)"/>
+<path d="M155 151 L256 365 L357 151 L310 151 L256 270 L202 151Z" fill="none" stroke="url(#gold)" stroke-width="25" stroke-linejoin="round" filter="url(#glowY)"/>
+<path d="M286 117 L214 251 H267 L235 365 L329 218 H274 L312 117Z" fill="url(#blue)" stroke="#d9f8ff" stroke-width="5" stroke-linejoin="round" filter="url(#glowB)"/>
+<circle cx="256" cy="405" r="17" fill="#ffd500" filter="url(#glowY)"/>
+<path d="M220 405 H130 M292 405 H382" stroke="#087bff" stroke-width="5" stroke-linecap="round" filter="url(#glowB)"/>
+</svg>
