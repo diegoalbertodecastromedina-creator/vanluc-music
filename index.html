@@ -2728,11 +2728,20 @@ async function loadPlaylistTrack(index, autoplay) {
           setVanlucPlaylistStatus("No hay conexión con Supabase.");
           return;
         }
-        const sessionResult = await supabaseClient.auth.getSession();
+        // Confirmar la identidad contra Auth en el servidor antes de escribir.
+        const [sessionResult, userResult] = await Promise.all([
+          supabaseClient.auth.getSession(),
+          supabaseClient.auth.getUser()
+        ]);
         const session = sessionResult.data && sessionResult.data.session;
-        if (sessionResult.error || !session) {
-          setVanlucPlaylistStatus("Inicia sesión para crear una playlist.");
+        const verifiedUser = userResult.data && userResult.data.user;
+        if (sessionResult.error || userResult.error || !session || !verifiedUser) {
+          setVanlucPlaylistStatus("Tu sesión no pudo verificarse. Cierra sesión, vuelve a entrar e inténtalo otra vez.");
           openAuth();
+          return;
+        }
+        if (session.user.id !== verifiedUser.id) {
+          setVanlucPlaylistStatus("La sesión local y la sesión verificada no coinciden. Cierra sesión y vuelve a entrar.");
           return;
         }
         const nameInput = document.getElementById("vanlucPlaylistName");
@@ -2748,7 +2757,7 @@ async function loadPlaylistTrack(index, autoplay) {
         button.disabled = true;
         setVanlucPlaylistStatus("Creando tu playlist…");
         const created = await supabaseClient.from("vanluc_playlists").insert({
-          owner_id: session.user.id,
+          owner_id: verifiedUser.id,
           name: name,
           description: descriptionInput.value.trim() || null,
           privacy: privacyInput.value
