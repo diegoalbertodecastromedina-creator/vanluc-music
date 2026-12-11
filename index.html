@@ -999,6 +999,12 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 .chat-bubble time{display:block;margin-top:5px;color:#91a8c3;font-size:9px;text-align:right}
 .chat-compose{display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(120,170,220,.16)}
 .chat-compose button{min-width:82px}
+.chat-media-tools{display:flex;gap:7px;flex-wrap:wrap;padding:10px 0 2px}
+.chat-media-tools button{flex:1;min-width:64px;padding:10px 8px;border:1px solid #287fd0;border-radius:10px;background:linear-gradient(135deg,#10243c,#08111e);color:#dff5ff;font-size:11px;font-weight:900}
+.chat-media-tools button.recording{border-color:#ff6868;color:#ffaaaa;box-shadow:0 0 14px #ff686855}
+.chat-bubble img,.chat-bubble video{display:block;max-width:100%;max-height:300px;border-radius:9px;margin-top:5px}
+.chat-bubble audio{display:block;width:min(260px,100%);max-width:100%;margin-top:5px}
+.chat-attachment-name{display:block;color:#a9c9e9;font-size:11px;margin-top:6px;overflow-wrap:anywhere}
 .chat-empty{padding:22px 10px;text-align:center;color:#91a8c3;font-size:12px}
 @media(max-width:720px){.chat-shell{grid-template-columns:1fr;min-height:0}.chat-conversation{min-height:420px}.chat-messages{min-height:260px;max-height:48vh}.chat-list{max-height:190px}}
 </style>
@@ -1316,6 +1322,15 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
           <section class="chat-panel chat-conversation" aria-label="Conversación">
             <div class="chat-active-head" id="chatActiveTitle">VANLUC CHAT <small style="display:block;color:#91a8c3;font-size:10px;font-weight:500;margin-top:4px">Tus conversaciones, en tiempo real.</small></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
+            <div class="chat-media-tools" aria-label="Opciones para compartir">
+              <button type="button" id="chatAttachButton" disabled>♫ AUDIO</button>
+              <button type="button" id="chatPhotoButton" disabled>▧ FOTO</button>
+              <button type="button" id="chatVideoButton" disabled>▶ VIDEO</button>
+              <button type="button" id="chatVoiceButton" disabled>● VOZ</button>
+            </div>
+            <input id="chatAttachmentInput" type="file" accept="audio/*,image/*,video/*" hidden>
+            <input id="chatPhotoInput" type="file" accept="image/*" capture="environment" hidden>
+            <input id="chatVideoInput" type="file" accept="video/*" capture="environment" hidden>
             <form id="chatComposeForm" class="chat-compose">
               <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Escribe un mensaje..." autocomplete="off" aria-label="Escribe un mensaje" disabled>
               <button type="submit" id="chatSendButton" disabled>ENVIAR</button>
@@ -2754,11 +2769,32 @@ async function loadPlaylistTrack(index, autoplay) {
       function chatRenderMessage(message) {
         const bubble = document.createElement("div");
         bubble.className = "chat-bubble" + (message.sender_id === currentSession.user.id ? " mine" : "");
-        const body = document.createElement("div");
-        body.textContent = message.body || "";
+        bubble.dataset.messageId = message.id || "";
+        const raw = message.body || "";
         const time = document.createElement("time");
         time.textContent = message.created_at ? new Date(message.created_at).toLocaleString("es-CO", {hour:"2-digit", minute:"2-digit", day:"2-digit", month:"short"}) : "";
-        bubble.append(body, time);
+        if (raw.startsWith("VANLUC_MEDIA:")) {
+          let media = null;
+          try { media = JSON.parse(raw.slice(13)); } catch (error) {}
+          if (!media || !media.path || !["audio","image","video"].includes(media.kind)) {
+            const fallback = document.createElement("div"); fallback.textContent = "Archivo multimedia no disponible."; bubble.append(fallback);
+          } else {
+            const loading = document.createElement("div"); loading.textContent = media.name || "Contenido multimedia"; bubble.append(loading);
+            supabaseClient.storage.from("vanluc-chat-media").createSignedUrl(media.path, 3600).then(function(result) {
+              if (result.error || !result.data || !result.data.signedUrl) { loading.textContent = "No se pudo cargar este archivo. Vuelve a abrir la conversación."; return; }
+              loading.remove();
+              let element;
+              if (media.kind === "image") { element = document.createElement("img"); element.alt = media.name || "Fotografía compartida"; element.src = result.data.signedUrl; }
+              else if (media.kind === "video") { element = document.createElement("video"); element.src = result.data.signedUrl; element.controls = true; element.playsInline = true; }
+              else { element = document.createElement("audio"); element.src = result.data.signedUrl; element.controls = true; }
+              bubble.insertBefore(element, time);
+              const caption = document.createElement("small"); caption.className = "chat-attachment-name"; caption.textContent = media.name || (media.kind === "audio" ? "Nota de voz" : "Archivo compartido"); bubble.insertBefore(caption, time);
+            }).catch(function() { loading.textContent = "No se pudo cargar el archivo multimedia."; });
+          }
+        } else {
+          const body = document.createElement("div"); body.textContent = raw; bubble.append(body);
+        }
+        bubble.append(time);
         chatMessages.appendChild(bubble);
       }
       async function chatLoadMessages(conversationId) {
@@ -2777,7 +2813,7 @@ async function loadPlaylistTrack(index, autoplay) {
         activeChatId = conversationId;
         activeChatTitle = title || "Conversación";
         chatActiveTitle.textContent = activeChatTitle;
-        chatComposeInput.disabled = false; chatSendButton.disabled = false;
+        chatComposeInput.disabled = false; chatSendButton.disabled = false;\n        [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){ if(button) button.disabled = false; });
         chatSetStatus("");
         if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
         await chatLoadMessages(conversationId);
@@ -2833,6 +2869,75 @@ async function loadPlaylistTrack(index, autoplay) {
           chatSearchResults.appendChild(button);
         });
       });
+      // Multimedia privada: los archivos se guardan en Storage y el mensaje solo conserva su referencia.
+      const chatAttachButton = document.getElementById("chatAttachButton");
+      const chatPhotoButton = document.getElementById("chatPhotoButton");
+      const chatVideoButton = document.getElementById("chatVideoButton");
+      const chatVoiceButton = document.getElementById("chatVoiceButton");
+      const chatAttachmentInput = document.getElementById("chatAttachmentInput");
+      const chatPhotoInput = document.getElementById("chatPhotoInput");
+      const chatVideoInput = document.getElementById("chatVideoInput");
+      let chatRecorder = null;
+      let chatRecorderStream = null;
+      let chatVoiceChunks = [];
+
+      async function chatUploadMedia(file, kind, forcedName) {
+        if (!chatRequireSession() || !activeChatId) { chatSetStatus("Abre una conversación antes de compartir archivos."); return; }
+        const maxBytes = kind === "video" ? 25 * 1024 * 1024 : 15 * 1024 * 1024;
+        if (!file || file.size > maxBytes) { chatSetStatus(kind === "video" ? "El video supera el límite de 25 MB." : "El archivo supera el límite de 15 MB."); return; }
+        if (!file.type || !(kind === "audio" ? file.type.startsWith("audio/") : kind === "image" ? file.type.startsWith("image/") : file.type.startsWith("video/"))) {
+          chatSetStatus("El formato del archivo no es compatible."); return;
+        }
+        const ext = (file.name && file.name.includes(".") ? file.name.split(".").pop() : file.type.split("/").pop()).replace(/[^a-zA-Z0-9]/g,"").slice(0,8) || "bin";
+        const path = currentSession.user.id + "/" + activeChatId + "/" + crypto.randomUUID() + "." + ext;
+        chatSetStatus("Subiendo " + (kind === "image" ? "fotografía" : kind === "video" ? "video" : "audio") + "...");
+        [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){if(button)button.disabled=true;});
+        try {
+          const upload = await supabaseClient.storage.from("vanluc-chat-media").upload(path, file, {contentType:file.type, upsert:false});
+          if (upload.error) throw upload.error;
+          const payload = {kind:kind,path:path,name:forcedName || file.name || (kind === "audio" ? "Nota de voz" : "Archivo VANLUC"),mime:file.type,size:file.size};
+          const result = await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:"VANLUC_MEDIA:" + JSON.stringify(payload)}).select("id,conversation_id,sender_id,body,created_at").single();
+          if (result.error) { await supabaseClient.storage.from("vanluc-chat-media").remove([path]); throw result.error; }
+          const empty = chatMessages.querySelector(".chat-empty"); if(empty) empty.remove();
+          chatRenderMessage(result.data); chatMessages.scrollTop=chatMessages.scrollHeight;
+          chatLoadConversations(); chatSetStatus("Contenido enviado.");
+        } catch(error) {
+          console.error("VANLUC multimedia:",error);
+          chatSetStatus("No se pudo enviar el archivo: " + (error.message || "comprueba la conexión y los permisos de almacenamiento."));
+        } finally {
+          [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){if(button)button.disabled=!activeChatId;});
+        }
+      }
+
+      if (chatAttachButton) chatAttachButton.addEventListener("click",function(){chatAttachmentInput.click();});
+      if (chatPhotoButton) chatPhotoButton.addEventListener("click",function(){chatPhotoInput.click();});
+      if (chatVideoButton) chatVideoButton.addEventListener("click",function(){chatVideoInput.click();});
+      if (chatAttachmentInput) chatAttachmentInput.addEventListener("change",function(){const file=chatAttachmentInput.files && chatAttachmentInput.files[0];if(file){const kind=file.type.startsWith("image/")?"image":file.type.startsWith("video/")?"video":"audio";chatUploadMedia(file,kind);}chatAttachmentInput.value="";});
+      if (chatPhotoInput) chatPhotoInput.addEventListener("change",function(){const file=chatPhotoInput.files && chatPhotoInput.files[0];if(file)chatUploadMedia(file,"image");chatPhotoInput.value="";});
+      if (chatVideoInput) chatVideoInput.addEventListener("change",function(){const file=chatVideoInput.files && chatVideoInput.files[0];if(file)chatUploadMedia(file,"video");chatVideoInput.value="";});
+
+      if (chatVoiceButton) chatVoiceButton.addEventListener("click",async function(){
+        if (!activeChatId || !chatRequireSession()) return;
+        if (chatRecorder && chatRecorder.state === "recording") { chatRecorder.stop(); chatVoiceButton.textContent="● VOZ"; chatVoiceButton.classList.remove("recording"); chatSetStatus("Procesando nota de voz..."); return; }
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { chatSetStatus("Este navegador no permite grabar voz aquí. Puedes adjuntar un audio."); return; }
+        try {
+          chatRecorderStream = await navigator.mediaDevices.getUserMedia({audio:true});
+          chatVoiceChunks = [];
+          chatRecorder = new MediaRecorder(chatRecorderStream);
+          chatRecorder.addEventListener("dataavailable",function(event){if(event.data && event.data.size)chatVoiceChunks.push(event.data);});
+          chatRecorder.addEventListener("stop",async function(){
+            const type = chatRecorder.mimeType || "audio/webm";
+            const blob = new Blob(chatVoiceChunks,{type:type});
+            chatRecorderStream.getTracks().forEach(function(track){track.stop();}); chatRecorderStream=null;
+            if(blob.size){const ext=type.includes("mp4")?"m4a":type.includes("ogg")?"ogg":"webm";const file=new File([blob],"Nota-de-voz-"+Date.now()+"."+ext,{type:type});await chatUploadMedia(file,"audio","Nota de voz");}
+          });
+          chatRecorder.start();
+          chatVoiceButton.textContent="■ DETENER";
+          chatVoiceButton.classList.add("recording");
+          chatSetStatus("Grabando nota de voz. Pulsa DETENER para enviarla.");
+        } catch(error) { chatSetStatus("No se pudo acceder al micrófono. Revisa el permiso del navegador."); }
+      });
+
       chatComposeForm.addEventListener("submit",async function(event){
         event.preventDefault();
         if(!chatRequireSession() || !activeChatId)return;
