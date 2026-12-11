@@ -1023,6 +1023,21 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 .chat-bubble img,.chat-bubble video{display:block;max-width:100%;max-height:300px;border-radius:9px;margin-top:5px}
 .chat-bubble audio{display:block;width:min(260px,100%);max-width:100%;margin-top:5px}
 .chat-attachment-name{display:block;color:#a9c9e9;font-size:11px;margin-top:6px;overflow-wrap:anywhere}
+
+.chat-audio-card{display:flex;align-items:center;gap:9px;min-width:0;width:min(270px,100%);padding:8px 9px;margin-top:4px;border:1px solid #287fd0;border-radius:12px;background:linear-gradient(110deg,#10243b,#090f19)}
+.chat-audio-play{flex:0 0 38px;width:38px;height:38px;border:1px solid #ffe500;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff08a,#ffd500 60%,#e8a900);color:#090b05;font-size:17px;font-weight:1000;padding:0}
+.chat-audio-meta{flex:1;min-width:0;color:#f2f7ff;font-size:11px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-audio-meta small{display:block;color:#91b9df;font-size:9px;font-weight:500;margin-top:3px}
+.chat-audio-menu{position:relative;flex:0 0 27px;margin-left:auto}
+.chat-audio-menu summary{list-style:none;display:grid;place-items:center;width:27px;height:30px;border-radius:7px;color:#c9e5ff;font-size:18px;letter-spacing:1px;cursor:pointer}
+.chat-audio-menu summary::-webkit-details-marker{display:none}
+.chat-audio-menu[open] summary{background:#087bff30;color:#ffe500}
+.chat-audio-menu-panel{position:absolute;right:0;top:32px;z-index:15;min-width:130px;padding:5px;border:1px solid #287fd0;border-radius:9px;background:#0a1422;box-shadow:0 8px 22px #000b}
+.chat-audio-menu-panel a{display:block;padding:8px 9px;color:#eaf5ff;text-decoration:none;font-size:10px;white-space:nowrap;border-radius:6px}
+.chat-audio-menu-panel a:active{background:#087bff35}
+.chat-bubble .chat-audio-card audio{display:none}
+.chat-incoming-toast{position:fixed;z-index:120;top:82px;left:50%;transform:translateX(-50%);width:min(calc(100vw - 28px),390px);padding:12px 15px;border:1px solid #168dff;border-radius:12px;background:linear-gradient(120deg,#10243b,#080e18);box-shadow:0 10px 32px #000b,0 0 18px #087bff55;color:#f4f8ff;font-size:12px;display:flex;align-items:center;gap:10px}
+
 .chat-empty{padding:22px 10px;text-align:center;color:#91a8c3;font-size:12px}
 @media(max-width:720px){.chat-shell{grid-template-columns:1fr;min-height:0}.chat-conversation{min-height:420px}.chat-messages{min-height:260px;max-height:48vh}.chat-list{max-height:190px}}
 </style>
@@ -2839,18 +2854,18 @@ async function loadPlaylistTrack(index, autoplay) {
             const message = payload.new;
             if (!message || message.sender_id === myUserId) return;
             const isViewingThisChat = activeChatId === message.conversation_id && !document.hidden;
-            if (!isViewingThisChat) {
-              const isMedia = (message.body || "").startsWith("VANLUC_MEDIA:");
-              const preview = isMedia ? "Te enviaron un archivo o una nota de voz." : (message.body || "Tienes un mensaje nuevo.").slice(0, 110);
-              try {
-                new Notification("Nuevo mensaje · VANLUC", {
-                  body: preview,
-                  tag: "vanluc-" + message.conversation_id,
-                  icon: "./favicon.ico"
-                });
-              } catch (error) {
-                console.warn("No se pudo mostrar la notificación:", error);
-              }
+            const isMedia = (message.body || "").startsWith("VANLUC_MEDIA:");
+            const preview = isMedia ? "Te enviaron un archivo o una nota de voz." : (message.body || "Tienes un mensaje nuevo.").slice(0, 110);
+            if (!document.hidden) {
+              const oldToast = document.getElementById("vanlucIncomingToast"); if (oldToast) oldToast.remove();
+              const toast = document.createElement("div"); toast.id = "vanlucIncomingToast"; toast.className = "chat-incoming-toast";
+              const mark = document.createElement("strong"); mark.textContent = "VANLUC";
+              const copy = document.createElement("span"); copy.textContent = "Nuevo mensaje: " + preview;
+              toast.append(mark, copy); document.body.appendChild(toast);
+              window.setTimeout(function () { toast.remove(); }, 5500);
+            } else if ("Notification" in window && Notification.permission === "granted") {
+              try { new Notification("Nuevo mensaje · VANLUC", {body:preview,tag:"vanluc-" + message.conversation_id,icon:"./favicon.ico"}); }
+              catch (error) { console.warn("No se pudo mostrar la notificación:", error); }
             }
             if (typeof chatLoadConversations === "function") chatLoadConversations();
           }).subscribe(function(status) {
@@ -2888,9 +2903,32 @@ async function loadPlaylistTrack(index, autoplay) {
               let element;
               if (media.kind === "image") { element = document.createElement("img"); element.alt = media.name || "Fotografía compartida"; element.src = result.data.signedUrl; }
               else if (media.kind === "video") { element = document.createElement("video"); element.src = result.data.signedUrl; element.controls = true; element.playsInline = true; }
-              else { element = document.createElement("audio"); element.src = result.data.signedUrl; element.controls = true; }
-              bubble.insertBefore(element, time);
-              const caption = document.createElement("small"); caption.className = "chat-attachment-name"; caption.textContent = media.name || (media.kind === "audio" ? "Nota de voz" : "Archivo compartido"); bubble.insertBefore(caption, time);
+              else {
+                const card = document.createElement("div"); card.className = "chat-audio-card";
+                element = document.createElement("audio"); element.src = result.data.signedUrl; element.preload = "metadata";
+                const play = document.createElement("button"); play.type = "button"; play.className = "chat-audio-play"; play.textContent = "▶"; play.setAttribute("aria-label", "Reproducir nota de voz");
+                const meta = document.createElement("div"); meta.className = "chat-audio-meta";
+                const name = document.createElement("span"); name.textContent = media.name || "Nota de voz";
+                const state = document.createElement("small"); state.textContent = "Toca ▶ para escuchar";
+                meta.append(name, state);
+                const menu = document.createElement("details"); menu.className = "chat-audio-menu";
+                const summary = document.createElement("summary"); summary.textContent = "⋮"; summary.setAttribute("aria-label", "Más opciones de audio");
+                const panel = document.createElement("div"); panel.className = "chat-audio-menu-panel";
+                const download = document.createElement("a"); download.href = result.data.signedUrl; download.download = media.name || "nota-de-voz"; download.textContent = "Descargar audio";
+                const open = document.createElement("a"); open.href = result.data.signedUrl; open.target = "_blank"; open.rel = "noopener"; open.textContent = "Abrir audio";
+                panel.append(download, open); menu.append(summary, panel);
+                play.addEventListener("click", async function () {
+                  if (element.paused) {
+                    document.querySelectorAll(".chat-bubble audio").forEach(function (other) { if (other !== element) other.pause(); });
+                    try { await element.play(); } catch (error) { state.textContent = "No se pudo reproducir. Intenta de nuevo."; }
+                  } else element.pause();
+                });
+                element.addEventListener("play", function () { play.textContent = "Ⅱ"; play.setAttribute("aria-label", "Pausar nota de voz"); state.textContent = "Reproduciendo…"; });
+                element.addEventListener("pause", function () { play.textContent = "▶"; play.setAttribute("aria-label", "Reproducir nota de voz"); if (!element.ended) state.textContent = "Pausada"; });
+                element.addEventListener("ended", function () { play.textContent = "▶"; state.textContent = "Nota de voz finalizada"; });
+                element.addEventListener("loadedmetadata", function () { const seconds = Math.floor(element.duration || 0); if (seconds) state.textContent = "Nota de voz · " + Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0"); });
+                card.append(play, meta, menu, element); bubble.insertBefore(card, time);
+              }
             }).catch(function() { loading.textContent = "No se pudo cargar el archivo multimedia."; });
           }
         } else {
