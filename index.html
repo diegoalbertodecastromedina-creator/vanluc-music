@@ -3090,6 +3090,7 @@ async function loadPlaylistTrack(index, autoplay) {
             loadCloudLibrary(session);
             loadCloudVideoLibrary(session);
             if (document.getElementById("discoverSection") && !document.getElementById("discoverSection").classList.contains("hidden")) loadSavedCatalogTracks();
+            loadVanlucPlaylists();
           }, 0);
           if (event === "SIGNED_OUT") {
             currentCloudVideoId = null;
@@ -3101,6 +3102,10 @@ async function loadPlaylistTrack(index, autoplay) {
             renderPlaylist();
             updatePlayerTrackInfo();
             discoverSavedTracks = [];
+            vanlucPlaylists = [];
+            activeVanlucPlaylistId = null;
+            vanlucPlaylistItems = [];
+            renderVanlucPlaylists();
             showSection("homeSection");
           }
         });
