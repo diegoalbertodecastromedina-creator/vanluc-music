@@ -1051,6 +1051,24 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 #chatSection.chat-in-conversation .chat-messages{font-family:var(--vanluc-chat-font,Arial,sans-serif)!important;background-color:var(--vanluc-chat-bg,#050912)!important}
 #chatSection.chat-in-conversation .chat-bubble{font-family:var(--vanluc-chat-font,Arial,sans-serif)!important;font-size:var(--vanluc-chat-size,14px)!important}
 #chatSection.chat-in-conversation .chat-messages{background-image:none}
+
+#chatSection.chat-in-conversation .chat-conversation{position:relative;isolation:isolate}
+#vanlucChatWallpaperArt{position:absolute;z-index:0;pointer-events:none;inset:calc(70px + env(safe-area-inset-top)) 0 calc(74px + env(safe-area-inset-bottom));overflow:hidden;opacity:.76}
+#vanlucChatWallpaperArt .vl-wall-ticket{position:absolute;width:142px;height:76px;border:1px solid color-mix(in srgb,var(--vl-wall-accent,#ffd500) 48%,transparent);border-radius:11px;background:linear-gradient(135deg,color-mix(in srgb,var(--vl-wall-accent,#ffd500) 13%,#101a2a),rgba(5,12,23,.68));box-shadow:0 8px 24px #0003;display:flex;align-items:center;gap:8px;padding:9px;color:#eaf6ff;transform:rotate(-12deg)}
+#vanlucChatWallpaperArt .vl-wall-ticket:nth-child(1){left:-35px;top:13%;transform:rotate(-13deg)}
+#vanlucChatWallpaperArt .vl-wall-ticket:nth-child(2){right:-38px;top:43%;transform:rotate(12deg);width:154px}
+#vanlucChatWallpaperArt .vl-wall-ticket:nth-child(3){left:8%;bottom:7%;transform:rotate(7deg);width:126px;height:64px;opacity:.68}
+#vanlucChatWallpaperArt .vl-wall-mark{font-size:22px;color:var(--vl-wall-accent,#ffd500);font-weight:1000}
+#vanlucChatWallpaperArt .vl-wall-copy{font-size:9px;line-height:1.35;letter-spacing:1px;font-weight:900}
+#vanlucChatWallpaperArt .vl-wall-copy small{display:block;color:var(--vl-wall-accent,#43c8ff);font-size:7px;letter-spacing:2px;margin-top:4px}
+#vanlucChatWallpaperArt .vl-wall-wave{height:18px;display:flex;align-items:center;gap:2px}
+#vanlucChatWallpaperArt .vl-wall-wave i{display:block;width:2px;border-radius:3px;height:var(--h);background:var(--vl-wall-accent,#ffd500)}
+#chatSection.chat-in-conversation .chat-messages{position:relative;z-index:1;background-color:transparent!important;background-image:radial-gradient(circle at 15% 20%,color-mix(in srgb,var(--vl-wall-accent,#ffd500) 12%,transparent) 0 1px,transparent 2px),radial-gradient(circle at 82% 63%,rgba(67,200,255,.07) 0 1px,transparent 2px)!important}
+#chatSection.chat-in-conversation .chat-active-head,#chatSection.chat-in-conversation .chat-compose{position:relative;z-index:2}
+#vanlucRoomSettings .vl-room-color{width:35px;height:35px;border-radius:50%;border:2px solid #ffffff55;padding:0}
+#vanlucRoomSettings .vl-room-color[aria-pressed="true"]{outline:2px solid #fff;outline-offset:3px}
+#vanlucRoomSettings .vl-room-preview{padding:12px;border:1px solid #34516d;border-radius:12px;background:#0a1422;margin-top:14px;min-height:58px}
+
 .chat-back-button,.chat-call-button,.chat-more-button{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(70,174,255,.5);border-radius:12px;background:linear-gradient(145deg,#15385d,#0a1728);color:#eaf7ff;font-size:21px}
 .chat-back-button{font-size:29px;color:#ffe500}
 .chat-peer-avatar,.chat-peer-avatar-fallback{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;border:2px solid #ffd500;box-shadow:0 0 14px #087bff66}
@@ -1460,6 +1478,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
           </aside>
           <section class="chat-panel chat-conversation" aria-label="Conversación">
+            <div id="vanlucChatWallpaperArt" aria-hidden="true"><div class="vl-wall-ticket"><span class="vl-wall-mark">V</span><span class="vl-wall-copy">VANLUC MUSIC<small>TU MUNDO · TU MÚSICA</small></span></div><div class="vl-wall-ticket"><span class="vl-wall-mark">♫</span><span class="vl-wall-copy">CONNECT<small>SHARE THE MOMENT</small><span class="vl-wall-wave"><i style="--h:5px"></i><i style="--h:13px"></i><i style="--h:8px"></i><i style="--h:18px"></i><i style="--h:10px"></i><i style="--h:15px"></i><i style="--h:6px"></i><i style="--h:12px"></i></span></span></div><div class="vl-wall-ticket"><span class="vl-wall-mark">✦</span><span class="vl-wall-copy">VANLUC<small>CHAT EXPERIENCE</small></span></div></div>
             <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><img id="chatPeerAvatar" class="chat-peer-avatar" alt="Foto del contacto" hidden><span id="chatPeerAvatarFallback" class="chat-peer-avatar-fallback">V</span><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
             <input id="chatAttachmentInput" type="file" accept="audio/*" hidden>
@@ -3327,37 +3346,38 @@ async function loadPlaylistTrack(index, autoplay) {
       if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function(){vanlucBeginCall("audio");});
       if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function(){vanlucBeginCall("video");});
 
-      function chatRoomPreferences(){
-        try{return JSON.parse(localStorage.getItem("vanlucChatRoomPreferences")||"{}");}catch(e){return {};}
-      }
+      function chatRoomPreferences(){try{return JSON.parse(localStorage.getItem("vanlucChatRoomPreferences")||"{}");}catch(e){return {};}}
       function chatApplyRoomSettings(){
-        const p=chatRoomPreferences();
-        const font=p.font||"Arial, sans-serif";
-        const size=p.size||"14";
-        const bg=p.background||"#050912";
-        chatMessages.style.setProperty("--vanluc-chat-font",font);
-        chatMessages.style.setProperty("--vanluc-chat-size",size+"px");
-        chatMessages.style.setProperty("--vanluc-chat-bg",bg);
-        const conversation=document.querySelector("#chatSection .chat-conversation");
-        if(conversation)conversation.style.background=bg;
+        const p=chatRoomPreferences(),font=p.font||"Arial, Helvetica, sans-serif",size=p.size||"15",bg=p.background||"#050912",accent=p.accent||"#ffd500";
+        chatMessages.style.setProperty("--vanluc-chat-font",font);chatMessages.style.setProperty("--vanluc-chat-size",size+"px");chatMessages.style.setProperty("--vanluc-chat-bg",bg);chatMessages.style.backgroundColor="transparent";
+        const conversation=document.querySelector("#chatSection .chat-conversation");if(conversation)conversation.style.background=bg;
+        const art=document.getElementById("vanlucChatWallpaperArt");if(art)art.style.setProperty("--vl-wall-accent",accent);
       }
       function chatShowRoomSettings(){
-        let modal=document.getElementById("vanlucRoomSettings");
-        if(modal){modal.remove();return;}
-        const p=chatRoomPreferences();
-        modal=document.createElement("div");modal.id="vanlucRoomSettings";
-        modal.style.cssText="position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;padding:20px;background:#000b;backdrop-filter:blur(9px)";
-        modal.innerHTML='<div style="width:min(100%,360px);padding:20px;border:1px solid #287ac0;border-radius:18px;background:linear-gradient(145deg,#122943,#07111f);color:#fff;box-shadow:0 18px 50px #000b"><h3 style="margin:0 0 16px;color:#ffd500">PERSONALIZAR SALA</h3><label style="display:block;margin:12px 0 6px">Tipo de letra</label><select id="vanlucRoomFont" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0"><option value="Arial, sans-serif">Moderna</option><option value="Georgia, serif">Clásica</option><option value="Verdana, sans-serif">Redondeada</option><option value="monospace">Monoespaciada</option></select><label style="display:block;margin:12px 0 6px">Tamaño del texto</label><select id="vanlucRoomSize" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0"><option value="12">Pequeño</option><option value="14">Mediano</option><option value="16">Grande</option><option value="18">Muy grande</option><option value="20">Extra grande</option></select><label style="display:block;margin:12px 0 6px">Color de la sala</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-bg="#050912" aria-label="Negro" style="width:38px;height:38px;border-radius:50%;background:#050912;border:2px solid white"></button><button type="button" data-bg="#10243a" aria-label="Azul" style="width:38px;height:38px;border-radius:50%;background:#10243a;border:2px solid #69caff"></button><button type="button" data-bg="#24152f" aria-label="Violeta" style="width:38px;height:38px;border-radius:50%;background:#24152f;border:2px solid #bd8cff"></button><button type="button" data-bg="#202020" aria-label="Grafito" style="width:38px;height:38px;border-radius:50%;background:#202020;border:2px solid #aaa"></button><button type="button" data-bg="#183027" aria-label="Verde oscuro" style="width:38px;height:38px;border-radius:50%;background:#183027;border:2px solid #71d6a2"></button></div><p id="vanlucRoomColorName" style="font-size:12px;color:#a9c9e9">Elige un color para el fondo.</p><div style="display:flex;gap:8px;margin-top:18px"><button id="vanlucRoomSave" type="button" style="flex:1;padding:13px;border:0;border-radius:10px;background:#ffd500;color:#080b10;font-weight:900">GUARDAR</button><button id="vanlucRoomCancel" type="button" style="padding:13px;border:1px solid #4a83b5;border-radius:10px;background:transparent;color:#fff">CERRAR</button></div></div>';
+        let modal=document.getElementById("vanlucRoomSettings");if(modal){modal.remove();return;}
+        const p=chatRoomPreferences();modal=document.createElement("div");modal.id="vanlucRoomSettings";
+        modal.style.cssText="position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;padding:14px;background:#000c;backdrop-filter:blur(10px);overflow:auto";
+        modal.innerHTML=`<div style="width:min(100%,390px);max-height:92dvh;overflow:auto;padding:18px;border:1px solid #287ac0;border-radius:18px;background:linear-gradient(145deg,#122943,#07111f);color:#fff;box-shadow:0 18px 50px #000b">
+        <h3 style="margin:0 0 5px;color:#ffd500">PERSONALIZAR CHAT</h3><p style="margin:0 0 14px;color:#a9c9e9;font-size:12px">Dale tu propio estilo a cada conversación.</p>
+        <label style="display:block;margin:12px 0 7px;font-weight:800">TIPOGRAFÍA</label>
+        <select id="vanlucRoomFont" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0">
+        <option value="Arial, Helvetica, sans-serif">Arial · Limpia</option><option value="system-ui, sans-serif">Sistema · Moderna</option><option value="Verdana, Geneva, sans-serif">Verdana · Amplia</option><option value="Tahoma, Geneva, sans-serif">Tahoma · Compacta</option><option value="Trebuchet MS, sans-serif">Trebuchet · Suave</option><option value="Georgia, serif">Georgia · Elegante</option><option value="Palatino Linotype, Book Antiqua, serif">Palatino · Editorial</option><option value="Times New Roman, serif">Times · Clásica</option><option value="Courier New, monospace">Courier · Técnica</option><option value="Lucida Console, monospace">Lucida · Digital</option><option value="cursive">Manuscrita · Sistema</option></select>
+        <label style="display:block;margin:14px 0 7px;font-weight:800">TAMAÑO DE LETRA</label><select id="vanlucRoomSize" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0">
+        <option value="11">11 px · Muy pequeño</option><option value="12">12 px · Pequeño</option><option value="13">13 px</option><option value="14">14 px</option><option value="15">15 px · Normal</option><option value="16">16 px · Grande</option><option value="18">18 px</option><option value="20">20 px · Muy grande</option><option value="22">22 px</option><option value="24">24 px · Extra grande</option></select>
+        <label style="display:block;margin:15px 0 8px;font-weight:800">FONDO Y COLOR DE LOS BOLETOS</label>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px" id="vanlucRoomColors">
+        <button type="button" class="vl-room-color" data-bg="#050912" data-accent="#ffd500" aria-label="Negro eléctrico" title="Negro eléctrico" style="background:linear-gradient(135deg,#050912 50%,#ffd500 50%)"></button><button type="button" class="vl-room-color" data-bg="#10243a" data-accent="#43c8ff" aria-label="Azul eléctrico" title="Azul eléctrico" style="background:linear-gradient(135deg,#10243a 50%,#43c8ff 50%)"></button><button type="button" class="vl-room-color" data-bg="#24152f" data-accent="#c69aff" aria-label="Violeta" title="Violeta" style="background:linear-gradient(135deg,#24152f 50%,#c69aff 50%)"></button><button type="button" class="vl-room-color" data-bg="#202020" data-accent="#f4f4f4" aria-label="Grafito" title="Grafito" style="background:linear-gradient(135deg,#202020 50%,#f4f4f4 50%)"></button><button type="button" class="vl-room-color" data-bg="#183027" data-accent="#71d6a2" aria-label="Verde profundo" title="Verde profundo" style="background:linear-gradient(135deg,#183027 50%,#71d6a2 50%)"></button><button type="button" class="vl-room-color" data-bg="#321b19" data-accent="#ff9878" aria-label="Cobre" title="Cobre" style="background:linear-gradient(135deg,#321b19 50%,#ff9878 50%)"></button><button type="button" class="vl-room-color" data-bg="#20213b" data-accent="#9daaff" aria-label="Índigo" title="Índigo" style="background:linear-gradient(135deg,#20213b 50%,#9daaff 50%)"></button><button type="button" class="vl-room-color" data-bg="#30251a" data-accent="#f3c77b" aria-label="Ámbar" title="Ámbar" style="background:linear-gradient(135deg,#30251a 50%,#f3c77b 50%)"></button></div>
+        <div class="vl-room-preview" id="vanlucRoomPreview"><span style="color:#ffd500;font-weight:900">VANLUC MUSIC</span><div id="vanlucRoomPreviewText" style="margin-top:5px">Así se verá el texto de tus mensajes.</div></div>
+        <div style="display:flex;gap:8px;margin-top:16px"><button id="vanlucRoomSave" type="button" style="flex:1;padding:13px;border:0;border-radius:10px;background:#ffd500;color:#080b10;font-weight:900">GUARDAR CAMBIOS</button><button id="vanlucRoomCancel" type="button" style="padding:13px;border:1px solid #4a83b5;border-radius:10px;background:transparent;color:#fff">CERRAR</button></div></div>`;
         document.body.appendChild(modal);
-        const font=modal.querySelector("#vanlucRoomFont"),size=modal.querySelector("#vanlucRoomSize");
-        font.value=p.font||"Arial, sans-serif";size.value=p.size||"14";
-        let background=p.background||"#050912";
-        modal.querySelectorAll("[data-bg]").forEach(btn=>btn.addEventListener("click",()=>{background=btn.dataset.bg;modal.querySelector("#vanlucRoomColorName").textContent="Color seleccionado: "+background;}));
-        modal.querySelector("#vanlucRoomSave").addEventListener("click",()=>{
-          localStorage.setItem("vanlucChatRoomPreferences",JSON.stringify({font:font.value,size:size.value,background}));
-          chatApplyRoomSettings();modal.remove();
-        });
-        modal.querySelector("#vanlucRoomCancel").addEventListener("click",()=>modal.remove());
+        const font=modal.querySelector("#vanlucRoomFont"),size=modal.querySelector("#vanlucRoomSize"),preview=modal.querySelector("#vanlucRoomPreviewText"),previewBox=modal.querySelector("#vanlucRoomPreview");
+        font.value=p.font||"Arial, Helvetica, sans-serif";size.value=p.size||"15";let background=p.background||"#050912",accent=p.accent||"#ffd500";
+        const updatePreview=()=>{preview.style.fontFamily=font.value;preview.style.fontSize=size.value+"px";previewBox.style.background=background;previewBox.style.borderColor=accent;};
+        font.addEventListener("change",updatePreview);size.addEventListener("change",updatePreview);
+        modal.querySelectorAll("[data-bg]").forEach(btn=>{btn.setAttribute("aria-pressed",String(btn.dataset.bg===background));btn.addEventListener("click",()=>{background=btn.dataset.bg;accent=btn.dataset.accent;modal.querySelectorAll("[data-bg]").forEach(b=>b.setAttribute("aria-pressed",String(b===btn)));updatePreview();});});
+        updatePreview();
+        modal.querySelector("#vanlucRoomSave").addEventListener("click",()=>{localStorage.setItem("vanlucChatRoomPreferences",JSON.stringify({font:font.value,size:size.value,background,accent}));chatApplyRoomSettings();modal.remove();});
+        modal.querySelector("#vanlucRoomCancel").addEventListener("click",()=>modal.remove());modal.addEventListener("click",e=>{if(e.target===modal)modal.remove();});
       }
       if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
         let menu = document.getElementById("vanlucChatMoreMenu");
