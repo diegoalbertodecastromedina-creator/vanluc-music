@@ -577,6 +577,44 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 .vanluc-cinema-frame:fullscreen{width:100vw;height:100vh;max-height:none;aspect-ratio:auto;border-radius:0}
 .vanluc-cinema-frame:fullscreen video{width:100%;height:100%;max-height:none}
 @media(max-width:620px){.vanluc-cinema-shell{padding:7px;border-radius:14px}.vanluc-video-toolbar{justify-content:center}.vanluc-video-toolbar button,.vanluc-video-toolbar select{height:32px}}
+
+/* VANLUC PLAYLIST STUDIO */
+.vanluc-playlist-studio{margin:22px 0 26px;padding:18px;border:1px solid #25466e;border-radius:20px;background:linear-gradient(145deg,#101b2b 0%,#090e17 70%);box-shadow:inset 0 0 35px #087bff12,0 16px 38px #0006}
+.vanluc-playlist-topline{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vanluc-playlist-kicker{font-size:10px;font-weight:900;letter-spacing:2px;color:var(--blue-bright)}
+.vanluc-playlist-studio h2{margin:7px 0 5px;color:var(--yellow);font-size:clamp(21px,4vw,29px);letter-spacing:1px}
+.vanluc-playlist-intro{margin:0 0 16px;color:var(--muted);font-size:13px;line-height:1.5}
+.vanluc-playlist-create{display:grid;grid-template-columns:1.1fr 1.4fr 1fr auto;gap:9px;align-items:center;padding:13px;border:1px solid #263b55;border-radius:14px;background:#080d15}
+.vanluc-playlist-create input,.vanluc-playlist-create select,.vanluc-playlist-add select{width:100%;min-width:0;min-height:43px;padding:10px 12px;border:1px solid #344a67;border-radius:10px;background:#0d1522;color:var(--text);outline:none}
+.vanluc-playlist-create input:focus,.vanluc-playlist-create select:focus,.vanluc-playlist-add select:focus{border-color:var(--blue-bright);box-shadow:0 0 0 2px #087bff22}
+.vanluc-playlist-create button,.vanluc-playlist-add button{min-height:43px;padding:10px 14px;border:1px solid #ffe50088;border-radius:10px;background:linear-gradient(135deg,#ffe500,#d6a900);color:#090b10;font-size:11px;font-weight:1000;letter-spacing:.5px}
+.vanluc-playlist-layout{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.35fr);gap:12px;margin-top:13px}
+.vanluc-playlist-pane{min-width:0;padding:13px;border:1px solid #263b55;border-radius:14px;background:#0b111c}
+.vanluc-playlist-pane-title{margin:0 0 10px;color:#a9cfff;font-size:10px;font-weight:900;letter-spacing:1.5px}
+.vanluc-playlist-list{display:grid;gap:8px}
+.vanluc-playlist-entry{display:flex;align-items:center;gap:7px;padding:8px;border:1px solid #263b55;border-radius:11px;background:#101a29}
+.vanluc-playlist-open{display:flex;flex:1;min-width:0;align-items:center;gap:9px;padding:3px;border:0;background:transparent;color:var(--text);text-align:left}
+.vanluc-playlist-open strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.vanluc-playlist-open small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.vanluc-playlist-symbol{display:grid;flex:0 0 36px;width:36px;height:36px;place-items:center;border:1px solid #087bff88;border-radius:9px;background:linear-gradient(145deg,#142e50,#0b1320);color:var(--yellow);font-size:18px}
+.vanluc-playlist-delete{flex:0 0 32px;width:32px;height:32px;border:1px solid #7c3944;border-radius:8px;background:#28131a;color:#ff929d;font-weight:900}
+.vanluc-playlist-empty{padding:14px;border:1px dashed #344a67;border-radius:10px;color:var(--muted);font-size:12px;line-height:1.5}
+.vanluc-playlist-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:12px}
+.vanluc-playlist-detail-head h3{margin:0;color:var(--yellow);font-size:17px;overflow-wrap:anywhere}
+.vanluc-playlist-detail-head p{margin:5px 0 0;color:var(--muted);font-size:11px;line-height:1.4}
+.vanluc-privacy-pill{flex:0 0 auto;padding:5px 8px;border:1px solid #087bff88;border-radius:999px;color:#9bdcff;font-size:9px;font-weight:900;letter-spacing:.6px}
+.vanluc-playlist-add{display:grid;grid-template-columns:1fr auto;gap:8px;margin:12px 0;padding:10px;border:1px solid #263b55;border-radius:11px;background:#080d15}
+.vanluc-playlist-song{display:flex;align-items:center;gap:9px;padding:9px 2px;border-bottom:1px solid #263344}
+.vanluc-playlist-song:last-child{border-bottom:0}
+.vanluc-playlist-song img{width:42px;height:42px;flex:0 0 42px;object-fit:cover;border-radius:8px;background:#172235}
+.vanluc-playlist-song-copy{flex:1;min-width:0}
+.vanluc-playlist-song-copy strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.vanluc-playlist-song-copy small{display:block;margin-top:3px;color:var(--muted);font-size:10px}
+.vanluc-playlist-song button{width:30px;height:30px;border:1px solid #7c3944;border-radius:8px;background:#28131a;color:#ff929d}
+.vanluc-playlist-status{min-height:18px;margin:9px 0 0;color:#8ecbff;font-size:11px}
+@media(max-width:720px){.vanluc-playlist-create{grid-template-columns:1fr 1fr}.vanluc-playlist-create button{grid-column:1/-1}.vanluc-playlist-layout{grid-template-columns:1fr}.vanluc-playlist-add{grid-template-columns:1fr}.vanluc-playlist-add button{width:100%}}
+@media(max-width:420px){.vanluc-playlist-studio{padding:13px}.vanluc-playlist-create{grid-template-columns:1fr}.vanluc-playlist-create button{grid-column:auto}}
+
 </style>
 </head>
 
@@ -803,6 +841,33 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
           <button type="button" data-discover-mode="artists"><span>✦</span><strong>ARTISTAS</strong><small>Talento independiente</small></button>
           <button type="button" data-section="roomsSection"><span>◎</span><strong>COMUNIDAD</strong><small>Compartir descubrimientos</small></button>
         </div>
+        <section class="vanluc-playlist-studio" id="vanlucPlaylistStudio" aria-label="Mis playlists">
+          <div class="vanluc-playlist-topline"><span class="vanluc-playlist-kicker">VANLUC / TU COLECCIÓN PERSONAL</span><span class="player-live-mark">● PLAYLISTS</span></div>
+          <h2>DALE FORMA A TU SONIDO.</h2>
+          <p class="vanluc-playlist-intro">Crea tus propias listas, organiza tus canciones y decide quién puede descubrirlas.</p>
+          <form class="vanluc-playlist-create" id="vanlucPlaylistCreateForm">
+            <input id="vanlucPlaylistName" type="text" maxlength="80" placeholder="Nombre de tu playlist" aria-label="Nombre de tu playlist" required>
+            <input id="vanlucPlaylistDescription" type="text" maxlength="180" placeholder="Descripción (opcional)" aria-label="Descripción de la playlist">
+            <select id="vanlucPlaylistPrivacy" aria-label="Privacidad de la playlist">
+              <option value="private">🔒 Privada</option>
+              <option value="friends">♧ Amigos</option>
+              <option value="public">◎ Pública</option>
+              <option value="community">✦ Comunidad</option>
+            </select>
+            <button type="submit" id="vanlucPlaylistCreateButton">＋ CREAR PLAYLIST</button>
+          </form>
+          <div class="vanluc-playlist-layout">
+            <div class="vanluc-playlist-pane">
+              <h3 class="vanluc-playlist-pane-title">MIS PLAYLISTS</h3>
+              <div class="vanluc-playlist-list" id="vanlucPlaylistList" aria-live="polite"><div class="vanluc-playlist-empty">Inicia sesión para crear y organizar tus playlists.</div></div>
+            </div>
+            <div class="vanluc-playlist-pane">
+              <h3 class="vanluc-playlist-pane-title">TU SELECCIÓN</h3>
+              <div id="vanlucPlaylistDetail"><div class="vanluc-playlist-empty">Crea una playlist o selecciona una de tu colección para ver sus canciones.</div></div>
+            </div>
+          </div>
+          <p class="vanluc-playlist-status" id="vanlucPlaylistStatus" role="status" aria-live="polite"></p>
+        </section>
         <div class="discover-section-heading"><div><span>SONIDOS A TU ALCANCE</span><h2>Explora tu universo</h2></div><button type="button" class="discover-refresh" id="refreshDiscoverButton">↻ ACTUALIZAR</button></div>
         <div id="discoverResults" aria-live="polite"><div class="discover-loading">Preparando tu universo musical...</div></div>
         <p class="discover-footnote">El catálogo público de VANLUC crecerá con artistas y contenido autorizado. Tu biblioteca privada solo la ves tú.</p>
@@ -1594,7 +1659,10 @@ async function loadPlaylistTrack(index, autoplay) {
           const activeSection = sectionId === "discoverSection" ? "playerSection" : sectionId;
           button.classList.toggle("active", button.dataset.section === activeSection);
         });
-        if (sectionId === "discoverSection") loadDiscoverHub(false);
+        if (sectionId === "discoverSection") {
+          loadDiscoverHub(false);
+          loadVanlucPlaylists();
+        }
         const miniDock = document.getElementById("miniPlayerDock");
         if (miniDock) miniDock.classList.add("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2447,6 +2515,258 @@ async function loadPlaylistTrack(index, autoplay) {
       let discoverSearchTimer = null;
       let discoverSearchToken = 0;
 
+      let vanlucPlaylists = [];
+      let activeVanlucPlaylistId = null;
+      let vanlucPlaylistItems = [];
+
+      function setVanlucPlaylistStatus(message) {
+        const status = document.getElementById("vanlucPlaylistStatus");
+        if (status) status.textContent = message || "";
+      }
+
+      function privacyLabel(value) {
+        return ({ private: "PRIVADA", friends: "AMIGOS", public: "PÚBLICA", community: "COMUNIDAD" })[value] || "PRIVADA";
+      }
+
+      function renderVanlucPlaylists() {
+        const list = document.getElementById("vanlucPlaylistList");
+        if (!list) return;
+        list.textContent = "";
+        if (!currentSession || !currentSession.user) {
+          list.appendChild(discoverElement("div", "vanluc-playlist-empty", "Inicia sesión para guardar tus playlists en tu cuenta."));
+          renderVanlucPlaylistDetail();
+          return;
+        }
+        if (!vanlucPlaylists.length) {
+          list.appendChild(discoverElement("div", "vanluc-playlist-empty", "Todavía no tienes playlists. Crea la primera con el formulario de arriba."));
+          renderVanlucPlaylistDetail();
+          return;
+        }
+        vanlucPlaylists.forEach(function (entry) {
+          const row = discoverElement("div", "vanluc-playlist-entry");
+          const open = discoverElement("button", "vanluc-playlist-open");
+          open.type = "button";
+          const symbol = discoverElement("span", "vanluc-playlist-symbol", "♫");
+          const copy = discoverElement("span", "");
+          copy.append(discoverElement("strong", "", entry.name || "Playlist sin nombre"), discoverElement("small", "", privacyLabel(entry.privacy) + " · " + (entry.description || "Tu colección musical")));
+          open.append(symbol, copy);
+          open.addEventListener("click", function () {
+            activeVanlucPlaylistId = entry.id;
+            loadVanlucPlaylistItems(entry.id);
+          });
+          const remove = discoverElement("button", "vanluc-playlist-delete", "×");
+          remove.type = "button";
+          remove.setAttribute("aria-label", "Eliminar playlist " + (entry.name || ""));
+          remove.title = "Eliminar playlist";
+          remove.addEventListener("click", async function () {
+            if (!supabaseClient || !currentSession || !window.confirm("¿Eliminar la playlist «" + (entry.name || "sin nombre") + "» y las canciones asociadas a esta lista?")) return;
+            remove.disabled = true;
+            const deleted = await supabaseClient.from("vanluc_playlists").delete().eq("id", entry.id).eq("owner_id", currentSession.user.id);
+            if (deleted.error) {
+              remove.disabled = false;
+              setVanlucPlaylistStatus("No se pudo eliminar la playlist: " + deleted.error.message);
+              return;
+            }
+            if (activeVanlucPlaylistId === entry.id) {
+              activeVanlucPlaylistId = null;
+              vanlucPlaylistItems = [];
+            }
+            setVanlucPlaylistStatus("Playlist eliminada.");
+            await loadVanlucPlaylists();
+          });
+          row.append(open, remove);
+          if (entry.id === activeVanlucPlaylistId) row.style.borderColor = "#43c8ff";
+          list.appendChild(row);
+        });
+        renderVanlucPlaylistDetail();
+      }
+
+      function renderVanlucPlaylistDetail() {
+        const detail = document.getElementById("vanlucPlaylistDetail");
+        if (!detail) return;
+        detail.textContent = "";
+        const selected = vanlucPlaylists.find(function (entry) { return entry.id === activeVanlucPlaylistId; });
+        if (!selected) {
+          detail.appendChild(discoverElement("div", "vanluc-playlist-empty", "Selecciona una playlist para ver su contenido. Puedes añadir canciones desde Mi biblioteca guardada."));
+          return;
+        }
+        const head = discoverElement("div", "vanluc-playlist-detail-head");
+        const titleBlock = discoverElement("div", "");
+        titleBlock.append(discoverElement("h3", "", selected.name || "Playlist"), discoverElement("p", "", selected.description || "Tu espacio, tu sonido."));
+        head.append(titleBlock, discoverElement("span", "vanluc-privacy-pill", privacyLabel(selected.privacy)));
+        detail.appendChild(head);
+
+        const add = discoverElement("div", "vanluc-playlist-add");
+        const select = document.createElement("select");
+        select.id = "vanlucSavedTrackToAdd";
+        select.setAttribute("aria-label", "Selecciona una canción de tu biblioteca");
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = discoverSavedTracks.length ? "Selecciona una canción guardada…" : "Primero guarda canciones en Mi biblioteca";
+        select.appendChild(placeholder);
+        discoverSavedTracks.forEach(function (track) {
+          const option = document.createElement("option");
+          option.value = track.id;
+          option.textContent = (track.track_name || "Canción") + " — " + (track.artist_name || "Artista");
+          select.appendChild(option);
+        });
+        const addButton = discoverElement("button", "", "＋ AÑADIR");
+        addButton.type = "button";
+        addButton.disabled = !discoverSavedTracks.length;
+        addButton.addEventListener("click", async function () {
+          const saved = discoverSavedTracks.find(function (track) { return String(track.id) === String(select.value); });
+          if (!saved || !supabaseClient || !currentSession) {
+            setVanlucPlaylistStatus("Selecciona una canción de tu biblioteca e inicia sesión.");
+            return;
+          }
+          addButton.disabled = true;
+          const inserted = await supabaseClient.from("vanluc_playlist_items").upsert({
+            playlist_id: selected.id,
+            track_id: Number(saved.track_id),
+            track_name: saved.track_name,
+            artist_name: saved.artist_name,
+            artwork_url: saved.artwork_url || null,
+            track_url: saved.track_url || null
+          }, { onConflict: "playlist_id,track_id", ignoreDuplicates: true });
+          if (inserted.error) {
+            setVanlucPlaylistStatus("No se pudo añadir la canción: " + inserted.error.message);
+            addButton.disabled = false;
+            return;
+          }
+          setVanlucPlaylistStatus("Canción añadida a «" + selected.name + "».");
+          await loadVanlucPlaylistItems(selected.id);
+        });
+        add.append(select, addButton);
+        detail.appendChild(add);
+
+        const songs = discoverElement("div", "");
+        if (!vanlucPlaylistItems.length) {
+          songs.appendChild(discoverElement("div", "vanluc-playlist-empty", "Esta playlist todavía está vacía. Añade canciones desde tu biblioteca guardada."));
+        } else {
+          vanlucPlaylistItems.forEach(function (item) {
+            const row = discoverElement("div", "vanluc-playlist-song");
+            const image = document.createElement("img");
+            image.loading = "lazy";
+            image.alt = "";
+            image.src = item.artwork_url || "";
+            const copy = discoverElement("div", "vanluc-playlist-song-copy");
+            copy.append(discoverElement("strong", "", item.track_name || "Canción"), discoverElement("small", "", item.artist_name || "Artista"));
+            const remove = discoverElement("button", "", "×");
+            remove.type = "button";
+            remove.setAttribute("aria-label", "Quitar " + (item.track_name || "canción") + " de la playlist");
+            remove.addEventListener("click", async function () {
+              if (!supabaseClient || !currentSession) return;
+              remove.disabled = true;
+              const deleted = await supabaseClient.from("vanluc_playlist_items").delete().eq("id", item.id).eq("playlist_id", selected.id);
+              if (deleted.error) {
+                remove.disabled = false;
+                setVanlucPlaylistStatus("No se pudo quitar la canción: " + deleted.error.message);
+                return;
+              }
+              setVanlucPlaylistStatus("Canción retirada de la playlist.");
+              await loadVanlucPlaylistItems(selected.id);
+            });
+            row.append(image, copy, remove);
+            songs.appendChild(row);
+          });
+        }
+        detail.appendChild(songs);
+      }
+
+      async function loadVanlucPlaylistItems(playlistId) {
+        if (!supabaseClient || !currentSession || !currentSession.user) return;
+        const response = await supabaseClient.from("vanluc_playlist_items")
+          .select("id, playlist_id, track_id, track_name, artist_name, artwork_url, track_url, added_at")
+          .eq("playlist_id", playlistId)
+          .order("added_at", { ascending: true });
+        if (response.error) {
+          setVanlucPlaylistStatus("No se pudieron cargar las canciones: " + response.error.message);
+          return;
+        }
+        activeVanlucPlaylistId = playlistId;
+        vanlucPlaylistItems = response.data || [];
+        renderVanlucPlaylists();
+      }
+
+      async function loadVanlucPlaylists() {
+        const list = document.getElementById("vanlucPlaylistList");
+        if (!list) return;
+        if (!supabaseClient) {
+          list.textContent = "No hay conexión con Supabase.";
+          return;
+        }
+        const sessionResult = await supabaseClient.auth.getSession();
+        currentSession = sessionResult.data && sessionResult.data.session;
+        if (sessionResult.error || !currentSession || !currentSession.user) {
+          vanlucPlaylists = [];
+          activeVanlucPlaylistId = null;
+          vanlucPlaylistItems = [];
+          renderVanlucPlaylists();
+          return;
+        }
+        list.textContent = "Cargando tus playlists…";
+        const response = await supabaseClient.from("vanluc_playlists")
+          .select("id, owner_id, name, description, privacy, created_at, updated_at")
+          .eq("owner_id", currentSession.user.id)
+          .order("created_at", { ascending: false });
+        if (response.error) {
+          list.textContent = "No se pudieron cargar tus playlists: " + response.error.message;
+          return;
+        }
+        vanlucPlaylists = response.data || [];
+        if (!vanlucPlaylists.some(function (entry) { return entry.id === activeVanlucPlaylistId; })) {
+          activeVanlucPlaylistId = null;
+          vanlucPlaylistItems = [];
+        }
+        renderVanlucPlaylists();
+        if (activeVanlucPlaylistId) await loadVanlucPlaylistItems(activeVanlucPlaylistId);
+      }
+
+      document.getElementById("vanlucPlaylistCreateForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!supabaseClient) {
+          setVanlucPlaylistStatus("No hay conexión con Supabase.");
+          return;
+        }
+        const sessionResult = await supabaseClient.auth.getSession();
+        const session = sessionResult.data && sessionResult.data.session;
+        if (sessionResult.error || !session) {
+          setVanlucPlaylistStatus("Inicia sesión para crear una playlist.");
+          openAuth();
+          return;
+        }
+        const nameInput = document.getElementById("vanlucPlaylistName");
+        const descriptionInput = document.getElementById("vanlucPlaylistDescription");
+        const privacyInput = document.getElementById("vanlucPlaylistPrivacy");
+        const name = nameInput.value.trim();
+        if (!name) {
+          setVanlucPlaylistStatus("Escribe un nombre para tu playlist.");
+          nameInput.focus();
+          return;
+        }
+        const button = document.getElementById("vanlucPlaylistCreateButton");
+        button.disabled = true;
+        setVanlucPlaylistStatus("Creando tu playlist…");
+        const created = await supabaseClient.from("vanluc_playlists").insert({
+          owner_id: session.user.id,
+          name: name,
+          description: descriptionInput.value.trim() || null,
+          privacy: privacyInput.value
+        }).select("id").single();
+        button.disabled = false;
+        if (created.error) {
+          setVanlucPlaylistStatus("No se pudo crear la playlist: " + created.error.message);
+          return;
+        }
+        nameInput.value = "";
+        descriptionInput.value = "";
+        privacyInput.value = "private";
+        activeVanlucPlaylistId = created.data.id;
+        vanlucPlaylistItems = [];
+        setVanlucPlaylistStatus("Playlist creada. Ahora añade canciones de tu biblioteca.");
+        await loadVanlucPlaylists();
+      });
+
       function discoverElement(tag, className, value) {
         const node = document.createElement(tag);
         if (className) node.className = className;
@@ -2663,6 +2983,7 @@ async function loadPlaylistTrack(index, autoplay) {
         if (response.error) { console.warn("No se pudo cargar la biblioteca guardada:", response.error.message); return; }
         discoverSavedTracks = response.data || [];
         renderDiscoverResults();
+        renderVanlucPlaylistDetail();
       }
 
       async function saveExternalTrack(item, button) {
