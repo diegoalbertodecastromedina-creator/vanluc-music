@@ -1159,7 +1159,11 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .vanluc-emoji-sheet{width:100%;max-width:560px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));border:1px solid #303b43;border-bottom:0;border-radius:24px 24px 0 0;background:#11171c;color:#f4f7fa;box-shadow:0 -12px 38px #000b}
 .vanluc-emoji-head{display:flex;align-items:center;justify-content:space-between;padding:4px 5px 12px;color:#ffe500;font-size:14px;font-weight:900;letter-spacing:.5px}
 .vanluc-emoji-close{width:34px;height:34px;border:1px solid #354047;border-radius:50%;background:#202a31;color:#fff;font-size:22px}
-.vanluc-emoji-sheet emoji-picker{display:block;width:100%;height:min(58vh,430px);max-height:430px;color-scheme:dark;--background:#11171c;--border-color:#303b43;--input-border-color:#354047;--input-font-color:#f4f7fa;--input-placeholder-color:#8d9aa5;--button-hover-background:#26343d;--category-emoji-padding:8px}
+.vanluc-emoji-native-grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;max-height:min(58vh,430px);overflow:auto;padding:8px}
+.vanluc-emoji-group-title{grid-column:1/-1;padding:8px 2px 3px;color:#ffe500;font-size:10px;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.vanluc-emoji-native-item{min-width:0;aspect-ratio:1;border:0;border-radius:9px;background:transparent;color:#fff;font-size:23px;display:grid;place-items:center}
+.vanluc-emoji-native-item:active{background:rgba(0,153,255,.25);transform:scale(.94)}
+@media(max-width:380px){.vanluc-emoji-native-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.vanluc-emoji-native-item{font-size:21px}}
 @media(max-width:380px){.vanluc-attach-grid{gap:14px 4px}.vanluc-attach-grid b{width:48px}}
 
 /* VANLUC wallpaper final cascade: artwork stays inside the message canvas */
@@ -3709,25 +3713,39 @@ async function loadPlaylistTrack(index, autoplay) {
         sheet.addEventListener("click",function(e){if(e.target===sheet){sheet.remove();return;}const mode=e.target.closest("[data-mode]")?.dataset.mode;if(!mode)return;sheet.remove();if(mode==="photo")chatPhotoInput.click();if(mode==="video"||mode==="note")chatVideoInput.click();});
       }
       if(chatAttachButton)chatAttachButton.addEventListener("click",chatOpenAttachSheet);
-      if(chatEmojiButton)chatEmojiButton.addEventListener("click",async function(){
+      if(chatEmojiButton)chatEmojiButton.addEventListener("click",function(){
         chatCloseComposePopups();
-        try{
-          await import("https://cdn.jsdelivr.net/npm/emoji-picker-element@1.30.0/index.js");
-          const backdrop=document.createElement("div");backdrop.id="vanlucEmojiSheet";backdrop.className="vanluc-emoji-backdrop";
-          const sheet=document.createElement("section");sheet.className="vanluc-emoji-sheet";sheet.setAttribute("aria-label","Selector de emojis");
-          const head=document.createElement("div");head.className="vanluc-emoji-head";head.innerHTML='<span>EMOJIS · VANLUC</span><button type="button" class="vanluc-emoji-close" aria-label="Cerrar">×</button>';
-          const picker=document.createElement("emoji-picker");picker.setAttribute("locale","es");picker.setAttribute("data-source","https://cdn.jsdelivr.net/npm/emoji-picker-element-data@1.9.0/es/emojibase/data.json");
-          sheet.appendChild(head);sheet.appendChild(picker);backdrop.appendChild(sheet);document.body.appendChild(backdrop);
-          head.querySelector("button").addEventListener("click",function(){backdrop.remove();});
-          backdrop.addEventListener("click",function(event){if(event.target===backdrop)backdrop.remove();});
-          picker.addEventListener("emoji-click",function(event){
-            const emoji=event.detail&&event.detail.unicode;if(!emoji)return;
-            const input=chatComposeInput;const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
-            input.setRangeText(emoji,start,end,"end");input.focus();input.dispatchEvent(new Event("input",{bubbles:true}));
+        const existing=document.getElementById("vanlucEmojiSheet");
+        if(existing){existing.remove();return;}
+        const groups=[
+          ["Frecuentes","😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😘 😎 🤩 🥳 😭 😢 😡 🤔 🫡"],
+          ["Gestos","👋 🤚 🖐️ ✋ 🖖 👌 🤌 🤏 ✌️ 🤞 🫰 🤟 🤘 🤙 👈 👉 👆 👇 👍 👎 👏 🙌 🙏 💪"],
+          ["Corazones","❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💔 ❤️‍🔥 💕 💞 💓 💗 💖 💘 💝"],
+          ["Símbolos","🔥 ✨ ⭐ 🌟 💫 ⚡ 💥 🎉 🎊 🎵 🎶 🎧 🎤 🎸 🖤 💯 🚀"],
+          ["Animales","🐶 🐱 🐻 🦁 🐯 🐸 🐵 🦊 🐼 🐨 🐷 🐮 🐔 🦋 🐢 🐬"]
+        ];
+        const backdrop=document.createElement("div");backdrop.id="vanlucEmojiSheet";backdrop.className="vanluc-emoji-backdrop";
+        const sheet=document.createElement("section");sheet.className="vanluc-emoji-sheet";sheet.setAttribute("aria-label","Selector de emojis");
+        const head=document.createElement("div");head.className="vanluc-emoji-head";
+        const title=document.createElement("span");title.textContent="EMOJIS · VANLUC";
+        const close=document.createElement("button");close.type="button";close.className="vanluc-emoji-close";close.setAttribute("aria-label","Cerrar");close.textContent="×";
+        head.append(title,close);sheet.appendChild(head);
+        const grid=document.createElement("div");grid.className="vanluc-emoji-native-grid";
+        groups.forEach(function(group){
+          const label=document.createElement("div");label.className="vanluc-emoji-group-title";label.textContent=group[0];grid.appendChild(label);
+          group[1].split(" ").forEach(function(emoji){
+            const item=document.createElement("button");item.type="button";item.className="vanluc-emoji-native-item";item.textContent=emoji;item.setAttribute("aria-label",emoji);
+            item.addEventListener("click",function(){
+              const input=chatComposeInput;const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;
+              input.setRangeText(emoji,start,end,"end");input.focus();input.dispatchEvent(new Event("input",{bubbles:true}));backdrop.remove();
+            });grid.appendChild(item);
           });
-        }catch(error){console.error("VANLUC emojis:",error);chatSetStatus("No se pudo cargar el catálogo de emojis. Comprueba tu conexión e inténtalo de nuevo.");}
+        });
+        sheet.appendChild(grid);backdrop.appendChild(sheet);document.body.appendChild(backdrop);
+        close.addEventListener("click",function(){backdrop.remove();});
+        backdrop.addEventListener("click",function(event){if(event.target===backdrop)backdrop.remove();});
       });
-      
+
       if (chatAttachmentInput) chatAttachmentInput.addEventListener("change",function(){const file=chatAttachmentInput.files && chatAttachmentInput.files[0];if(file)chatUploadMedia(file,"audio");chatAttachmentInput.value="";});
       if (chatPhotoInput) chatPhotoInput.addEventListener("change",function(){const file=chatPhotoInput.files && chatPhotoInput.files[0];if(file)chatUploadMedia(file,"image");chatPhotoInput.value="";});
       if (chatVideoInput) chatVideoInput.addEventListener("change",function(){const file=chatVideoInput.files && chatVideoInput.files[0];if(file)chatUploadMedia(file,"video");chatVideoInput.value="";});
