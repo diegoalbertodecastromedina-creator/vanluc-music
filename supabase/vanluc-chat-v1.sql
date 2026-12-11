@@ -43,10 +43,7 @@ using (exists (
 drop policy if exists "Users can read own memberships" on public.vanluc_conversation_members;
 create policy "Users can read own memberships"
 on public.vanluc_conversation_members for select to authenticated
-using (user_id = auth.uid() or exists (
-  select 1 from public.vanluc_conversation_members mine
-  where mine.conversation_id = conversation_id and mine.user_id = auth.uid()
-));
+using (user_id = auth.uid());
 
 drop policy if exists "Members can read messages" on public.vanluc_messages;
 create policy "Members can read messages"
@@ -152,3 +149,36 @@ begin
     alter publication supabase_realtime add table public.vanluc_messages;
   end if;
 end $$;
+
+
+-- Lista de chats: entrega solo el otro participante y la última vista previa.
+create or replace function public.vanluc_list_my_conversations()
+returns table(conversation_id uuid, other_user_id uuid, other_name text, last_message text, last_at timestamptz)
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select c.id,
+         other_member.user_id,
+         coalesce(nullif(trim(p.display_name), ''), 'Usuario VANLUC'),
+         latest.body,
+         coalesce(latest.created_at, c.created_at)
+  from public.vanluc_conversations c
+  join public.vanluc_conversation_members mine
+    on mine.conversation_id = c.id and mine.user_id = auth.uid()
+  join public.vanluc_conversation_members other_member
+    on other_member.conversation_id = c.id and other_member.user_id <> auth.uid()
+  left join public.profiles p on p.user_id = other_member.user_id
+  left join lateral (
+    select m.body, m.created_at
+    from public.vanluc_messages m
+    where m.conversation_id = c.id
+    order by m.created_at desc
+    limit 1
+  ) latest on true
+  where auth.uid() is not null
+  order by coalesce(latest.created_at, c.created_at) desc;
+$$;
+revoke all on function public.vanluc_list_my_conversations() from public;
+grant execute on function public.vanluc_list_my_conversations() to authenticated;
