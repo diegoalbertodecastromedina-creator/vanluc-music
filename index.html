@@ -1116,7 +1116,7 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
     </div>
   </div>
 
-  <!-- CONEXIÓN CON SUPABASE -->
+  <!-- Servicios internos de VANLUC MUSIC -->
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
@@ -1131,10 +1131,10 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
         supabaseClient = window.supabase.createClient(VANLUC_URL, VANLUC_KEY);
         window.vanlucSupabase = supabaseClient;
       } catch (error) {
-        console.error("No se pudo iniciar Supabase:", error);
+        console.error("No se pudieron iniciar los servicios de VANLUC:", error);
       }
     } else {
-      console.warn("Supabase no está disponible. La navegación visual seguirá funcionando.");
+      console.warn("Los servicios de VANLUC no están disponibles. La navegación visual seguirá funcionando.");
     }
   </script>
 
