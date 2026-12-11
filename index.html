@@ -215,11 +215,17 @@ button.electric-button.electric-active::after{
 .now-playing{min-width:0;margin:14px 0}
 .now-playing-title{color:var(--text);font-size:18px;font-weight:900;overflow-wrap:anywhere}
 .now-playing-subtitle{color:var(--muted);font-size:13px;margin-top:5px}
-.player-visualizer{height:76px;display:flex;align-items:center;justify-content:center;gap:4px;margin:12px 0;overflow:hidden}
-.player-visualizer span{display:block;width:5px;height:8px;background:linear-gradient(180deg,var(--blue-white),var(--blue));border-radius:5px;box-shadow:0 0 10px #168dff80}
+.player-visualizer{height:76px;position:relative;display:flex;align-items:center;justify-content:center;gap:4px;margin:12px 0;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
+.player-visualizer span{display:block;width:5px;height:8px;background:linear-gradient(180deg,var(--blue-white),var(--blue));border-radius:5px;box-shadow:0 0 10px #168dff80;pointer-events:none}
 .player-visualizer.active span{animation:vanlucWave .55s ease-in-out infinite alternate}
 .player-visualizer.active span:nth-child(2n){animation-duration:.7s}
 .player-visualizer.active span:nth-child(3n){animation-duration:.38s}
+.player-visualizer.mode-circle{display:block;max-width:220px;margin:12px auto}
+.player-visualizer.mode-circle span{position:absolute;left:50%;top:50%;width:3px;height:var(--bar-height,12px);margin-left:-1.5px;margin-top:-3px;border-radius:5px;transform:rotate(calc(var(--bar-index)*7.5deg)) translateY(-19px);transform-origin:center;animation:none}
+.player-visualizer.mode-wave{gap:2px}
+.player-visualizer.mode-wave span{width:3px;height:var(--bar-height,8px);border-radius:50%;box-shadow:0 0 8px #168dffb0;animation:none}
+.player-visualizer.mode-wave span:nth-child(3n){background:linear-gradient(180deg,#fff16b,var(--yellow))}
+.player-visualizer::after{content:attr(data-mode-label);position:absolute;right:5px;bottom:0;color:#a9c7e8;font-size:8px;font-weight:900;letter-spacing:1.2px;text-shadow:0 1px 5px #000;pointer-events:none}
 @keyframes vanlucWave{from{height:7px}to{height:var(--bar-height,45px)}}
 .player-mode{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:10px 0 16px}
 .player-mode label{color:var(--yellow);font-size:11px;font-weight:900;letter-spacing:1px}
@@ -996,7 +1002,7 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
             <div class="now-playing-title" id="playerTrackTitle">Aún no hay una canción seleccionada</div>
             <div class="now-playing-subtitle" id="playerTrackSubtitle">Añade canciones desde tu dispositivo para crear tu lista.</div>
           </div>
-          <div class="player-visualizer" id="playerVisualizer" aria-hidden="true"></div>
+          <div class="player-visualizer mode-bars" id="playerVisualizer" role="button" tabindex="0" aria-label="Cambiar visualizador de audio" data-mode-label="1 · ESPECTRO" title="Toca para cambiar el visualizador"></div>
           <div class="player-timeline">
             <span id="playerCurrentTime">0:00</span>
             <input id="playerSeek" type="range" min="0" max="100" value="0" aria-label="Posición de la canción">
@@ -1840,6 +1846,28 @@ async function loadPlaylistTrack(index, autoplay) {
           playerAudio.currentTime = 0;
         }
       }
+      const visualizerModes = [
+        { className: "mode-bars", label: "1 · ESPECTRO" },
+        { className: "mode-circle", label: "2 · CÍRCULO" },
+        { className: "mode-wave", label: "3 · ONDA" }
+      ];
+      let visualizerModeIndex = 0;
+      function cycleVisualizerMode() {
+        visualizerModeIndex = (visualizerModeIndex + 1) % visualizerModes.length;
+        visualizerModes.forEach(function (mode) { playerBars.classList.remove(mode.className); });
+        const mode = visualizerModes[visualizerModeIndex];
+        playerBars.classList.add(mode.className);
+        playerBars.dataset.modeLabel = mode.label;
+        playerBars.setAttribute("aria-label", "Visualizador " + mode.label + ". Toca para cambiar");
+      }
+      playerBars.dataset.modeLabel = visualizerModes[0].label;
+      playerBars.addEventListener("click", cycleVisualizerMode);
+      playerBars.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          cycleVisualizerMode();
+        }
+      });
       for (let i = 0; i < 48; i++) {
         const bar = document.createElement("span");
         bar.style.setProperty("--bar-index", String(i));
