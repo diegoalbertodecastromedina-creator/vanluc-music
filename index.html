@@ -1056,6 +1056,10 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 #chatSection.chat-in-conversation>.section{height:100%;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
 #chatSection.chat-in-conversation>.section>.player-screen-heading,#chatSection.chat-in-conversation>.section>p.muted,#chatSection.chat-in-conversation #chatEnableNotifications,#chatSection.chat-in-conversation #chatNotificationStatus,#chatSection.chat-in-conversation .chat-shell>aside{display:none!important}
 #chatSection.chat-in-conversation .chat-shell{display:block;flex:1;min-height:0;height:100%;margin:0;overflow:hidden}
+#chatSection.chat-in-conversation .chat-contacts-panel,
+#chatSection.chat-in-conversation .chat-shell>aside{display:none!important;visibility:hidden!important;width:0!important;height:0!important;min-width:0!important;min-height:0!important;overflow:hidden!important}
+#chatSection.chat-in-conversation .chat-shell{display:flex!important;width:100%!important;max-width:none!important}
+#chatSection.chat-in-conversation .chat-conversation{display:flex!important;flex:1 1 100%!important;width:100%!important;max-width:none!important;min-width:0!important}
 #chatSection.chat-in-conversation .chat-conversation{height:100%;min-height:0;max-height:none;padding:0;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 18%,rgba(13,58,105,.28),transparent 52%),linear-gradient(180deg,#0b1422,#050912 78%);box-shadow:none}
 #chatSection.chat-in-conversation .chat-active-head{height:calc(70px + env(safe-area-inset-top));min-height:calc(70px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 9px;border:0;border-bottom:1px solid rgba(72,160,255,.3);background:rgba(5,12,23,.94);box-shadow:0 8px 28px #0006;backdrop-filter:blur(18px)}
 /* Personalización de sala por usuario */
@@ -3439,6 +3443,7 @@ async function loadPlaylistTrack(index, autoplay) {
         activeChatId = conversationId;
         activeChatTitle = title || "Conversación";
         if (chatActiveName) chatActiveName.textContent = activeChatTitle;
+        chatSectionElement.classList.add("chat-in-conversation");
         const peerAvatar = document.getElementById("chatPeerAvatar");
         const peerFallback = document.getElementById("chatPeerAvatarFallback");
         if (peerAvatar) { peerAvatar.hidden = true; peerAvatar.removeAttribute("src"); }
@@ -3456,7 +3461,6 @@ async function loadPlaylistTrack(index, autoplay) {
             if (peerProfile.display_name && chatActiveName) chatActiveName.textContent = peerProfile.display_name;
           }
         } catch (error) { console.warn("No se pudo mostrar la foto del contacto:", error); }
-        chatSectionElement.classList.add("chat-in-conversation");
         chatApplyRoomSettings();
         chatComposeInput.disabled = false; chatSendButton.disabled = false;
         [chatAttachButton, chatEmojiButton].forEach(function(button){ if(button) button.disabled = false; });
