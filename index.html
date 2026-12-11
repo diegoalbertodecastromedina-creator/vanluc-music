@@ -2893,9 +2893,9 @@ async function loadPlaylistTrack(index, autoplay) {
         chatSetStatus("Subiendo " + (kind === "image" ? "fotografía" : kind === "video" ? "video" : "audio") + "...");
         [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){if(button)button.disabled=true;});
         try {
-          const upload = await supabaseClient.storage.from("vanluc-chat-media").upload(path, file, {contentType:file.type, upsert:false});
+          const safeMime = file.type.split(";")[0].trim();\n          const upload = await supabaseClient.storage.from("vanluc-chat-media").upload(path, file, {contentType:safeMime, upsert:false});
           if (upload.error) throw upload.error;
-          const payload = {kind:kind,path:path,name:forcedName || file.name || (kind === "audio" ? "Nota de voz" : "Archivo VANLUC"),mime:file.type,size:file.size};
+          const payload = {kind:kind,path:path,name:forcedName || file.name || (kind === "audio" ? "Nota de voz" : "Archivo VANLUC"),mime:safeMime,size:file.size};
           const result = await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body:"VANLUC_MEDIA:" + JSON.stringify(payload)}).select("id,conversation_id,sender_id,body,created_at").single();
           if (result.error) { await supabaseClient.storage.from("vanluc-chat-media").remove([path]); throw result.error; }
           const empty = chatMessages.querySelector(".chat-empty"); if(empty) empty.remove();
