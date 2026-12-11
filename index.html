@@ -1305,6 +1305,8 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
           <span class="player-live-mark">● ONLINE</span>
         </div>
         <p class="muted">Conecta con otros miembros de VANLUC. Tu correo y tus datos privados nunca aparecen en las búsquedas.</p>
+        <button type="button" class="primary-button" id="chatEnableNotifications">ACTIVAR NOTIFICACIONES</button>
+        <p id="chatNotificationStatus" class="chat-empty" role="status" aria-live="polite">Activa los avisos para recibir alertas de mensajes mientras VANLUC esté abierto.</p>
         <div class="chat-shell">
           <aside class="chat-panel">
             <span class="chat-kicker">VANLUC NETWORK</span>
@@ -2773,6 +2775,64 @@ async function loadPlaylistTrack(index, autoplay) {
       let activeChatChannel = null;
       let activeChatTitle = "";
       let chatLoadToken = 0;
+      let chatNotificationChannel = null;
+      const chatEnableNotifications = document.getElementById("chatEnableNotifications");
+      const chatNotificationStatus = document.getElementById("chatNotificationStatus");
+
+      function chatUpdateNotificationStatus(message) {
+        if (chatNotificationStatus) chatNotificationStatus.textContent = message || "";
+      }
+      async function chatRequestNotifications() {
+        if (!("Notification" in window)) {
+          chatUpdateNotificationStatus("Este navegador no admite notificaciones. Prueba con Chrome actualizado.");
+          return;
+        }
+        if (!currentSession || !currentSession.user) {
+          chatUpdateNotificationStatus("Inicia sesión antes de activar las notificaciones.");
+          return;
+        }
+        try {
+          const permission = await Notification.requestPermission();
+          if (permission === "granted") {
+            chatUpdateNotificationStatus("Notificaciones activadas en este dispositivo.");
+            if (chatEnableNotifications) chatEnableNotifications.textContent = "NOTIFICACIONES ACTIVADAS";
+            chatStartNotificationListener();
+            new Notification("VANLUC", {body:"¡Listo! Te avisaremos cuando recibas mensajes mientras VANLUC esté abierto."});
+          } else {
+            chatUpdateNotificationStatus("No se concedió permiso. Actívalo desde los ajustes del sitio en Chrome.");
+          }
+        } catch (error) {
+          chatUpdateNotificationStatus("No se pudo activar: " + (error.message || "revisa los permisos del navegador."));
+        }
+      }
+      function chatStartNotificationListener() {
+        if (!supabaseClient || !currentSession || !currentSession.user || !("Notification" in window) || Notification.permission !== "granted") return;
+        if (chatNotificationChannel) supabaseClient.removeChannel(chatNotificationChannel);
+        const myUserId = currentSession.user.id;
+        chatNotificationChannel = supabaseClient.channel("vanluc-notifications-" + myUserId)
+          .on("postgres_changes", {event:"INSERT", schema:"public", table:"vanluc_messages"}, function(payload) {
+            const message = payload.new;
+            if (!message || message.sender_id === myUserId) return;
+            const isViewingThisChat = activeChatId === message.conversation_id && !document.hidden;
+            if (!isViewingThisChat) {
+              const isMedia = (message.body || "").startsWith("VANLUC_MEDIA:");
+              const preview = isMedia ? "Te enviaron un archivo o una nota de voz." : (message.body || "Tienes un mensaje nuevo.").slice(0, 110);
+              try {
+                new Notification("Nuevo mensaje · VANLUC", {
+                  body: preview,
+                  tag: "vanluc-" + message.conversation_id,
+                  icon: "./favicon.ico"
+                });
+              } catch (error) {
+                console.warn("No se pudo mostrar la notificación:", error);
+              }
+            }
+            if (typeof chatLoadConversations === "function") chatLoadConversations();
+          }).subscribe(function(status) {
+            if (status === "SUBSCRIBED") chatUpdateNotificationStatus("Avisos activos en este dispositivo mientras VANLUC esté abierto.");
+          });
+      }
+      if (chatEnableNotifications) chatEnableNotifications.addEventListener("click", chatRequestNotifications);
 
       function chatSetStatus(message) { if (chatStatus) chatStatus.textContent = message || ""; }
       function chatRequireSession() {
@@ -4042,6 +4102,8 @@ async function loadPlaylistTrack(index, autoplay) {
             return;
           }
           if (result.data.session) {
+            currentSession = result.data.session;
+            chatStartNotificationListener();
             await updateProfileView(result.data.session);
             await loadCloudLibrary(result.data.session);
             await loadCloudVideoLibrary(result.data.session);
@@ -4052,6 +4114,10 @@ async function loadPlaylistTrack(index, autoplay) {
 
         supabaseClient.auth.onAuthStateChange(function (event, session) {
           currentSession = session;
+          if (session) setTimeout(chatStartNotificationListener, 0);
+          if (event === "SIGNED_OUT") {
+            if (chatNotificationChannel) { supabaseClient.removeChannel(chatNotificationChannel); chatNotificationChannel = null; }
+          }
           if (event === "PASSWORD_RECOVERY") {
             openPasswordRecovery();
             return;
