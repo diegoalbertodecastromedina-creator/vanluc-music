@@ -934,6 +934,40 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 #playerSection .library-management-content .playlist{margin-top:12px}
 @media(prefers-reduced-motion:reduce){#playerSection .player-visualizer::before,#playerSection .player-visualizer.active span{animation:none!important}}
 
+
+/* VANLUC VISUALIZER — animación visible, centrada y de ancho completo.
+   Solo CSS: no conecta ni modifica el audio nativo del reproductor. */
+#playerSection .player-visualizer{
+  width:100%;min-height:132px;height:132px;box-sizing:border-box;
+  display:flex;align-items:center;justify-content:center;
+  gap:clamp(2px,.65vw,6px);padding:14px clamp(8px,3vw,22px);
+  margin:18px auto 22px;overflow:hidden;
+}
+#playerSection .player-visualizer span{
+  flex:1 1 0;min-width:2px;max-width:10px;height:7px;
+  transform:scaleY(.12);transform-origin:center;
+  border-radius:999px;
+}
+#playerSection .player-visualizer.active span{
+  animation:vanlucMovingWave .72s ease-in-out infinite alternate;
+  will-change:transform,filter;
+}
+#playerSection .player-visualizer.active span:nth-child(2n){animation-duration:.48s}
+#playerSection .player-visualizer.active span:nth-child(3n){animation-duration:.91s}
+#playerSection .player-visualizer.active span:nth-child(4n){animation-duration:.61s}
+#playerSection .player-visualizer.active span:nth-child(5n){animation-duration:1.08s}
+#playerSection .player-visualizer.active span:nth-child(7n){animation-delay:-.37s}
+@keyframes vanlucMovingWave{
+  0%{transform:scaleY(.12);filter:brightness(.85) saturate(1.2)}
+  35%{transform:scaleY(3.8);filter:brightness(1.15) saturate(1.5)}
+  70%{transform:scaleY(8.5);filter:brightness(1.5) saturate(1.8)}
+  100%{transform:scaleY(2.2);filter:brightness(1.08) saturate(1.4)}
+}
+#playerSection.is-playing .player-visualizer{
+  width:min(100%,760px);height:132px;min-height:132px;
+  margin:16px auto 18px;padding-left:10px;padding-right:10px;
+}
+
 </style>
 </head>
 
