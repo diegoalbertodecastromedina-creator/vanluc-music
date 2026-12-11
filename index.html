@@ -1040,6 +1040,35 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 
 .chat-empty{padding:22px 10px;text-align:center;color:#91a8c3;font-size:12px}
 @media(max-width:720px){.chat-shell{grid-template-columns:1fr;min-height:0}.chat-conversation{min-height:420px}.chat-messages{min-height:260px;max-height:48vh}.chat-list{max-height:190px}}
+/* VANLUC · chat inmersivo */
+#chatSection.chat-in-conversation{position:fixed;inset:0;z-index:110;display:block!important;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,rgba(0,118,255,.24),transparent 48%),radial-gradient(ellipse at 100% 80%,rgba(255,213,0,.08),transparent 42%),#050912;padding:0}
+#chatSection.chat-in-conversation>.section{height:100%;max-width:none;margin:0;padding:0;display:flex;flex-direction:column;overflow:hidden}
+#chatSection.chat-in-conversation>.section>.player-screen-heading,#chatSection.chat-in-conversation>.section>p.muted,#chatSection.chat-in-conversation #chatEnableNotifications,#chatSection.chat-in-conversation #chatNotificationStatus,#chatSection.chat-in-conversation .chat-shell>aside{display:none!important}
+#chatSection.chat-in-conversation .chat-shell{display:block;flex:1;min-height:0;height:100%;margin:0;overflow:hidden}
+#chatSection.chat-in-conversation .chat-conversation{height:100%;min-height:0;max-height:none;padding:0;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 18%,rgba(13,58,105,.28),transparent 52%),linear-gradient(180deg,#0b1422,#050912 78%);box-shadow:none}
+#chatSection.chat-in-conversation .chat-active-head{height:calc(70px + env(safe-area-inset-top));min-height:calc(70px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 9px;border:0;border-bottom:1px solid rgba(72,160,255,.3);background:rgba(5,12,23,.94);box-shadow:0 8px 28px #0006;backdrop-filter:blur(18px)}
+.chat-back-button,.chat-call-button,.chat-more-button{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(70,174,255,.5);border-radius:12px;background:linear-gradient(145deg,#15385d,#0a1728);color:#eaf7ff;font-size:21px}
+.chat-back-button{font-size:29px;color:#ffe500}
+.chat-active-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.chat-active-identity strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:14px}
+.chat-active-identity small{color:#54c8ff;font-size:9px;letter-spacing:1.4px}
+.chat-head-actions{display:flex;gap:6px;align-items:center}
+.chat-call-button{border-color:rgba(255,213,0,.5);color:#ffe500;font-size:17px}
+.chat-call-button.video{color:#69caff;border-color:rgba(70,174,255,.6)}
+.chat-more-button{flex-basis:30px;width:30px;border:0;background:transparent;color:#a9c9e9;font-size:24px}
+#chatSection.chat-in-conversation .chat-messages{flex:1;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;padding:18px 13px;gap:13px;background-image:radial-gradient(circle at 15% 20%,rgba(0,123,255,.08) 0 1px,transparent 2px),radial-gradient(circle at 82% 63%,rgba(255,213,0,.06) 0 1px,transparent 2px);background-size:42px 42px,61px 61px}
+#chatSection.chat-in-conversation .chat-bubble{max-width:min(84%,520px);padding:12px 15px;border-radius:17px 17px 17px 5px;background:linear-gradient(145deg,#142c49,#0d1a2c);border:1px solid rgba(76,161,240,.3);box-shadow:0 7px 18px #0004;font-size:14px;line-height:1.45}
+#chatSection.chat-in-conversation .chat-bubble.mine{border-radius:17px 17px 5px 17px;background:linear-gradient(145deg,#403a0d,#17283d);border-color:rgba(255,213,0,.38)}
+#chatSection.chat-in-conversation .chat-media-tools{padding:10px 10px 7px;border-top:1px solid rgba(72,160,255,.17);background:#080f1b;gap:6px}
+#chatSection.chat-in-conversation .chat-media-tools button{min-width:0;min-height:40px;border-radius:12px;background:linear-gradient(145deg,#15375b,#0a1727);border:1px solid rgba(68,164,255,.5);color:#dff4ff;box-shadow:inset 0 0 12px #087bff1a}
+#chatSection.chat-in-conversation .chat-compose{padding:9px 10px calc(10px + env(safe-area-inset-bottom));gap:8px;border:0;background:#080f1b}
+#chatSection.chat-in-conversation .chat-compose input{min-height:46px;border-radius:15px;padding:12px 14px;background:#0c1929;border-color:#28517c}
+#chatSection.chat-in-conversation .chat-compose button{min-width:52px;width:52px;border-radius:14px;background:linear-gradient(135deg,#fff08a,#ffd500 60%,#e8a900);font-size:0}
+#chatSection.chat-in-conversation .chat-compose button:after{content:"➤";font-size:20px;color:#090b05}
+body:has(#chatSection.chat-in-conversation){overflow:hidden;padding-bottom:0}
+body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-in-conversation)>.bottom-nav{display:none!important}
+@media(max-width:720px){#chatSection.chat-in-conversation .chat-shell{grid-template-columns:1fr}#chatSection.chat-in-conversation .chat-conversation{min-height:0}#chatSection.chat-in-conversation .chat-media-tools button{font-size:9px;padding:8px 3px}#chatSection.chat-in-conversation .chat-bubble{max-width:89%}}
+
 </style>
 </head>
 
@@ -1367,7 +1396,7 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
             <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
           </aside>
           <section class="chat-panel chat-conversation" aria-label="Conversación">
-            <div class="chat-active-head" id="chatActiveTitle">VANLUC CHAT <small style="display:block;color:#91a8c3;font-size:10px;font-weight:500;margin-top:4px">Tus conversaciones, en tiempo real.</small></div>
+            <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz">☎</button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada">▣</button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
             <div class="chat-media-tools" aria-label="Opciones para compartir">
               <button type="button" id="chatAttachButton" disabled>♫ AUDIO</button>
@@ -2948,11 +2977,35 @@ async function loadPlaylistTrack(index, autoplay) {
         } else result.data.forEach(chatRenderMessage);
         chatMessages.scrollTop = chatMessages.scrollHeight;
       }
+      const chatSectionElement = document.getElementById("chatSection");
+      const chatBackButton = document.getElementById("chatBackButton");
+      const chatAudioCallButton = document.getElementById("chatAudioCallButton");
+      const chatVideoCallButton = document.getElementById("chatVideoCallButton");
+      const chatMoreButton = document.getElementById("chatMoreButton");
+      const chatActiveName = document.getElementById("chatActiveName");
+      if (chatBackButton) chatBackButton.addEventListener("click", async function () {
+        chatSectionElement.classList.remove("chat-in-conversation");
+        if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
+        activeChatId = null;
+        chatComposeInput.disabled = true; chatSendButton.disabled = true;
+        [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){if(button)button.disabled=true;});
+        await chatLoadConversations();
+      });
+      if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function () {
+        chatSetStatus("Las llamadas de voz aún no están activadas. Falta implementar WebRTC y la señalización segura entre usuarios.");
+      });
+      if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function () {
+        chatSetStatus("Las videollamadas aún no están activadas. Falta implementar WebRTC y la señalización segura.");
+      });
+      if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
+        chatSetStatus("El menú de opciones avanzadas de esta conversación está en preparación.");
+      });
       async function chatOpenConversation(conversationId, title) {
         if (!chatRequireSession()) return;
         activeChatId = conversationId;
         activeChatTitle = title || "Conversación";
-        chatActiveTitle.textContent = activeChatTitle;
+        if (chatActiveName) chatActiveName.textContent = activeChatTitle;
+        chatSectionElement.classList.add("chat-in-conversation");
         chatComposeInput.disabled = false; chatSendButton.disabled = false;
         [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){ if(button) button.disabled = false; });
         chatSetStatus("");
