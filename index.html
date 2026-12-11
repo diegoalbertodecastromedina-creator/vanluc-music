@@ -6,6 +6,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#07090D">
   <link rel="icon" type="image/svg+xml" href="assets/vanluc-mark.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <script>
+    // Registra el trabajador de servicio que recibirá notificaciones push
+    // incluso cuando la página de VANLUC no esté abierta.
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("/vanluc-music/service-worker.js", { scope: "/vanluc-music/" })
+          .then(function (registration) {
+            window.vanlucServiceWorkerRegistration = registration;
+            console.info("VANLUC: servicio de notificaciones preparado.");
+          })
+          .catch(function (error) {
+            console.warn("No se pudo preparar el servicio de notificaciones:", error);
+          });
+      });
+    }
+  </script>
   <title>VANLUC MUSIC</title>
   <meta name="description" content="VANLUC MUSIC: descubre música, videos, artistas y una comunidad para compartir experiencias musicales.">
   <meta property="og:type" content="website">
