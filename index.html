@@ -1105,6 +1105,30 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .vanluc-profile-photo-editor input{max-width:230px;color:#cce5ff;font-size:11px}
 .vanluc-profile-photo-editor small{color:#8ba9c7;font-size:10px}
 
+
+/* VANLUC · barra compacta y paneles de adjuntos estilo mensajería */
+#chatSection.chat-in-conversation .chat-media-tools{display:none!important}
+#chatSection.chat-in-conversation .chat-compose{display:flex;align-items:center;gap:7px;padding:8px 9px;border:1px solid rgba(255,255,255,.10);border-radius:28px;background:rgba(19,29,32,.96);box-shadow:0 5px 22px #0005}
+#chatSection.chat-in-conversation .chat-compose input{background:transparent;border:0;outline:0;box-shadow:none;padding:10px 3px;min-width:0;font-size:16px}
+#chatSection.chat-in-conversation .chat-compose button.chat-inline-tool{flex:0 0 34px;min-width:34px;width:34px;height:38px;padding:0;border-radius:50%;background:transparent;color:#aab4b8;font-size:25px;font-weight:400}
+#chatSection.chat-in-conversation .chat-compose #chatSendButton{flex:0 0 52px;min-width:52px;width:52px;height:52px;padding:0;border-radius:50%;background:#ff6b24;color:#101010;font-size:24px;font-weight:500;box-shadow:0 3px 12px #ff6b2438}
+#chatSection.chat-in-conversation .chat-compose #chatSendButton.recording{background:#e94252;color:#fff}
+.vanluc-compose-backdrop{position:fixed;inset:0;z-index:900;background:#0008;display:flex;align-items:flex-end;justify-content:center}
+.vanluc-compose-sheet{width:100%;max-width:560px;padding:10px 18px calc(22px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;background:#151a1d;color:#f4f6f7;box-shadow:0 -12px 38px #0008}
+.vanluc-sheet-handle{width:42px;height:5px;border-radius:9px;background:#8a9296;margin:0 auto 17px}
+.vanluc-sheet-title{font-size:16px;font-weight:800;margin:0 0 18px}
+.vanluc-attach-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 8px}
+.vanluc-attach-grid button{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;background:transparent;color:#c6cdd0;font-size:12px;padding:4px 0}
+.vanluc-attach-grid b{width:54px;height:44px;display:grid;place-items:center;border:1px solid #343d42;border-radius:18px;color:#12a3f5;font-size:23px;font-weight:500}
+.vanluc-attach-grid button:nth-child(2) b,.vanluc-attach-grid button:nth-child(7) b{color:#ff4f91}
+.vanluc-attach-grid button:nth-child(3) b,.vanluc-attach-grid button:nth-child(5) b{color:#11c69b}
+.vanluc-camera-modes{display:flex;justify-content:space-around;gap:10px;margin:18px 0}
+.vanluc-camera-modes button{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:88px;padding:15px 8px;border:1px solid #353d42;border-radius:16px;background:#20272b;color:#f5f5f5;font-size:25px}
+.vanluc-camera-modes span{font-size:12px}
+.vanluc-sheet-cancel{width:100%;padding:13px;border:0;border-radius:13px;background:#292f33;color:#fff;font-size:14px}
+.vanluc-emoji-panel{position:fixed;z-index:910;left:12px;right:12px;bottom:calc(82px + env(safe-area-inset-bottom));max-width:520px;margin:auto;padding:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:7px;border:1px solid #354047;border-radius:18px;background:#171e22;box-shadow:0 12px 32px #000b}
+.vanluc-emoji-panel button{border:0;background:transparent;font-size:24px;padding:5px}
+@media(max-width:380px){.vanluc-attach-grid{gap:14px 4px}.vanluc-attach-grid b{width:48px}}
 </style>
 </head>
 
@@ -1434,16 +1458,15 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
           <section class="chat-panel chat-conversation" aria-label="Conversación">
             <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><img id="chatPeerAvatar" class="chat-peer-avatar" alt="Foto del contacto" hidden><span id="chatPeerAvatarFallback" class="chat-peer-avatar-fallback">V</span><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
-            <div class="chat-media-tools" aria-label="Opciones para compartir">
-              <button type="button" id="chatAttachButton" disabled aria-label="Audio" title="Audio">♫</button>
-              <button type="button" id="chatCameraButton" disabled aria-label="Foto o video" title="Cámara">▣</button>
-            </div>
             <input id="chatAttachmentInput" type="file" accept="audio/*" hidden>
             <input id="chatPhotoInput" type="file" accept="image/*" capture="environment" hidden>
             <input id="chatVideoInput" type="file" accept="video/*" capture="environment" hidden>
             <form id="chatComposeForm" class="chat-compose">
-              <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Escribe un mensaje..." autocomplete="off" aria-label="Escribe un mensaje" disabled>
-              <span id="chatRecordingTime" hidden style="align-self:center;color:#ff697d;font-size:12px;font-weight:900;white-space:nowrap">● 00:00</span><button type="button" id="chatSendButton" disabled aria-label="Grabar nota de voz" title="Grabar nota de voz">🎙</button>
+              <button type="button" id="chatEmojiButton" class="chat-inline-tool" disabled aria-label="Emojis" title="Emojis">☺</button>
+              <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Mensaje" autocomplete="off" aria-label="Escribe un mensaje" disabled>
+              <span id="chatRecordingTime" hidden style="align-self:center;color:#ff697d;font-size:12px;font-weight:900;white-space:nowrap">● 00:00</span>
+              <button type="button" id="chatAttachButton" class="chat-inline-tool" disabled aria-label="Adjuntar" title="Adjuntar">＋</button>
+              <button type="button" id="chatSendButton" disabled aria-label="Grabar nota de voz" title="Grabar nota de voz">🎙</button>
             </form>
           </section>
         </div>
@@ -3037,7 +3060,7 @@ async function loadPlaylistTrack(index, autoplay) {
         if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
         activeChatId = null;
         chatComposeInput.disabled = true; chatSendButton.disabled = true;
-        [chatAttachButton, chatCameraButton].forEach(function(button){if(button)button.disabled=true;});
+        [chatAttachButton, chatEmojiButton].forEach(function(button){if(button)button.disabled=true;});
         await chatLoadConversations();
       });
       function chatShowActionDialog(title, message) {
@@ -3606,16 +3629,39 @@ async function loadPlaylistTrack(index, autoplay) {
           console.error("VANLUC multimedia:",error);
           chatSetStatus("No se pudo enviar el archivo: " + (error.message || "comprueba la conexión y los permisos de almacenamiento."));
         } finally {
-          [chatAttachButton, chatCameraButton].forEach(function(button){if(button)button.disabled=!activeChatId;});
+          [chatAttachButton, chatEmojiButton].forEach(function(button){if(button)button.disabled=!activeChatId;});
         }
       }
 
-      if (chatAttachButton) chatAttachButton.addEventListener("click",function(){chatAttachmentInput.click();});
-       if (chatCameraButton) chatCameraButton.addEventListener("click",function(){
-         const chooser=document.createElement("div");chooser.style.cssText="position:fixed;inset:0;z-index:850;display:flex;align-items:center;justify-content:center;padding:22px;background:#000b";
-         chooser.innerHTML='<div style="width:min(100%,320px);padding:20px;border:1px solid #287fd0;border-radius:16px;background:#0b192a;color:#fff"><h3 style="margin:0 0 14px;color:#ffd500">CÁMARA</h3><button type="button" data-pick="photo" style="width:100%;padding:14px;margin:5px 0;border:1px solid #287fd0;border-radius:10px;background:#142d49;color:#fff">▧ Tomar una foto</button><button type="button" data-pick="video" style="width:100%;padding:14px;margin:5px 0;border:1px solid #287fd0;border-radius:10px;background:#142d49;color:#fff">▶ Grabar un video</button><button type="button" data-pick="cancel" style="width:100%;padding:11px;margin-top:8px;border:0;background:transparent;color:#9fc8ed">Cancelar</button></div>';
-         document.body.appendChild(chooser);chooser.addEventListener("click",function(e){const pick=e.target.closest("[data-pick]")?.dataset.pick;if(!pick)return;chooser.remove();if(pick==="photo")chatPhotoInput.click();if(pick==="video")chatVideoInput.click();});
-       });
+      const chatEmojiButton=document.getElementById("chatEmojiButton");
+      function chatCloseComposePopups(){document.getElementById("vanlucAttachSheet")?.remove();document.getElementById("vanlucEmojiSheet")?.remove();}
+      function chatOpenAttachSheet(){
+        chatCloseComposePopups();
+        const sheet=document.createElement("div");sheet.id="vanlucAttachSheet";sheet.className="vanluc-compose-backdrop";
+        sheet.innerHTML='<div class="vanluc-compose-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">Compartir en VANLUC</div><div class="vanluc-attach-grid"><button data-pick="gallery"><b>▧</b><span>Galería</span></button><button data-pick="camera"><b>▣</b><span>Cámara</span></button><button data-pick="audio"><b>♫</b><span>Audio</span></button><button data-pick="document"><b>▤</b><span>Documento</span></button><button data-pick="location"><b>⌖</b><span>Ubicación</span></button><button data-pick="contact"><b>♙</b><span>Contacto</span></button><button data-pick="poll"><b>☷</b><span>Encuesta</span></button><button data-pick="event"><b>▦</b><span>Evento</span></button><button data-pick="ai"><b>✧</b><span>Imágenes de IA</span></button></div></div>';
+        document.body.appendChild(sheet);
+        sheet.addEventListener("click",function(e){
+          if(e.target===sheet){sheet.remove();return;}
+          const action=e.target.closest("[data-pick]")?.dataset.pick;if(!action)return;sheet.remove();
+          if(action==="gallery")chatPhotoInput.click();
+          else if(action==="camera")chatOpenCameraModes();
+          else if(action==="audio")chatAttachmentInput.click();
+          else chatSetStatus(({document:"El envío de documentos se habilitará en la siguiente actualización.",location:"La ubicación compartida aún no está conectada.",contact:"Compartir contactos aún no está conectado.",poll:"Las encuestas aún no están conectadas.",event:"Los eventos aún no están conectados.",ai:"La creación de imágenes con IA aún no está conectada."})[action]||"Función próximamente.");
+        });
+      }
+      function chatOpenCameraModes(){
+        const sheet=document.createElement("div");sheet.className="vanluc-compose-backdrop";
+        sheet.innerHTML='<div class="vanluc-compose-sheet vanluc-camera-sheet"><div class="vanluc-sheet-handle"></div><div class="vanluc-sheet-title">Cámara</div><div class="vanluc-camera-modes"><button data-mode="video">▣<span>Vídeo</span></button><button data-mode="photo">◉<span>Foto</span></button><button data-mode="note">▰<span>Nota de vídeo</span></button></div><button class="vanluc-sheet-cancel" data-mode="cancel">Cancelar</button></div>';
+        document.body.appendChild(sheet);
+        sheet.addEventListener("click",function(e){if(e.target===sheet){sheet.remove();return;}const mode=e.target.closest("[data-mode]")?.dataset.mode;if(!mode)return;sheet.remove();if(mode==="photo")chatPhotoInput.click();if(mode==="video"||mode==="note")chatVideoInput.click();});
+      }
+      if(chatAttachButton)chatAttachButton.addEventListener("click",chatOpenAttachSheet);
+      if(chatEmojiButton)chatEmojiButton.addEventListener("click",function(){
+        chatCloseComposePopups();const panel=document.createElement("div");panel.id="vanlucEmojiSheet";panel.className="vanluc-emoji-panel";
+        const emojis="😀 😃 😄 😁 😆 😅 😂 🙂 🙃 😉 😊 😍 🥰 😎 🤩 😘 😋 😜 🤔 🤗 🤝 👍 👎 👏 🙌 ❤️ 🧡 💛 💚 💙 💜 🔥 ✨ 🎵 🎶 🎧 🎤 🎸 🎹 🥳 😢 😮 😡".split(" ");
+        panel.innerHTML=emojis.map(e=>'<button type="button">'+e+'</button>').join("");
+        document.body.appendChild(panel);panel.addEventListener("click",function(e){if(e.target.tagName!=="BUTTON")return;const input=chatComposeInput;const start=input.selectionStart??input.value.length,end=input.selectionEnd??input.value.length;input.setRangeText(e.target.textContent,start,end,"end");input.focus();input.dispatchEvent(new Event("input",{bubbles:true}));panel.remove();});
+      });
       
       if (chatAttachmentInput) chatAttachmentInput.addEventListener("change",function(){const file=chatAttachmentInput.files && chatAttachmentInput.files[0];if(file)chatUploadMedia(file,"audio");chatAttachmentInput.value="";});
       if (chatPhotoInput) chatPhotoInput.addEventListener("change",function(){const file=chatPhotoInput.files && chatPhotoInput.files[0];if(file)chatUploadMedia(file,"image");chatPhotoInput.value="";});
