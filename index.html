@@ -906,6 +906,34 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 #playerSection .playlist:not(.is-collapsed) #playlistItems{display:block;margin-top:9px;max-height:42vh;overflow-y:auto;overscroll-behavior:contain}
 @media(max-width:390px){#playerSection .player-library-dock{padding:10px}#playerSection .player-library-actions{gap:6px}#playerSection .player-library-actions button{font-size:8px;padding:7px 5px}}
 
+
+/* VANLUC — IMMERSIVE AUDIO SPECTRUM + SEPARATE LIBRARY */
+#playerSection .music-player{background:radial-gradient(ellipse at 50% 72%,rgba(0,104,255,.17),transparent 48%),radial-gradient(ellipse at 50% 100%,rgba(255,0,128,.10),transparent 45%),linear-gradient(180deg,rgba(5,10,20,.12),rgba(2,5,12,.48));border:1px solid rgba(100,180,255,.12);box-shadow:0 0 55px rgba(0,80,255,.12),inset 0 0 45px rgba(0,130,255,.035);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#playerSection .player-visualizer{position:relative;height:clamp(112px,24vw,176px);gap:clamp(2px,.7vw,6px);margin:18px 0 20px;padding:12px 7px;align-items:center;isolation:isolate;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 100%,rgba(0,118,255,.19),transparent 68%),linear-gradient(180deg,rgba(2,8,20,.12),rgba(0,0,0,.23));box-shadow:inset 0 0 28px rgba(0,110,255,.10),0 0 24px rgba(0,100,255,.07)}
+#playerSection .player-visualizer::before{content:"";position:absolute;z-index:-1;inset:12% 2%;border-radius:50%;background:linear-gradient(90deg,rgba(0,190,255,.08),rgba(255,0,190,.12),rgba(255,220,0,.08));filter:blur(28px);opacity:.8;animation:vanlucBassAura 2.8s ease-in-out infinite alternate}
+#playerSection .player-visualizer::after{content:"";position:absolute;z-index:-1;left:4%;right:4%;bottom:50%;height:1px;background:linear-gradient(90deg,transparent,#16baff 18%,#fff 50%,#ff37d2 82%,transparent);opacity:.48;box-shadow:0 0 12px #168dff,0 0 22px #e900ff}
+#playerSection .player-visualizer span{position:relative;flex:1 1 0;width:auto;max-width:9px;min-width:2px;height:5px;border-radius:999px;background:linear-gradient(0deg,#087bff 0%,#00eaff 34%,#ffe600 65%,#ff42c8 100%);filter:hue-rotate(calc(var(--bar-index)*5deg)) saturate(1.55);box-shadow:0 0 calc(5px + var(--bar-energy,0)*16px) rgba(0,190,255,.72),0 0 calc(3px + var(--bar-energy,0)*10px) rgba(255,0,200,.45);transform:scaleY(1);transform-origin:center;transition:height .075s linear,opacity .12s linear}
+#playerSection .player-visualizer.active span{animation:vanlucSpectrumIdle .72s ease-in-out infinite alternate}
+#playerSection .player-visualizer.active span:nth-child(3n){animation-delay:-.28s}
+#playerSection .player-visualizer.active span:nth-child(4n){animation-delay:-.48s}
+#playerSection .player-visualizer.active span:nth-child(5n){animation-delay:-.16s}
+@keyframes vanlucSpectrumIdle{from{filter:brightness(.82) saturate(1.25)}to{filter:brightness(1.45) saturate(1.9)}}
+@keyframes vanlucBassAura{from{transform:scaleX(.78);opacity:.35}to{transform:scaleX(1.08);opacity:.9}}
+#playerSection .library-management-zone{margin:18px auto 24px;max-width:760px}
+#playerSection .library-management-details{border:1px solid rgba(95,164,230,.19);border-radius:18px;background:linear-gradient(145deg,rgba(8,20,36,.58),rgba(4,9,17,.42));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow:hidden}
+#playerSection .library-management-details>summary{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;list-style:none;color:#eff7ff}
+#playerSection .library-management-details>summary::-webkit-details-marker{display:none}
+#playerSection .library-summary-icon{display:grid;place-items:center;width:38px;height:38px;border:1px solid rgba(45,174,255,.28);border-radius:12px;background:rgba(0,120,255,.10);color:#65caff;font-size:19px;box-shadow:0 0 18px rgba(0,135,255,.12)}
+#playerSection .library-summary-copy{display:flex;flex:1;flex-direction:column;gap:3px}
+#playerSection .library-summary-copy strong{font-size:10px;letter-spacing:1.7px}
+#playerSection .library-summary-copy small{font-size:10px;color:#8ea8c6}
+#playerSection .library-summary-chevron{color:#62c5ff;font-size:18px;transition:transform .2s}
+#playerSection .library-management-details[open] .library-summary-chevron{transform:rotate(180deg)}
+#playerSection .library-management-content{padding:0 12px 13px;border-top:1px solid rgba(120,175,225,.10)}
+#playerSection .library-management-content .player-library-dock{margin:12px 0;background:transparent;border:0;box-shadow:none;padding:4px}
+#playerSection .library-management-content .playlist{margin-top:12px}
+@media(prefers-reduced-motion:reduce){#playerSection .player-visualizer::before,#playerSection .player-visualizer.active span{animation:none!important}}
+
 </style>
 </head>
 
@@ -1012,41 +1040,49 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
               <small id="playerTimerStatus" aria-live="polite">Temporizador apagado</small>
             </div>
           </div>
-          <section class="player-library-dock" aria-label="Gestión de biblioteca musical">
-            <div class="track-metadata-panel" aria-label="Datos de las canciones">
-              <div class="track-metadata-heading"><div><span class="metadata-eyebrow">PERSONALIZA TU BIBLIOTECA</span><strong>IDENTIDAD DEL ARTISTA</strong></div><span class="metadata-note">METADATOS DE TUS MP3</span></div>
-              <div class="track-metadata-grid">
-                <label>ARTISTA<input id="trackArtistInput" type="text" maxlength="100" placeholder="Nombre del artista"></label>
-                <label>ÁLBUM<input id="trackAlbumInput" type="text" maxlength="120" placeholder="Nombre del álbum"></label>
-                <label class="track-image-field">IMAGEN DEL ARTISTA · URL<input id="trackArtistImageInput" type="url" maxlength="1000" placeholder="https://..."></label>
-              </div>
-              <p>Estos datos se guardan junto a las canciones que importes.</p>
-            </div>
-            <div class="player-actions player-library-actions" aria-label="Acciones de biblioteca">
-              <button class="secondary-button artist-entry-button" id="playerAddArtistButton" type="button" data-section="profileSection"><span>✦</span> ARTISTA</button>
-              <button class="secondary-button" id="addTracksButton" type="button"><span>＋</span> CANCIONES</button>
-              <button class="secondary-button" id="connectMusicFolderButton" type="button"><span>▤</span> CONECTAR MÚSICA</button>
-              <button class="secondary-button" id="clearPlaylistButton" type="button"><span>⌫</span> VACIAR LISTA</button>
-            </div>
-          </section>
-          <input id="playlistFiles" type="file" accept="audio/*" multiple class="hidden">
-          <input id="musicFolderFiles" type="file" accept="audio/*" webkitdirectory directory multiple class="hidden">
-          <section id="musicFolderReview" class="card hidden" style="margin-top:12px;text-align:left">
-            <h3 style="color:var(--yellow);margin:0 0 8px">MÚSICA DETECTADA</h3>
-            <p id="musicFolderSummary" class="player-note">Revisa las canciones antes de importarlas.</p>
-            <div id="musicFolderFileList" style="max-height:230px;overflow:auto"></div>
-            <div class="player-actions" style="margin-top:12px">
-              <button class="primary-button" id="importSelectedMusicButton" type="button">IMPORTAR SELECCIONADAS</button>
-              <button class="secondary-button" id="cancelMusicFolderButton" type="button">CANCELAR</button>
-            </div>
-          </section>
-          <audio id="vanlucAudio" preload="metadata"></audio>
-          <div class="playlist is-collapsed">
-            <div class="playlist-heading"><div class="playlist-heading-copy"><span>MI LISTA DE REPRODUCCIÓN</span><small id="playlistCount">0 canciones</small></div><button type="button" class="playlist-toggle-button" id="playlistToggleButton" aria-expanded="false" aria-controls="playlistItems"><span class="playlist-toggle-icon">＋</span><span class="playlist-toggle-label">MOSTRAR LISTA</span></button></div>
-            <div id="playlistItems"><p class="player-note">Tu lista aparecerá aquí cuando añadas canciones.</p></div>
-          </div>
-          <p class="player-note" id="playerStatus">Selecciona varias canciones a la vez. Los controles anterior y siguiente recorrerán tu lista y la reproducción avanzará automáticamente al terminar cada pista.</p>
+
         </div>
+        <section class="library-management-zone" aria-label="Gestión de biblioteca musical">
+          <details class="library-management-details">
+            <summary><span class="library-summary-icon">▤</span><span class="library-summary-copy"><strong>MI BIBLIOTECA</strong><small>Gestionar canciones, artistas y listas</small></span><span class="library-summary-chevron">⌄</span></summary>
+            <div class="library-management-content">
+            <section class="player-library-dock" aria-label="Gestión de biblioteca musical">
+              <div class="track-metadata-panel" aria-label="Datos de las canciones">
+                <div class="track-metadata-heading"><div><span class="metadata-eyebrow">PERSONALIZA TU BIBLIOTECA</span><strong>IDENTIDAD DEL ARTISTA</strong></div><span class="metadata-note">METADATOS DE TUS MP3</span></div>
+                <div class="track-metadata-grid">
+                  <label>ARTISTA<input id="trackArtistInput" type="text" maxlength="100" placeholder="Nombre del artista"></label>
+                  <label>ÁLBUM<input id="trackAlbumInput" type="text" maxlength="120" placeholder="Nombre del álbum"></label>
+                  <label class="track-image-field">IMAGEN DEL ARTISTA · URL<input id="trackArtistImageInput" type="url" maxlength="1000" placeholder="https://..."></label>
+                </div>
+                <p>Estos datos se guardan junto a las canciones que importes.</p>
+              </div>
+              <div class="player-actions player-library-actions" aria-label="Acciones de biblioteca">
+                <button class="secondary-button artist-entry-button" id="playerAddArtistButton" type="button" data-section="profileSection"><span>✦</span> ARTISTA</button>
+                <button class="secondary-button" id="addTracksButton" type="button"><span>＋</span> CANCIONES</button>
+                <button class="secondary-button" id="connectMusicFolderButton" type="button"><span>▤</span> CONECTAR MÚSICA</button>
+                <button class="secondary-button" id="clearPlaylistButton" type="button"><span>⌫</span> VACIAR LISTA</button>
+              </div>
+            </section>
+            <input id="playlistFiles" type="file" accept="audio/*" multiple class="hidden">
+            <input id="musicFolderFiles" type="file" accept="audio/*" webkitdirectory directory multiple class="hidden">
+            <section id="musicFolderReview" class="card hidden" style="margin-top:12px;text-align:left">
+              <h3 style="color:var(--yellow);margin:0 0 8px">MÚSICA DETECTADA</h3>
+              <p id="musicFolderSummary" class="player-note">Revisa las canciones antes de importarlas.</p>
+              <div id="musicFolderFileList" style="max-height:230px;overflow:auto"></div>
+              <div class="player-actions" style="margin-top:12px">
+                <button class="primary-button" id="importSelectedMusicButton" type="button">IMPORTAR SELECCIONADAS</button>
+                <button class="secondary-button" id="cancelMusicFolderButton" type="button">CANCELAR</button>
+              </div>
+            </section>
+            <audio id="vanlucAudio" preload="metadata"></audio>
+            <div class="playlist is-collapsed">
+              <div class="playlist-heading"><div class="playlist-heading-copy"><span>MI LISTA DE REPRODUCCIÓN</span><small id="playlistCount">0 canciones</small></div><button type="button" class="playlist-toggle-button" id="playlistToggleButton" aria-expanded="false" aria-controls="playlistItems"><span class="playlist-toggle-icon">＋</span><span class="playlist-toggle-label">MOSTRAR LISTA</span></button></div>
+              <div id="playlistItems"><p class="player-note">Tu lista aparecerá aquí cuando añadas canciones.</p></div>
+            </div>
+            <p class="player-note" id="playerStatus">Selecciona varias canciones a la vez. Los controles anterior y siguiente recorrerán tu lista y la reproducción avanzará automáticamente al terminar cada pista.</p>
+            </div>
+          </details>
+        </section>
       </div>
 
 
@@ -1795,9 +1831,67 @@ async function loadPlaylistTrack(index, autoplay) {
           playerAudio.currentTime = 0;
         }
       }
-      for (let i = 0; i < 30; i++) {
+      for (let i = 0; i < 48; i++) {
         const bar = document.createElement("span");
+        bar.style.setProperty("--bar-index", String(i));
         playerBars.appendChild(bar);
+      }
+
+      // Espectro real: las bandas responden a las frecuencias de la canción.
+      let spectrumContext = null;
+      let spectrumAnalyser = null;
+      let spectrumSource = null;
+      let spectrumFrame = 0;
+      const spectrumData = new Uint8Array(128);
+      function startAudioSpectrum() {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass || !playerBars) return;
+        try {
+          if (!spectrumContext) {
+            spectrumContext = new AudioContextClass();
+            spectrumAnalyser = spectrumContext.createAnalyser();
+            spectrumAnalyser.fftSize = 256;
+            spectrumAnalyser.smoothingTimeConstant = 0.78;
+            spectrumSource = spectrumContext.createMediaElementSource(playerAudio);
+            spectrumSource.connect(spectrumAnalyser);
+            spectrumAnalyser.connect(spectrumContext.destination);
+          }
+          if (spectrumContext.state === "suspended") spectrumContext.resume();
+          if (spectrumFrame) cancelAnimationFrame(spectrumFrame);
+          const bars = Array.from(playerBars.children);
+          const renderSpectrum = function () {
+            if (!spectrumAnalyser || playerAudio.paused || playerAudio.ended) {
+              spectrumFrame = 0;
+              return;
+            }
+            spectrumAnalyser.getByteFrequencyData(spectrumData);
+            const maxBin = spectrumData.length - 1;
+            bars.forEach(function (bar, index) {
+              const position = index / Math.max(1, bars.length - 1);
+              const bin = Math.max(1, Math.min(maxBin, Math.floor(Math.pow(position, 1.65) * maxBin)));
+              const energy = spectrumData[bin] / 255;
+              const neighboring = spectrumData[Math.min(maxBin, bin + 1)] / 255;
+              const level = Math.max(0.045, Math.pow((energy * .78 + neighboring * .22), .82));
+              bar.style.height = (5 + level * 92).toFixed(1) + "px";
+              bar.style.opacity = (.48 + level * .52).toFixed(2);
+              bar.style.setProperty("--bar-energy", level.toFixed(2));
+            });
+            spectrumFrame = requestAnimationFrame(renderSpectrum);
+          };
+          renderSpectrum();
+        } catch (error) {
+          console.warn("El visualizador dinámico no está disponible en este navegador:", error);
+          playerBars.classList.add("active");
+        }
+      }
+      function stopAudioSpectrum() {
+        if (spectrumFrame) cancelAnimationFrame(spectrumFrame);
+        spectrumFrame = 0;
+        if (playerBars) Array.from(playerBars.children).forEach(function (bar) {
+          bar.style.height = "5px";
+          bar.style.opacity = ".55";
+          bar.style.setProperty("--bar-energy", "0");
+        });
       }
       document.getElementById("addTracksButton").addEventListener("click", function () { playlistInput.click(); });
       playlistInput.addEventListener("change", function (event) {
@@ -1977,11 +2071,13 @@ async function loadPlaylistTrack(index, autoplay) {
       });
       playerAudio.addEventListener("play", function () {
         playerBars.classList.add("active");
+        startAudioSpectrum();
         updatePlayerTrackInfo();
         if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
       });
       playerAudio.addEventListener("pause", function () {
         playerBars.classList.remove("active");
+        stopAudioSpectrum();
         updatePlayerTrackInfo();
         if ("mediaSession" in navigator && playlist[currentTrackIndex]) navigator.mediaSession.playbackState = "paused";
       });
