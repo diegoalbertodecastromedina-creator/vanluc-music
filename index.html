@@ -1170,6 +1170,10 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 @media(max-width:380px){.vanluc-emoji-native-grid{grid-template-columns:repeat(7,minmax(0,1fr))}.vanluc-emoji-native-item{font-size:21px}}
 @media(max-width:380px){.vanluc-attach-grid{gap:14px 4px}.vanluc-attach-grid b{width:48px}}
 
+/* FIX: permitir desplazamiento vertical táctil de los mensajes */
+#chatSection.chat-in-conversation .chat-conversation{display:flex!important;flex-direction:column!important;min-height:0!important;height:100%!important;overflow:hidden!important}
+#chatSection.chat-in-conversation .chat-messages{flex:1 1 0!important;min-height:0!important;max-height:none!important;height:auto!important;overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;touch-action:pan-y!important;overscroll-behavior-y:contain!important;}
+
 /* VANLUC wallpaper final cascade: artwork stays inside the message canvas */
 #chatSection.chat-in-conversation .chat-messages{position:relative;isolation:isolate;overflow:hidden;background-color:var(--vanluc-chat-bg,#080e19)!important;background-image:radial-gradient(ellipse at 50% 48%,color-mix(in srgb,var(--vanluc-chat-accent,#ffd500) 12%,transparent),transparent 58%),radial-gradient(ellipse at 12% 12%,rgba(0,132,255,.10),transparent 42%),linear-gradient(180deg,rgba(3,9,17,.04),rgba(3,9,17,.24))!important}
 #chatSection.chat-in-conversation .chat-messages:before{content:"VANLUC";position:absolute;z-index:0;pointer-events:none;left:50%;top:48%;transform:translate(-50%,-50%);font-size:clamp(42px,13vw,86px);font-weight:1000;letter-spacing:.16em;color:color-mix(in srgb,var(--vanluc-chat-accent,#ffd500) 9%,transparent);white-space:nowrap;text-shadow:0 0 28px color-mix(in srgb,var(--vanluc-chat-accent,#ffd500) 18%,transparent),0 0 62px rgba(0,132,255,.10)}
