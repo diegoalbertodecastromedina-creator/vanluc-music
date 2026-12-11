@@ -683,6 +683,35 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 #videoSection .video-round-action:disabled{opacity:.38}
 #videoSection .video-bottom-actions .player-note{flex:1;min-width:0;margin:0;font-size:9px;text-align:center}
 @media(max-width:620px){#videoSection #cloudVideoLibrary{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 9px}#videoSection .video-cloud-library{padding:10px}#videoSection .vanluc-cloud-title{font-size:11px}#videoSection .vanluc-cloud-meta{font-size:8px}#videoSection .video-bottom-actions{bottom:calc(62px + env(safe-area-inset-bottom));padding:8px 10px}#videoSection .video-round-action{width:48px;height:48px;flex-basis:48px}}
+
+/* IDENTIDAD VISUAL VANLUC — emblema integrado en puntos clave */
+.modal-content{
+  position:relative;isolation:isolate;overflow:hidden;
+  background:radial-gradient(ellipse at 50% 0%,#18365a 0%,transparent 48%),linear-gradient(145deg,#17243a,#0c111b);
+}
+.modal-content:before{
+  content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+  background:url("assets/vanluc-mark.svg") center 46%/min(72vw,290px) auto no-repeat;
+  opacity:.105;filter:drop-shadow(0 0 20px #087bff);
+}
+.auth-brand-emblem{
+  display:block;width:104px;height:104px;object-fit:contain;margin:0 auto 4px;
+  filter:drop-shadow(0 0 12px #087bff88) drop-shadow(0 0 9px #ffd50055);
+}
+.modal-content h2{position:relative;margin:7px 0 5px;text-shadow:0 0 18px #ffd50055}
+.orbit-hero:after{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:min(48vw,310px);height:min(48vw,310px);right:2%;top:50%;
+  transform:translateY(-50%);
+  background:url("assets/vanluc-mark.svg") center/contain no-repeat;
+  opacity:.115;filter:drop-shadow(0 0 22px #087bff);
+}
+@media(max-width:620px){
+  .auth-brand-emblem{width:88px;height:88px}
+  .modal-content:before{background-size:230px auto;background-position:center 43%;opacity:.09}
+  .orbit-hero:after{width:210px;height:210px;right:-42px;top:42%;opacity:.10}
+}
+
 </style>
 </head>
 
@@ -1042,6 +1071,7 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 
   <div class="modal" id="authModal">
     <div class="modal-content">
+      <img class="auth-brand-emblem" src="assets/vanluc-mark.svg" alt="Emblema VANLUC MUSIC">
       <h2>VANLUC</h2>
       <p style="text-align:center;color:#AAA;">
         Tu espacio musical
