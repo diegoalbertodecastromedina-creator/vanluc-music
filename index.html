@@ -1370,7 +1370,9 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
         const coverToken = ++coverLookupToken;
         findTrackCover(track, coverToken);
         document.getElementById("playerTrackTitle").textContent = track ? track.name : "Aún no hay una canción seleccionada";
-        document.getElementById("playerTrackSubtitle").textContent = track ? (track.storage_path ? "Biblioteca en la nube" : "Archivo de tu dispositivo") + " • " + (currentTrackIndex + 1) + " de " + playlist.length : "Añade canciones desde tu dispositivo para crear tu lista.";
+        document.getElementById("playerTrackSubtitle").textContent = track
+          ? [track.artist_name || "Artista no indicado", track.album_name || "", (track.storage_path ? "Biblioteca en la nube" : "Archivo de tu dispositivo") + " • " + (currentTrackIndex + 1) + " de " + playlist.length].filter(Boolean).join(" · ")
+          : "Añade canciones desde tu dispositivo para crear tu lista.";
         document.getElementById("togglePlaybackButton").textContent = playerAudio.paused ? "▶" : "Ⅱ";
         document.getElementById("togglePlaybackButton").setAttribute("aria-label", playerAudio.paused ? "Reproducir" : "Pausar");
         renderPlaylist();
