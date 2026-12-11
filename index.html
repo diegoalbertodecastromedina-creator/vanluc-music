@@ -1443,7 +1443,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <input id="chatVideoInput" type="file" accept="video/*" capture="environment" hidden>
             <form id="chatComposeForm" class="chat-compose">
               <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Escribe un mensaje..." autocomplete="off" aria-label="Escribe un mensaje" disabled>
-              <button type="submit" id="chatSendButton" disabled>ENVIAR</button>
+              <span id="chatRecordingTime" hidden style="align-self:center;color:#ff697d;font-size:12px;font-weight:900;white-space:nowrap">● 00:00</span><button type="submit" id="chatSendButton" disabled>🎙</button>
             </form>
           </section>
         </div>
@@ -3577,6 +3577,9 @@ async function loadPlaylistTrack(index, autoplay) {
        let chatRecorder = null;
       let chatRecorderStream = null;
       let chatVoiceChunks = [];
+       let chatRecordingClock = null;
+       let chatRecordingStartedAt = 0;
+       const chatRecordingTime = document.getElementById("chatRecordingTime");
 
       async function chatUploadMedia(file, kind, forcedName) {
         if (!chatRequireSession() || !activeChatId) { chatSetStatus("Abre una conversación antes de compartir archivos."); return; }
@@ -3621,7 +3624,7 @@ async function loadPlaylistTrack(index, autoplay) {
       if (chatVoiceButton) chatVoiceButton.addEventListener("click",async function(){
          if (chatComposeInput.value.trim()) return;
          if (!activeChatId || !chatRequireSession()) return;
-        if (chatRecorder && chatRecorder.state === "recording") { chatRecorder.stop(); chatVoiceButton.textContent="● VOZ"; chatVoiceButton.classList.remove("recording"); chatSetStatus("Procesando nota de voz..."); return; }
+        if (chatRecorder && chatRecorder.state === "recording") { chatRecorder.stop(); chatVoiceButton.textContent="🎙"; chatVoiceButton.classList.remove("recording"); clearInterval(chatRecordingClock); if(chatRecordingTime)chatRecordingTime.hidden=true; chatSetStatus("Procesando nota de voz..."); return; }
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { chatSetStatus("Este navegador no permite grabar voz aquí. Puedes adjuntar un audio."); return; }
         try {
           chatRecorderStream = await navigator.mediaDevices.getUserMedia({audio:true});
