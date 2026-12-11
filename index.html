@@ -2813,7 +2813,8 @@ async function loadPlaylistTrack(index, autoplay) {
         activeChatId = conversationId;
         activeChatTitle = title || "Conversación";
         chatActiveTitle.textContent = activeChatTitle;
-        chatComposeInput.disabled = false; chatSendButton.disabled = false;\n        [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){ if(button) button.disabled = false; });
+        chatComposeInput.disabled = false; chatSendButton.disabled = false;
+        [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){ if(button) button.disabled = false; });
         chatSetStatus("");
         if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
         await chatLoadMessages(conversationId);
