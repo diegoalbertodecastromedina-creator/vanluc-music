@@ -977,6 +977,30 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 #playerSection .player-visualizer.mode-wave{gap:2px;align-items:center}
 #playerSection .player-visualizer.mode-wave span{width:auto;max-width:5px;min-width:1px;height:4px;border-radius:999px;transform:scaleY(1);transform-origin:center}
 #playerSection .player-visualizer:focus-visible{outline:2px solid #ffe500;outline-offset:4px}
+
+/* VANLUC SOCIAL · Mensajería */
+.chat-shell{display:grid;grid-template-columns:minmax(0, .82fr) minmax(0,1.35fr);gap:14px;min-height:520px;margin-top:18px}
+.chat-panel{min-width:0;border:1px solid rgba(79,151,230,.22);border-radius:18px;background:linear-gradient(145deg,rgba(12,22,38,.96),rgba(4,9,17,.98));padding:15px;box-shadow:0 14px 38px #0005}
+.chat-kicker{font-size:9px;letter-spacing:2px;color:#58baff;font-weight:900}
+.chat-panel h2,.chat-panel h3{margin:5px 0 12px;color:#f5df38}
+.chat-search-row{display:flex;gap:7px;margin:12px 0}
+.chat-search-row input,.chat-compose input{min-width:0;flex:1;border:1px solid rgba(120,170,220,.25);border-radius:12px;background:#070d17;color:#fff;padding:12px;font:inherit}
+.chat-search-row button,.chat-compose button{border:0;border-radius:12px;background:linear-gradient(120deg,#ffe500,#b8a000);color:#080b12;font-weight:900;padding:0 14px}
+.chat-list,.chat-search-results{display:grid;gap:7px;max-height:330px;overflow:auto}
+.chat-person{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:11px;border:1px solid rgba(120,170,220,.14);border-radius:12px;background:rgba(15,28,46,.7);color:#edf5ff}
+.chat-person:active{border-color:#ffe500}
+.chat-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#0759a7,#ffe500);color:#06101d;font-weight:1000}
+.chat-person-copy{min-width:0;display:grid;gap:3px}.chat-person-copy strong{font-size:12px}.chat-person-copy small{font-size:10px;color:#91a8c3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-conversation{display:flex;flex-direction:column;min-height:490px}
+.chat-active-head{padding:5px 0 12px;border-bottom:1px solid rgba(120,170,220,.16);color:#fff;font-weight:900}
+.chat-messages{flex:1;display:flex;flex-direction:column;gap:9px;min-height:300px;max-height:440px;overflow:auto;padding:14px 2px}
+.chat-bubble{max-width:84%;align-self:flex-start;padding:10px 12px;border:1px solid rgba(95,160,225,.2);border-radius:14px 14px 14px 4px;background:#132238;color:#edf5ff;overflow-wrap:anywhere;font-size:13px}
+.chat-bubble.mine{align-self:flex-end;border-color:rgba(255,229,0,.35);border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,#2b2b18,#17263a)}
+.chat-bubble time{display:block;margin-top:5px;color:#91a8c3;font-size:9px;text-align:right}
+.chat-compose{display:flex;gap:8px;padding-top:10px;border-top:1px solid rgba(120,170,220,.16)}
+.chat-compose button{min-width:82px}
+.chat-empty{padding:22px 10px;text-align:center;color:#91a8c3;font-size:12px}
+@media(max-width:720px){.chat-shell{grid-template-columns:1fr;min-height:0}.chat-conversation{min-height:420px}.chat-messages{min-height:260px;max-height:48vh}.chat-list{max-height:190px}}
 </style>
 </head>
 
@@ -1267,6 +1291,40 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
         </div>
       </div>
     </section>
+    <section id="chatSection" class="hidden">
+      <div class="section">
+        <div class="player-screen-heading">
+          <button class="player-back-button" type="button" data-section="homeSection">← <span>INICIO</span></button>
+          <div><span>VANLUC / SOCIAL EXPERIENCE</span><h1>MENSAJES</h1></div>
+          <span class="player-live-mark">● ONLINE</span>
+        </div>
+        <p class="muted">Conecta con otros miembros de VANLUC. Tu correo y tus datos privados nunca aparecen en las búsquedas.</p>
+        <div class="chat-shell">
+          <aside class="chat-panel">
+            <span class="chat-kicker">VANLUC NETWORK</span>
+            <h2>ENCUENTRA PERSONAS</h2>
+            <form class="chat-search-row" id="chatSearchForm">
+              <input id="chatSearchInput" type="search" minlength="2" maxlength="60" placeholder="Buscar por nombre..." autocomplete="off" aria-label="Buscar personas">
+              <button type="submit">BUSCAR</button>
+            </form>
+            <div id="chatSearchResults" class="chat-search-results"><p class="chat-empty">Busca a alguien por su nombre para iniciar una conversación.</p></div>
+            <div style="height:1px;background:rgba(120,170,220,.16);margin:16px 0"></div>
+            <span class="chat-kicker">TUS CONVERSACIONES</span>
+            <div id="chatConversationList" class="chat-list"><p class="chat-empty">Inicia sesión para ver tus mensajes.</p></div>
+            <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
+          </aside>
+          <section class="chat-panel chat-conversation" aria-label="Conversación">
+            <div class="chat-active-head" id="chatActiveTitle">VANLUC CHAT <small style="display:block;color:#91a8c3;font-size:10px;font-weight:500;margin-top:4px">Tus conversaciones, en tiempo real.</small></div>
+            <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
+            <form id="chatComposeForm" class="chat-compose">
+              <input id="chatComposeInput" type="text" maxlength="2000" placeholder="Escribe un mensaje..." autocomplete="off" aria-label="Escribe un mensaje" disabled>
+              <button type="submit" id="chatSendButton" disabled>ENVIAR</button>
+            </form>
+          </section>
+        </div>
+      </div>
+    </section>
+
 
     <section id="profileSection" class="hidden">
       <div class="section">
@@ -1339,7 +1397,8 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
     <button class="active" type="button" data-section="homeSection"><span>⌂</span> INICIO</button>
     <button type="button" data-section="playerSection"><span>♫</span> MÚSICA</button>
     <button type="button" data-section="videoSection"><span>▷</span> VIDEOS</button>
-    <button type="button" data-section="roomsSection"><span>◎</span> COMUNIDAD</button>
+    <button type="button" data-section="roomsSection"><span>◎</span> SALAS</button>
+    <button type="button" data-section="chatSection"><span>✉</span> CHAT</button>
     <button type="button" data-section="profileSection"><span>☻</span> PERFIL</button>
   </nav>
 
@@ -2214,6 +2273,7 @@ async function loadPlaylistTrack(index, autoplay) {
           "playerSection",
           "discoverSection",
           "roomsSection",
+          "chatSection",
           "videoSection",
           "profileSection",
           "artistPublicSection"
@@ -2664,6 +2724,129 @@ async function loadPlaylistTrack(index, autoplay) {
             videoToolStatus.textContent = "Este navegador no ofrece Cast directo aquí. Usa el menú de transmisión del navegador o abre VANLUC en el TV/PC.";
           }
         } catch (error) { videoToolStatus.textContent = "Transmisión cancelada o dispositivo no disponible en la red."; }
+      });
+
+      // VANLUC CHAT · Mensajería directa con Supabase y actualización en tiempo real.
+      const chatSearchForm = document.getElementById("chatSearchForm");
+      const chatSearchInput = document.getElementById("chatSearchInput");
+      const chatSearchResults = document.getElementById("chatSearchResults");
+      const chatConversationList = document.getElementById("chatConversationList");
+      const chatMessages = document.getElementById("chatMessages");
+      const chatActiveTitle = document.getElementById("chatActiveTitle");
+      const chatStatus = document.getElementById("chatStatus");
+      const chatComposeForm = document.getElementById("chatComposeForm");
+      const chatComposeInput = document.getElementById("chatComposeInput");
+      const chatSendButton = document.getElementById("chatSendButton");
+      let activeChatId = null;
+      let activeChatChannel = null;
+      let activeChatTitle = "";
+      let chatLoadToken = 0;
+
+      function chatSetStatus(message) { if (chatStatus) chatStatus.textContent = message || ""; }
+      function chatRequireSession() {
+        if (!supabaseClient || !currentSession || !currentSession.user) {
+          chatSetStatus("Inicia sesión para usar VANLUC CHAT.");
+          openAuth();
+          return false;
+        }
+        return true;
+      }
+      function chatRenderMessage(message) {
+        const bubble = document.createElement("div");
+        bubble.className = "chat-bubble" + (message.sender_id === currentSession.user.id ? " mine" : "");
+        const body = document.createElement("div");
+        body.textContent = message.body || "";
+        const time = document.createElement("time");
+        time.textContent = message.created_at ? new Date(message.created_at).toLocaleString("es-CO", {hour:"2-digit", minute:"2-digit", day:"2-digit", month:"short"}) : "";
+        bubble.append(body, time);
+        chatMessages.appendChild(bubble);
+      }
+      async function chatLoadMessages(conversationId) {
+        const token = ++chatLoadToken;
+        const result = await supabaseClient.from("vanluc_messages").select("id,conversation_id,sender_id,body,created_at").eq("conversation_id", conversationId).order("created_at", {ascending:true}).limit(100);
+        if (token !== chatLoadToken || activeChatId !== conversationId) return;
+        if (result.error) { chatSetStatus("No se pudieron cargar los mensajes: " + result.error.message); return; }
+        chatMessages.replaceChildren();
+        if (!result.data || !result.data.length) {
+          const empty = document.createElement("p"); empty.className="chat-empty"; empty.textContent="Esta conversación está lista. ¡Envía el primer mensaje!"; chatMessages.appendChild(empty);
+        } else result.data.forEach(chatRenderMessage);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+      }
+      async function chatOpenConversation(conversationId, title) {
+        if (!chatRequireSession()) return;
+        activeChatId = conversationId;
+        activeChatTitle = title || "Conversación";
+        chatActiveTitle.textContent = activeChatTitle;
+        chatComposeInput.disabled = false; chatSendButton.disabled = false;
+        chatSetStatus("");
+        if (activeChatChannel) { await supabaseClient.removeChannel(activeChatChannel); activeChatChannel = null; }
+        await chatLoadMessages(conversationId);
+        activeChatChannel = supabaseClient.channel("vanluc-chat-" + conversationId)
+          .on("postgres_changes", {event:"INSERT", schema:"public", table:"vanluc_messages", filter:"conversation_id=eq." + conversationId}, function(payload) {
+            if (!payload.new || payload.new.sender_id === currentSession.user.id) return;
+            if (!chatMessages.querySelector('[data-message-id="' + payload.new.id + '"]')) {
+              chatRenderMessage(payload.new);
+              chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+          }).subscribe();
+      }
+      async function chatLoadConversations() {
+        if (!chatRequireSession()) return;
+        const result = await supabaseClient.rpc("vanluc_list_my_conversations");
+        if (result.error) { chatConversationList.textContent = "Configura la mensajería de VANLUC en Supabase para activar tus chats."; chatSetStatus(result.error.message); return; }
+        chatConversationList.replaceChildren();
+        if (!result.data || !result.data.length) {
+          const empty=document.createElement("p"); empty.className="chat-empty"; empty.textContent="Todavía no tienes conversaciones. Busca a alguien arriba."; chatConversationList.appendChild(empty); return;
+        }
+        result.data.forEach(function(item) {
+          const button=document.createElement("button"); button.type="button"; button.className="chat-person";
+          const avatar=document.createElement("span"); avatar.className="chat-avatar"; avatar.textContent=(item.other_name||"V").trim().charAt(0).toUpperCase();
+          const copy=document.createElement("span"); copy.className="chat-person-copy";
+          const name=document.createElement("strong"); name.textContent=item.other_name||"Usuario VANLUC";
+          const preview=document.createElement("small"); preview.textContent=item.last_message||"Conversación nueva";
+          copy.append(name,preview); button.append(avatar,copy);
+          button.addEventListener("click",function(){chatOpenConversation(item.conversation_id,item.other_name);});
+          chatConversationList.appendChild(button);
+        });
+      }
+      chatSearchForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+        if (!chatRequireSession()) return;
+        const query=chatSearchInput.value.trim();
+        if(query.length<2){chatSetStatus("Escribe al menos 2 letras para buscar.");return;}
+        chatSearchResults.innerHTML='<p class="chat-empty">Buscando miembros...</p>';
+        const result=await supabaseClient.rpc("vanluc_find_people",{p_query:query});
+        if(result.error){chatSearchResults.innerHTML='<p class="chat-empty">No se pudo buscar: '+result.error.message.replace(/[<>]/g,"")+'</p>';return;}
+        chatSearchResults.replaceChildren();
+        if(!result.data || !result.data.length){const empty=document.createElement("p");empty.className="chat-empty";empty.textContent="No encontramos miembros con ese nombre.";chatSearchResults.appendChild(empty);return;}
+        result.data.forEach(function(person){
+          const button=document.createElement("button");button.type="button";button.className="chat-person";
+          const avatar=document.createElement("span");avatar.className="chat-avatar";avatar.textContent=(person.display_name||"V").trim().charAt(0).toUpperCase();
+          const copy=document.createElement("span");copy.className="chat-person-copy";const name=document.createElement("strong");name.textContent=person.display_name||"Usuario VANLUC";const hint=document.createElement("small");hint.textContent="Iniciar conversación privada";copy.append(name,hint);button.append(avatar,copy);
+          button.addEventListener("click",async function(){
+            button.disabled=true;chatSetStatus("Abriendo conversación segura...");
+            const started=await supabaseClient.rpc("vanluc_start_direct_chat",{p_target_user_id:person.user_id});
+            button.disabled=false;
+            if(started.error){chatSetStatus("No se pudo abrir el chat: "+started.error.message);return;}
+            await chatLoadConversations();await chatOpenConversation(started.data,person.display_name);chatSetStatus("");
+          });
+          chatSearchResults.appendChild(button);
+        });
+      });
+      chatComposeForm.addEventListener("submit",async function(event){
+        event.preventDefault();
+        if(!chatRequireSession() || !activeChatId)return;
+        const body=chatComposeInput.value.trim();if(!body)return;
+        chatSendButton.disabled=true;
+        const result=await supabaseClient.from("vanluc_messages").insert({conversation_id:activeChatId,sender_id:currentSession.user.id,body}).select("id,conversation_id,sender_id,body,created_at").single();
+        chatSendButton.disabled=false;
+        if(result.error){chatSetStatus("No se pudo enviar: "+result.error.message);return;}
+        const empty=chatMessages.querySelector(".chat-empty");if(empty)empty.remove();
+        chatRenderMessage(result.data);chatMessages.scrollTop=chatMessages.scrollHeight;chatComposeInput.value="";
+        chatLoadConversations();
+      });
+      document.querySelectorAll('[data-section="chatSection"]').forEach(function(button){
+        button.addEventListener("click",function(){if(chatRequireSession())chatLoadConversations();});
       });
 
       function toggleArtistFields() {
