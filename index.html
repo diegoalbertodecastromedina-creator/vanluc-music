@@ -1047,8 +1047,14 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 #chatSection.chat-in-conversation .chat-shell{display:block;flex:1;min-height:0;height:100%;margin:0;overflow:hidden}
 #chatSection.chat-in-conversation .chat-conversation{height:100%;min-height:0;max-height:none;padding:0;border:0;border-radius:0;background:radial-gradient(ellipse at 50% 18%,rgba(13,58,105,.28),transparent 52%),linear-gradient(180deg,#0b1422,#050912 78%);box-shadow:none}
 #chatSection.chat-in-conversation .chat-active-head{height:calc(70px + env(safe-area-inset-top));min-height:calc(70px + env(safe-area-inset-top));display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 12px 9px;border:0;border-bottom:1px solid rgba(72,160,255,.3);background:rgba(5,12,23,.94);box-shadow:0 8px 28px #0006;backdrop-filter:blur(18px)}
+/* Personalización de sala por usuario */
+#chatSection.chat-in-conversation .chat-messages{font-family:var(--vanluc-chat-font,Arial,sans-serif)!important;background-color:var(--vanluc-chat-bg,#050912)!important}
+#chatSection.chat-in-conversation .chat-bubble{font-family:var(--vanluc-chat-font,Arial,sans-serif)!important;font-size:var(--vanluc-chat-size,14px)!important}
+#chatSection.chat-in-conversation .chat-messages{background-image:none}
 .chat-back-button,.chat-call-button,.chat-more-button{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border:1px solid rgba(70,174,255,.5);border-radius:12px;background:linear-gradient(145deg,#15385d,#0a1728);color:#eaf7ff;font-size:21px}
 .chat-back-button{font-size:29px;color:#ffe500}
+.chat-peer-avatar,.chat-peer-avatar-fallback{width:42px;height:42px;flex:0 0 42px;border-radius:50%;object-fit:cover;border:2px solid #ffd500;box-shadow:0 0 14px #087bff66}
+.chat-peer-avatar-fallback{display:grid;place-items:center;background:linear-gradient(135deg,#ffe500,#087bff);color:#07111d;font-weight:950;font-size:17px}
 .chat-active-identity{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
 .chat-active-identity strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#fff;font-size:14px}
 .chat-active-identity small{color:#54c8ff;font-size:9px;letter-spacing:1.4px}
@@ -1426,7 +1432,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <p id="chatStatus" class="chat-empty" role="status" aria-live="polite"></p>
           </aside>
           <section class="chat-panel chat-conversation" aria-label="Conversación">
-            <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
+            <div class="chat-active-head" id="chatActiveTitle"><button class="chat-back-button" id="chatBackButton" type="button" aria-label="Volver a conversaciones">‹</button><img id="chatPeerAvatar" class="chat-peer-avatar" alt="Foto del contacto" hidden><span id="chatPeerAvatarFallback" class="chat-peer-avatar-fallback">V</span><span class="chat-active-identity"><strong id="chatActiveName">VANLUC CHAT</strong><small>MENSAJERÍA PRIVADA</small></span><span class="chat-head-actions"><button class="chat-call-button" id="chatAudioCallButton" type="button" aria-label="Llamada de voz" title="Llamada de voz"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.4 1a14 14 0 0 0 5.8 5.8l1-1.4c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6C11 21.6 2.4 13 2.4 4.8" /></svg></button><button class="chat-call-button video" id="chatVideoCallButton" type="button" aria-label="Videollamada" title="Videollamada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg></button><button class="chat-more-button" id="chatMoreButton" type="button" aria-label="Más opciones">⋮</button></span></div>
             <div id="chatMessages" class="chat-messages" aria-live="polite"><p class="chat-empty">Selecciona una conversación o busca una persona para comenzar.</p></div>
             <div class="chat-media-tools" aria-label="Opciones para compartir">
               <button type="button" id="chatAttachButton" disabled>♫ AUDIO</button>
@@ -3294,19 +3300,52 @@ async function loadPlaylistTrack(index, autoplay) {
       if (chatAudioCallButton) chatAudioCallButton.addEventListener("click", function(){vanlucBeginCall("audio");});
       if (chatVideoCallButton) chatVideoCallButton.addEventListener("click", function(){vanlucBeginCall("video");});
 
+      function chatRoomPreferences(){
+        try{return JSON.parse(localStorage.getItem("vanlucChatRoomPreferences")||"{}");}catch(e){return {};}
+      }
+      function chatApplyRoomSettings(){
+        const p=chatRoomPreferences();
+        const font=p.font||"Arial, sans-serif";
+        const size=p.size||"14";
+        const bg=p.background||"#050912";
+        chatMessages.style.setProperty("--vanluc-chat-font",font);
+        chatMessages.style.setProperty("--vanluc-chat-size",size+"px");
+        chatMessages.style.setProperty("--vanluc-chat-bg",bg);
+        const conversation=document.querySelector("#chatSection .chat-conversation");
+        if(conversation)conversation.style.background=bg;
+      }
+      function chatShowRoomSettings(){
+        let modal=document.getElementById("vanlucRoomSettings");
+        if(modal){modal.remove();return;}
+        const p=chatRoomPreferences();
+        modal=document.createElement("div");modal.id="vanlucRoomSettings";
+        modal.style.cssText="position:fixed;inset:0;z-index:800;display:flex;align-items:center;justify-content:center;padding:20px;background:#000b;backdrop-filter:blur(9px)";
+        modal.innerHTML='<div style="width:min(100%,360px);padding:20px;border:1px solid #287ac0;border-radius:18px;background:linear-gradient(145deg,#122943,#07111f);color:#fff;box-shadow:0 18px 50px #000b"><h3 style="margin:0 0 16px;color:#ffd500">PERSONALIZAR SALA</h3><label style="display:block;margin:12px 0 6px">Tipo de letra</label><select id="vanlucRoomFont" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0"><option value="Arial, sans-serif">Moderna</option><option value="Georgia, serif">Clásica</option><option value="Verdana, sans-serif">Redondeada</option><option value="monospace">Monoespaciada</option></select><label style="display:block;margin:12px 0 6px">Tamaño del texto</label><select id="vanlucRoomSize" style="width:100%;padding:12px;border-radius:10px;background:#0a1728;color:#fff;border:1px solid #287ac0"><option value="12">Pequeño</option><option value="14">Mediano</option><option value="16">Grande</option><option value="18">Muy grande</option><option value="20">Extra grande</option></select><label style="display:block;margin:12px 0 6px">Color de la sala</label><div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" data-bg="#050912" aria-label="Negro" style="width:38px;height:38px;border-radius:50%;background:#050912;border:2px solid white"></button><button type="button" data-bg="#10243a" aria-label="Azul" style="width:38px;height:38px;border-radius:50%;background:#10243a;border:2px solid #69caff"></button><button type="button" data-bg="#24152f" aria-label="Violeta" style="width:38px;height:38px;border-radius:50%;background:#24152f;border:2px solid #bd8cff"></button><button type="button" data-bg="#202020" aria-label="Grafito" style="width:38px;height:38px;border-radius:50%;background:#202020;border:2px solid #aaa"></button><button type="button" data-bg="#183027" aria-label="Verde oscuro" style="width:38px;height:38px;border-radius:50%;background:#183027;border:2px solid #71d6a2"></button></div><p id="vanlucRoomColorName" style="font-size:12px;color:#a9c9e9">Elige un color para el fondo.</p><div style="display:flex;gap:8px;margin-top:18px"><button id="vanlucRoomSave" type="button" style="flex:1;padding:13px;border:0;border-radius:10px;background:#ffd500;color:#080b10;font-weight:900">GUARDAR</button><button id="vanlucRoomCancel" type="button" style="padding:13px;border:1px solid #4a83b5;border-radius:10px;background:transparent;color:#fff">CERRAR</button></div></div>';
+        document.body.appendChild(modal);
+        const font=modal.querySelector("#vanlucRoomFont"),size=modal.querySelector("#vanlucRoomSize");
+        font.value=p.font||"Arial, sans-serif";size.value=p.size||"14";
+        let background=p.background||"#050912";
+        modal.querySelectorAll("[data-bg]").forEach(btn=>btn.addEventListener("click",()=>{background=btn.dataset.bg;modal.querySelector("#vanlucRoomColorName").textContent="Color seleccionado: "+background;}));
+        modal.querySelector("#vanlucRoomSave").addEventListener("click",()=>{
+          localStorage.setItem("vanlucChatRoomPreferences",JSON.stringify({font:font.value,size:size.value,background}));
+          chatApplyRoomSettings();modal.remove();
+        });
+        modal.querySelector("#vanlucRoomCancel").addEventListener("click",()=>modal.remove());
+      }
       if (chatMoreButton) chatMoreButton.addEventListener("click", function () {
         let menu = document.getElementById("vanlucChatMoreMenu");
         if (menu) { menu.remove(); chatMoreButton.setAttribute("aria-expanded","false"); return; }
         menu = document.createElement("div");
         menu.id = "vanlucChatMoreMenu";
         menu.style.cssText = "position:fixed;z-index:500;top:calc(78px + env(safe-area-inset-top));right:10px;width:224px;padding:8px;border:1px solid rgba(75,165,255,.5);border-radius:15px;background:linear-gradient(145deg,#122943,#07111f);box-shadow:0 14px 36px #000b;display:flex;flex-direction:column;gap:5px";
-        menu.innerHTML = '<button type="button" data-action="search" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">⌕　Buscar en conversación</button><button type="button" data-action="latest" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">↓　Ir al último mensaje</button><button type="button" data-action="close" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#ffd500">↩　Volver a conversaciones</button>';
+        menu.innerHTML = '<button type="button" data-action="customize" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#ffd500">✦　Personalizar sala de chat</button><button type="button" data-action="search" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">⌕　Buscar en conversación</button><button type="button" data-action="latest" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#eaf5ff">↓　Ir al último mensaje</button><button type="button" data-action="close" style="text-align:left;padding:12px;border:0;border-radius:9px;background:#ffffff0b;color:#ffd500">↩　Volver a conversaciones</button>';
         document.body.appendChild(menu);
         chatMoreButton.setAttribute("aria-expanded","true");
         menu.addEventListener("click", function(e){
           const action=e.target.closest("button")?.dataset.action;
           if(!action)return;
           menu.remove(); chatMoreButton.setAttribute("aria-expanded","false");
+          if(action==="customize"){chatShowRoomSettings();}
           if(action==="latest"){chatMessages.scrollTo({top:chatMessages.scrollHeight,behavior:"smooth"});}
           if(action==="close" && chatBackButton)chatBackButton.click();
           if(action==="search"){
@@ -3322,7 +3361,25 @@ async function loadPlaylistTrack(index, autoplay) {
         activeChatId = conversationId;
         activeChatTitle = title || "Conversación";
         if (chatActiveName) chatActiveName.textContent = activeChatTitle;
+        const peerAvatar = document.getElementById("chatPeerAvatar");
+        const peerFallback = document.getElementById("chatPeerAvatarFallback");
+        if (peerAvatar) { peerAvatar.hidden = true; peerAvatar.removeAttribute("src"); }
+        if (peerFallback) { peerFallback.hidden = false; peerFallback.textContent = (activeChatTitle.trim().charAt(0) || "V").toUpperCase(); }
+        try {
+          const peerResult = await supabaseClient.rpc("vanluc_get_chat_peer", {p_conversation_id: conversationId});
+          if (!peerResult.error && peerResult.data) {
+            const peerProfile = await vanlucGetPeerProfile(peerResult.data);
+            if (peerAvatar && peerProfile.avatar_url) {
+              peerAvatar.src = peerProfile.avatar_url;
+              peerAvatar.hidden = false;
+              if (peerFallback) peerFallback.hidden = true;
+              peerAvatar.onerror = function(){peerAvatar.hidden=true;if(peerFallback)peerFallback.hidden=false;};
+            }
+            if (peerProfile.display_name && chatActiveName) chatActiveName.textContent = peerProfile.display_name;
+          }
+        } catch (error) { console.warn("No se pudo mostrar la foto del contacto:", error); }
         chatSectionElement.classList.add("chat-in-conversation");
+        chatApplyRoomSettings();
         chatComposeInput.disabled = false; chatSendButton.disabled = false;
         [chatAttachButton, chatPhotoButton, chatVideoButton, chatVoiceButton].forEach(function(button){ if(button) button.disabled = false; });
         chatSetStatus("");
