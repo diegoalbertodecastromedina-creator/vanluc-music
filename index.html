@@ -1002,6 +1002,9 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 .chat-contacts-panel{display:flex;flex-direction:column;gap:16px;padding:12px}
 .chat-contacts-panel .chat-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .chat-contacts-panel .chat-section-heading h2{margin:0;font-size:13px;letter-spacing:1.5px}
+.chat-invite-contacts{width:100%;border:1px solid rgba(255,229,0,.42);border-radius:11px;padding:11px 12px;background:linear-gradient(110deg,rgba(255,229,0,.13),rgba(0,139,255,.12));color:#ffe500;font-weight:900;font-size:11px;letter-spacing:1px;text-align:left}
+.chat-invite-contacts:active{background:rgba(0,139,255,.25);border-color:#58baff}
+#chatInviteContactsStatus{margin:0;font-size:10px}
 .chat-contacts-panel .chat-list{max-height:32vh}
 .chat-contacts-panel .chat-empty{font-size:11px}
 .chat-legacy-tools[hidden],.chat-request-section[hidden]{display:none!important}
@@ -1488,6 +1491,8 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             </div>
             <div class="chat-contact-section">
               <div class="chat-section-heading"><span class="chat-kicker">VANLUC</span><h2>CONTACTOS</h2></div>
+              <button type="button" class="chat-invite-contacts" id="chatInviteContactsButton">＋ INVITAR CONTACTOS</button>
+              <p id="chatInviteContactsStatus" class="chat-empty" role="status" aria-live="polite"></p>
               <div id="chatContactsList" class="chat-list"><p class="chat-empty">Tus contactos de VANLUC aparecerán aquí.</p></div>
             </div>
             <div class="chat-request-section" hidden>
@@ -5182,6 +5187,39 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 });
 
+</script>
+<script>
+(function(){
+  const button=document.getElementById("chatInviteContactsButton");
+  const status=document.getElementById("chatInviteContactsStatus");
+  if(!button)return;
+  button.addEventListener("click",async function(){
+    const inviteUrl="https://diegoalbertodecastromedina-creator.github.io/vanluc-music/";
+    const inviteText="¡Únete a VANLUC! Conectemos y conversemos en nuestra plataforma: "+inviteUrl;
+    try{
+      if(navigator.contacts && typeof navigator.contacts.select==="function"){
+        const selected=await navigator.contacts.select(["name","tel","email"],{multiple:true});
+        if(!selected || !selected.length){if(status)status.textContent="No seleccionaste contactos.";return;}
+        const names=selected.map(c=>(c.name&&c.name[0])||"").filter(Boolean);
+        if(navigator.share){
+          await navigator.share({title:"Invitación a VANLUC",text:inviteText});
+          if(status)status.textContent="Invitación preparada para compartir con "+selected.length+" contacto(s).";
+        }else if(navigator.clipboard){
+          await navigator.clipboard.writeText(inviteText);
+          if(status)status.textContent="Enlace copiado. Ya puedes enviarlo a tus contactos seleccionados.";
+        }else if(status)status.textContent="Tu navegador permitió elegir contactos, pero no ofrece compartir desde aquí.";
+      }else if(navigator.share){
+        await navigator.share({title:"Únete a VANLUC",text:inviteText,url:inviteUrl});
+        if(status)status.textContent="Enlace de invitación listo para compartir.";
+      }else if(navigator.clipboard){
+        await navigator.clipboard.writeText(inviteText);
+        if(status)status.textContent="Enlace copiado. Compártelo con quien quieras invitar.";
+      }else if(status)status.textContent="Este navegador no permite abrir contactos ni compartir. Copia el enlace de VANLUC desde la barra del navegador.";
+    }catch(error){
+      if(status)status.textContent=error&&error.name==="AbortError"?"Compartir cancelado.":"No se pudo abrir el selector de contactos. Puedes intentarlo nuevamente.";
+    }
+  });
+})();
 </script>
 </body>
 </html>
