@@ -876,6 +876,36 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
   #videoTrackTitle{margin-top:5px}
 }
 
+
+/* VANLUC — MUSIC LIBRARY CONTROL DECK */
+#playerSection .player-library-dock{margin:18px 0 14px;padding:13px;border:1px solid rgba(91,157,220,.2);border-radius:20px;background:linear-gradient(145deg,rgba(9,20,36,.66),rgba(5,10,19,.42));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 1px rgba(255,255,255,.055),0 12px 30px rgba(0,0,0,.14)}
+#playerSection .track-metadata-panel{margin:0;padding:2px 2px 13px;border:0;border-radius:0;background:transparent;box-shadow:none}
+#playerSection .track-metadata-heading{align-items:center;margin:0 0 12px}
+#playerSection .track-metadata-heading>div{display:flex;flex-direction:column;gap:4px}
+#playerSection .track-metadata-heading strong{font-size:13px;letter-spacing:1.8px;color:#f5f8ff}
+#playerSection .track-metadata-heading .metadata-eyebrow{font-size:8px;letter-spacing:2px;color:#53baff;font-weight:900}
+#playerSection .track-metadata-heading .metadata-note{font-size:8px;letter-spacing:1px;color:#8da8c7}
+#playerSection .track-metadata-grid{gap:9px}
+#playerSection .track-metadata-grid label{font-size:8px;letter-spacing:1.2px;color:#9db9d8}
+#playerSection .track-metadata-grid input{padding:10px 12px;border:1px solid rgba(115,169,220,.22);border-radius:11px;background:rgba(3,10,20,.52);font-size:12px;box-shadow:inset 0 1px rgba(255,255,255,.035)}
+#playerSection .track-metadata-panel>p{margin:9px 0 0;font-size:9px;color:#829bb8}
+#playerSection .player-library-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0;padding-top:12px;border-top:1px solid rgba(130,178,225,.13)}
+#playerSection .player-library-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:37px;padding:8px 9px;border:1px solid rgba(135,190,240,.24);border-radius:12px;background:linear-gradient(135deg,rgba(55,94,137,.25),rgba(10,20,35,.28));color:#eaf4ff;font-size:9px;font-weight:900;letter-spacing:.65px;box-shadow:inset 0 1px rgba(255,255,255,.07);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#playerSection .player-library-actions button span{font-size:13px;color:#58baff}
+#playerSection .player-library-actions .artist-entry-button{grid-column:auto;border-color:rgba(255,218,42,.32);color:#ffe34a}
+#playerSection .player-library-actions .artist-entry-button span{color:#ffe34a}
+#playerSection .player-library-actions button:active{transform:scale(.97);background:rgba(35,105,170,.32)}
+#playerSection .playlist{margin-top:12px;padding:12px;border:1px solid rgba(104,160,215,.17);border-radius:16px;background:rgba(5,13,24,.38);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#playerSection .playlist-heading{align-items:center;margin:0}
+#playerSection .playlist-heading-copy{display:flex;flex-direction:column;gap:3px}
+#playerSection .playlist-heading-copy>span{font-size:10px;letter-spacing:1.3px;color:#e7f1ff}
+#playerSection .playlist-heading-copy small{font-size:9px;color:#8ba8c8;font-weight:700}
+#playerSection .playlist-toggle-button{display:inline-flex;align-items:center;gap:7px;min-height:31px;padding:6px 11px;border:1px solid rgba(69,174,255,.34);border-radius:999px;background:rgba(16,55,91,.32);color:#cceaff;font-size:8px;font-weight:900;letter-spacing:1px}
+#playerSection .playlist-toggle-icon{font-size:13px;color:#5dbbff}
+#playerSection .playlist.is-collapsed #playlistItems{display:none}
+#playerSection .playlist:not(.is-collapsed) #playlistItems{display:block;margin-top:9px;max-height:42vh;overflow-y:auto;overscroll-behavior:contain}
+@media(max-width:390px){#playerSection .player-library-dock{padding:10px}#playerSection .player-library-actions{gap:6px}#playerSection .player-library-actions button{font-size:8px;padding:7px 5px}}
+
 </style>
 </head>
 
@@ -982,21 +1012,23 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
               <small id="playerTimerStatus" aria-live="polite">Temporizador apagado</small>
             </div>
           </div>
-          <section class="track-metadata-panel" aria-label="Datos de las canciones">
-            <div class="track-metadata-heading"><strong>IDENTIDAD DEL ARTISTA</strong><span>DATOS OPCIONALES · SE GUARDAN CON TUS MP3</span></div>
-            <div class="track-metadata-grid">
-              <label>ARTISTA<input id="trackArtistInput" type="text" maxlength="100" placeholder="Nombre del artista"></label>
-              <label>ÁLBUM<input id="trackAlbumInput" type="text" maxlength="120" placeholder="Nombre del álbum"></label>
-              <label class="track-image-field">FOTO DEL ARTISTA — URL DE IMAGEN<input id="trackArtistImageInput" type="url" maxlength="1000" placeholder="https://..."></label>
+          <section class="player-library-dock" aria-label="Gestión de biblioteca musical">
+            <div class="track-metadata-panel" aria-label="Datos de las canciones">
+              <div class="track-metadata-heading"><div><span class="metadata-eyebrow">PERSONALIZA TU BIBLIOTECA</span><strong>IDENTIDAD DEL ARTISTA</strong></div><span class="metadata-note">METADATOS DE TUS MP3</span></div>
+              <div class="track-metadata-grid">
+                <label>ARTISTA<input id="trackArtistInput" type="text" maxlength="100" placeholder="Nombre del artista"></label>
+                <label>ÁLBUM<input id="trackAlbumInput" type="text" maxlength="120" placeholder="Nombre del álbum"></label>
+                <label class="track-image-field">IMAGEN DEL ARTISTA · URL<input id="trackArtistImageInput" type="url" maxlength="1000" placeholder="https://..."></label>
+              </div>
+              <p>Estos datos se guardan junto a las canciones que importes.</p>
             </div>
-            <p>Completa estos datos antes de importar canciones del mismo artista. La foto debe ser una imagen accesible mediante un enlace directo.</p>
+            <div class="player-actions player-library-actions" aria-label="Acciones de biblioteca">
+              <button class="secondary-button artist-entry-button" id="playerAddArtistButton" type="button" data-section="profileSection"><span>✦</span> ARTISTA</button>
+              <button class="secondary-button" id="addTracksButton" type="button"><span>＋</span> CANCIONES</button>
+              <button class="secondary-button" id="connectMusicFolderButton" type="button"><span>▤</span> CONECTAR MÚSICA</button>
+              <button class="secondary-button" id="clearPlaylistButton" type="button"><span>⌫</span> VACIAR LISTA</button>
+            </div>
           </section>
-          <div class="player-actions">
-            <button class="secondary-button artist-entry-button" id="playerAddArtistButton" type="button" data-section="profileSection">＋ AÑADIR ARTISTA</button>
-            <button class="secondary-button" id="addTracksButton" type="button">＋ AÑADIR CANCIONES</button>
-            <button class="secondary-button" id="connectMusicFolderButton" type="button">CONECTAR MI MÚSICA</button>
-            <button class="secondary-button" id="clearPlaylistButton" type="button">VACIAR LISTA</button>
-          </div>
           <input id="playlistFiles" type="file" accept="audio/*" multiple class="hidden">
           <input id="musicFolderFiles" type="file" accept="audio/*" webkitdirectory directory multiple class="hidden">
           <section id="musicFolderReview" class="card hidden" style="margin-top:12px;text-align:left">
@@ -1009,8 +1041,8 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
             </div>
           </section>
           <audio id="vanlucAudio" preload="metadata"></audio>
-          <div class="playlist">
-            <div class="playlist-heading"><span>MI LISTA DE REPRODUCCIÓN</span><span id="playlistCount">0 canciones</span></div>
+          <div class="playlist is-collapsed">
+            <div class="playlist-heading"><div class="playlist-heading-copy"><span>MI LISTA DE REPRODUCCIÓN</span><small id="playlistCount">0 canciones</small></div><button type="button" class="playlist-toggle-button" id="playlistToggleButton" aria-expanded="false" aria-controls="playlistItems"><span class="playlist-toggle-icon">＋</span><span class="playlist-toggle-label">MOSTRAR LISTA</span></button></div>
             <div id="playlistItems"><p class="player-note">Tu lista aparecerá aquí cuando añadas canciones.</p></div>
           </div>
           <p class="player-note" id="playerStatus">Selecciona varias canciones a la vez. Los controles anterior y siguiente recorrerán tu lista y la reproducción avanzará automáticamente al terminar cada pista.</p>
@@ -3777,6 +3809,22 @@ document.addEventListener("DOMContentLoaded", function () {
       importButton.disabled = false;
       connectButton.disabled = false;
     }
+  });
+});
+
+
+/* VANLUC — LISTA DE CANCIONES PLEGABLE */
+document.addEventListener("DOMContentLoaded", function () {
+  const playlist = document.querySelector("#playerSection .playlist");
+  const toggle = document.getElementById("playlistToggleButton");
+  if (!playlist || !toggle) return;
+  const label = toggle.querySelector(".playlist-toggle-label");
+  const icon = toggle.querySelector(".playlist-toggle-icon");
+  toggle.addEventListener("click", function () {
+    const collapsed = playlist.classList.toggle("is-collapsed");
+    toggle.setAttribute("aria-expanded", String(!collapsed));
+    if (label) label.textContent = collapsed ? "MOSTRAR LISTA" : "OCULTAR LISTA";
+    if (icon) icon.textContent = collapsed ? "＋" : "−";
   });
 });
 
