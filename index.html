@@ -2863,10 +2863,15 @@ async function loadPlaylistTrack(index, autoplay) {
         try {
           const permission = await Notification.requestPermission();
           if (permission === "granted") {
-            chatUpdateNotificationStatus("Notificaciones activadas en este dispositivo.");
+            if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+              throw new Error("Este navegador no admite notificaciones push. Actualiza Chrome.");
+            }
+            const registration = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+            await navigator.serviceWorker.ready;
+            chatUpdateNotificationStatus("Permiso concedido y receptor de notificaciones instalado. Estamos conectando los avisos de llamadas.");
             if (chatEnableNotifications) chatEnableNotifications.textContent = "NOTIFICACIONES ACTIVADAS";
             chatStartNotificationListener();
-            new Notification("VANLUC", {body:"¡Listo! Te avisaremos cuando recibas mensajes mientras VANLUC esté abierto."});
+            new Notification("VANLUC", {body:"Permiso concedido. Estamos preparando los avisos de llamadas y mensajes."});
           } else {
             chatUpdateNotificationStatus("No se concedió permiso. Actívalo desde los ajustes del sitio en Chrome.");
           }
