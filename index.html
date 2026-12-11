@@ -1525,7 +1525,14 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
 
     if (window.supabase && typeof window.supabase.createClient === "function") {
       try {
-        supabaseClient = window.supabase.createClient(VANLUC_URL, VANLUC_KEY);
+        supabaseClient = window.supabase.createClient(VANLUC_URL, VANLUC_KEY, {
+          auth: {
+            persistSession: true,
+            autoRefreshToken: true,
+            detectSessionInUrl: true,
+            storage: window.localStorage
+          }
+        });
         window.vanlucSupabase = supabaseClient;
       } catch (error) {
         console.error("No se pudieron iniciar los servicios de VANLUC:", error);
@@ -4096,20 +4103,31 @@ async function loadPlaylistTrack(index, autoplay) {
       });
 
       if (supabaseClient) {
-        supabaseClient.auth.getSession().then(async function (result) {
-          if (result.error) {
-            console.warn("Error al consultar sesión:", result.error.message);
-            return;
-          }
-          if (result.data.session) {
-            currentSession = result.data.session;
+        async function restoreVanlucSession() {
+          try {
+            const result = await supabaseClient.auth.getSession();
+            if (result.error) throw result.error;
+            const session = result.data.session;
+            currentSession = session || null;
+            if (!session) return;
             chatStartNotificationListener();
-            await updateProfileView(result.data.session);
-            await loadCloudLibrary(result.data.session);
-            await loadCloudVideoLibrary(result.data.session);
+            await updateProfileView(session);
+            await loadCloudLibrary(session);
+            await loadCloudVideoLibrary(session);
+          } catch (error) {
+            console.warn("No se pudo recuperar la sesión:", error);
           }
-        }).catch(function (error) {
-          console.warn("No se pudo recuperar la sesión:", error);
+        }
+
+        restoreVanlucSession();
+
+        // Android/Chrome puede suspender la pestaña; al volver, comprobamos
+        // la sesión guardada y renovamos los datos sin pedir otro inicio de sesión.
+        document.addEventListener("visibilitychange", function () {
+          if (document.visibilityState === "visible") restoreVanlucSession();
+        });
+        window.addEventListener("pageshow", function () {
+          restoreVanlucSession();
         });
 
         supabaseClient.auth.onAuthStateChange(function (event, session) {
