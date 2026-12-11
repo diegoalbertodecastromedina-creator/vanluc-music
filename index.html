@@ -217,7 +217,7 @@ button.electric-button.electric-active::after{
 .now-playing-subtitle{color:var(--muted);font-size:13px;margin-top:5px}
 .player-visualizer{height:76px;position:relative;display:flex;align-items:center;justify-content:center;gap:4px;margin:12px 0;overflow:hidden;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none}
 .player-visualizer span{display:block;width:5px;height:8px;background:linear-gradient(180deg,var(--blue-white),var(--blue));border-radius:5px;box-shadow:0 0 10px #168dff80;pointer-events:none}
-.player-visualizer.active span{animation:vanlucWave .55s ease-in-out infinite alternate}
+.player-visualizer.active span{animation:none}
 .player-visualizer.active span:nth-child(2n){animation-duration:.7s}
 .player-visualizer.active span:nth-child(3n){animation-duration:.38s}
 .player-visualizer.mode-circle{display:block;max-width:220px;margin:12px auto}
@@ -500,7 +500,7 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 .mini-player-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:4px}
 .mini-player-copy strong{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini-player-copy small{font-size:10px;color:#91a9c5}
-.mini-player-wave{color:#ffe500;letter-spacing:1px;font-size:13px;text-shadow:0 0 9px #ffe50080}
+.mini-player-wave{height:28px;min-width:38px;display:flex;align-items:center;justify-content:center;gap:3px;color:#ffe500}.mini-player-wave i{display:block;width:3px;height:5px;border-radius:4px;background:linear-gradient(180deg,#fff16b,#168dff);box-shadow:0 0 7px #168dff80}.mini-player-dock.is-playing .mini-player-wave i{transition:height .08s linear}
 .mini-player-open{font-size:18px;color:#43c8ff}
 .bottom-nav{z-index:30;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
 .bottom-nav button{font-size:10px;letter-spacing:.2px}
@@ -1296,7 +1296,7 @@ rgba(0,0,0,.28)!important;backdrop-filter:blur(1px)}
   <button class="mini-player-dock hidden" id="miniPlayerDock" type="button" aria-label="Abrir reproductor">
     <span class="mini-player-art">V</span>
     <span class="mini-player-copy"><strong id="miniPlayerTitle">VANLUC MUSIC</strong><small id="miniPlayerSubtitle">Tu música continúa aquí</small></span>
-    <span class="mini-player-wave" aria-hidden="true">▂▅▇▅▂</span><span class="mini-player-open">↗</span>
+    <span class="mini-player-wave" id="miniPlayerWave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="mini-player-open">↗</span>
   </button>
   <nav class="bottom-nav" aria-label="Navegación principal">
     <button class="active" type="button" data-section="homeSection"><span>⌂</span> INICIO</button>
@@ -1874,47 +1874,37 @@ async function loadPlaylistTrack(index, autoplay) {
         playerBars.appendChild(bar);
       }
 
-      // Espectro real: las bandas responden a las frecuencias de la canción.
+      // Analizador real conectado en serie con la salida principal.
+      // La ganancia queda en 1 para conservar el sonido original del reproductor.
       let spectrumContext = null;
       let spectrumAnalyser = null;
       let spectrumSource = null;
-      let spectrumSilentGain = null;
-      let spectrumStream = null;
+      let spectrumOutput = null;
       let spectrumFrame = 0;
       const spectrumData = new Uint8Array(128);
       function startAudioSpectrum() {
         if (!playerBars) return;
-        const capture = playerAudio.captureStream || playerAudio.mozCaptureStream;
-        if (!capture) {
-          playerBars.classList.add("active");
-          return;
-        }
         try {
           if (!spectrumContext) {
             const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) {
-              playerBars.classList.add("active");
-              return;
-            }
+            if (!AudioContextClass) return;
             spectrumContext = new AudioContextClass();
           }
           if (!spectrumSource) {
-            // Analiza una copia del flujo reproducido; nunca sustituye ni intercepta
-            // la salida nativa del reproductor, así el MP3 conserva su sonido.
-            spectrumStream = capture.call(playerAudio);
-            spectrumSource = spectrumContext.createMediaStreamSource(spectrumStream);
+            spectrumSource = spectrumContext.createMediaElementSource(playerAudio);
             spectrumAnalyser = spectrumContext.createAnalyser();
             spectrumAnalyser.fftSize = 256;
-            spectrumAnalyser.smoothingTimeConstant = 0.76;
-            spectrumSilentGain = spectrumContext.createGain();
-            spectrumSilentGain.gain.value = 0;
+            spectrumAnalyser.smoothingTimeConstant = 0.78;
+            spectrumOutput = spectrumContext.createGain();
+            spectrumOutput.gain.value = 1;
             spectrumSource.connect(spectrumAnalyser);
-            spectrumAnalyser.connect(spectrumSilentGain);
-            spectrumSilentGain.connect(spectrumContext.destination);
+            spectrumAnalyser.connect(spectrumOutput);
+            spectrumOutput.connect(spectrumContext.destination);
           }
           if (spectrumContext.state === "suspended") spectrumContext.resume();
           if (spectrumFrame) cancelAnimationFrame(spectrumFrame);
           const bars = Array.from(playerBars.children);
+          const miniBars = Array.from(document.querySelectorAll("#miniPlayerWave i"));
           const renderSpectrum = function () {
             if (!spectrumAnalyser || playerAudio.paused || playerAudio.ended) {
               spectrumFrame = 0;
@@ -1924,22 +1914,31 @@ async function loadPlaylistTrack(index, autoplay) {
             const maxBin = spectrumData.length - 1;
             bars.forEach(function (bar, index) {
               const position = index / Math.max(1, bars.length - 1);
-              const bin = Math.max(1, Math.min(maxBin, Math.floor(Math.pow(position, 1.65) * maxBin)));
-              const low = spectrumData[Math.max(1, Math.floor(bin * 0.45))] / 255;
+              const bin = Math.max(1, Math.min(maxBin, Math.floor(Math.pow(position, 1.55) * maxBin)));
               const energy = spectrumData[bin] / 255;
-              const neighboring = spectrumData[Math.min(maxBin, bin + 1)] / 255;
-              const level = Math.max(0.035, Math.pow((energy * .68 + neighboring * .20 + low * .12), .82));
-              bar.style.height = (4 + level * 94).toFixed(1) + "px";
-              bar.style.opacity = (.48 + level * .52).toFixed(2);
+              const low = spectrumData[Math.max(1, Math.floor(bin * .45))] / 255;
+              const next = spectrumData[Math.min(maxBin, bin + 1)] / 255;
+              const level = Math.max(.04, Math.pow(energy * .68 + next * .2 + low * .12, .82));
+              const height = 5 + level * 65;
+              bar.style.height = height.toFixed(1) + "px";
+              bar.style.opacity = (.5 + level * .5).toFixed(2);
               bar.style.setProperty("--bar-energy", level.toFixed(2));
+              bar.style.setProperty("--bar-height", height.toFixed(1) + "px");
+            });
+            miniBars.forEach(function (bar, index) {
+              const bin = [2, 5, 10, 18, 30][index] || 8;
+              const level = spectrumData[bin] / 255;
+              bar.style.height = (4 + level * 22).toFixed(1) + "px";
+              bar.style.opacity = (.55 + level * .45).toFixed(2);
             });
             spectrumFrame = requestAnimationFrame(renderSpectrum);
           };
           playerBars.classList.add("active");
+          const miniDock = document.getElementById("miniPlayerDock");
+          if (miniDock) miniDock.classList.add("is-playing");
           renderSpectrum();
         } catch (error) {
-          console.warn("El análisis de frecuencias no está disponible:", error);
-          playerBars.classList.add("active");
+          console.warn("No se pudo iniciar el analizador de audio:", error);
         }
       }
       function stopAudioSpectrum() {
@@ -1950,6 +1949,9 @@ async function loadPlaylistTrack(index, autoplay) {
           bar.style.opacity = ".55";
           bar.style.setProperty("--bar-energy", "0");
         });
+        document.querySelectorAll("#miniPlayerWave i").forEach(function (bar) { bar.style.height = "5px"; });
+        const miniDock = document.getElementById("miniPlayerDock");
+        if (miniDock) miniDock.classList.remove("is-playing");
       }
 
       // Reactiva Web Audio desde una acción directa del usuario.
