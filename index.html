@@ -5118,6 +5118,28 @@ async function loadPlaylistTrack(index, autoplay) {
           result.appendChild(recentGroup);
         }
 
+        if (discoverMode !== "artists" && !query && !audiusActiveGenre && audiusTrendingTracks.length) {
+          const topTracks=uniqueAudiusTracks(audiusTrendingTracks).slice(0,10);
+          const topGroup=discoverElement("section","discover-group");
+          const topHeading=discoverElement("h3","discover-group-title","TOP 10 · MÁS POPULARES ESTA SEMANA");
+          topHeading.appendChild(discoverElement("small","",topTracks.length+" canciones completas"));
+          topGroup.appendChild(topHeading);
+          if(topTracks.length){
+            const grid=discoverElement("div","discover-card-grid");
+            topTracks.forEach((track,index)=>{
+              const button=discoverElement("button","discover-item");button.type="button";
+              const art=discoverElement("span","discover-item-art","♫"),copy=discoverElement("span","discover-item-copy");
+              setDiscoverArtwork(art,track.artwork&&(track.artwork["480x480"]||track.artwork["150x150"]));
+              const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
+              copy.append(discoverElement("strong","","#"+(index+1)+" · "+(track.title||"Canción")),discoverElement("small","",artist+" · TOP SEMANAL · "+formatMusicDuration(track.duration)));
+              button.append(art,copy);button.addEventListener("click",()=>window.vanlucPlayAudiusTrack(track));grid.appendChild(button);
+            });
+            topGroup.appendChild(grid);
+          }
+          topGroup.appendChild(discoverElement("p","discover-source-note","Ranking semanal de tendencias de Audius. La posición refleja el orden de popularidad del proveedor, no un conteo global de todas las plataformas."));
+          result.appendChild(topGroup);
+        }
+
         if (discoverMode !== "artists") {
           const audiusMatches=(query? audiusSearchTracks:(audiusActiveGenre?audiusGenreTracks:audiusTrendingTracks)).filter(isAudiusTrackPlayable);
           const audiusGroup=discoverElement("section","discover-group");
@@ -5360,7 +5382,7 @@ async function loadPlaylistTrack(index, autoplay) {
         const combined=[],seen=new Set();
         newReleases.slice(0,6).forEach(item=>{if(!seen.has(String(item.id))){seen.add(String(item.id));combined.push({type:"audius",item,label:"NUEVO LANZAMIENTO"});}});
         discoverPublicTracks.slice(0,4).forEach(item=>combined.push({type:"vanluc",item,label:"ARTISTA VANLUC"}));
-        audiusTrendingTracks.slice(0,8).forEach(item=>{if(!seen.has(String(item.id))){seen.add(String(item.id));combined.push({type:"audius",item,label:"TENDENCIA"});}});
+        audiusTrendingTracks.slice(0,8).forEach(item=>{if(!seen.has(String(item.id))){seen.add(String(item.id));combined.push({type:"audius",item,label:"TOP SEMANAL"});}});
         if(!combined.length){box.appendChild(discoverElement("div","discover-empty","El Radar está conectando con los lanzamientos recientes, el catálogo autorizado VANLUC y las tendencias independientes."));return;}
         combined.slice(0,12).forEach(entry=>{
           const item=entry.item,button=discoverElement("button","discover-item");button.type="button";
