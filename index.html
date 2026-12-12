@@ -6014,7 +6014,7 @@ async function loadPlaylistTrack(index, autoplay) {
         {name:"Rock",query:"rock en español"}
       ];
       let homeGenreShelvesLoaded = false;
-      const homeVallenatoMoreState = {offset:30,loading:false,seen:new Set()};
+      const homeVallenatoMoreState = {offset:18,loading:false,exhausted:false,seen:new Set()};
       function appendHomeGenreTrack(lane,track){
         const card=discoverElement("button","discover-item");card.type="button";
         const art=discoverElement("span","discover-item-art","♫");
@@ -6028,29 +6028,33 @@ async function loadPlaylistTrack(index, autoplay) {
         lane.appendChild(card);
       }
       async function loadMoreHomeVallenato(){
-        if(homeVallenatoMoreState.loading)return;
+        if(homeVallenatoMoreState.loading||homeVallenatoMoreState.exhausted)return;
         const lane=document.getElementById("homeGenre_vallenato");
         if(!lane)return;
         const button=lane.querySelector(".home-genre-more");
         homeVallenatoMoreState.loading=true;
-        if(button){button.disabled=true;button.textContent="CARGANDO…";button.remove();}
+        if(button){button.disabled=true;button.querySelector("strong")?.replaceChildren(document.createTextNode("CARGANDO…"));}
         try{
-          const batch=await searchAudiusTracks("vallenato",homeVallenatoMoreState.offset,30);
+          const queries=["vallenato","vallenato clasico","vallenato romántico","vallenato colombiano","vallenato nueva ola"];
+          const results=await Promise.allSettled(queries.map(query=>searchAudiusTracks(query,homeVallenatoMoreState.offset,18)));
+          const batch=results.filter(item=>item.status==="fulfilled").flatMap(item=>item.value);
           const fresh=uniqueAudiusTracks(batch).filter(track=>!homeVallenatoMoreState.seen.has(String(track.id)));
           fresh.forEach(track=>homeVallenatoMoreState.seen.add(String(track.id)));
           fresh.forEach(track=>appendHomeGenreTrack(lane,track));
-          homeVallenatoMoreState.offset+=30;
-          if(!fresh.length)lane.appendChild(discoverElement("p","discover-source-note","No encontramos más canciones completas en esta búsqueda por ahora."));
-        }catch(error){console.warn("No se pudieron cargar más vallenatos:",error);lane.appendChild(discoverElement("p","discover-source-note","No se pudo cargar más vallenato ahora. Intenta nuevamente."));}
-        finally{
-          homeVallenatoMoreState.loading=false;
-          if(!lane.querySelector(".home-genre-more")){
-            const more=discoverElement("button","discover-item home-genre-more");more.type="button";
-            const art=discoverElement("span","discover-item-art","＋"),copy=discoverElement("span","discover-item-copy");
-            copy.append(discoverElement("strong","","VER MÁS"),discoverElement("small","","Más vallenato"));
-            more.append(art,copy);more.addEventListener("click",loadMoreHomeVallenato);lane.appendChild(more);
+          homeVallenatoMoreState.offset+=18;
+          if(!fresh.length){
+            homeVallenatoMoreState.exhausted=true;
+            lane.querySelector(".home-genre-more")?.remove();
+            if(!lane.querySelector(".home-vallenato-end-note"))lane.appendChild(discoverElement("p","discover-source-note home-vallenato-end-note","Por ahora no encontramos canciones nuevas en esta búsqueda. Vuelve a intentarlo más tarde."));
           }
-          const current=lane.querySelector(".home-genre-more");if(current){current.disabled=false;current.textContent="";const art=discoverElement("span","discover-item-art","＋"),copy=discoverElement("span","discover-item-copy");copy.append(discoverElement("strong","","VER MÁS"),discoverElement("small","","Más vallenato"));current.append(art,copy);}
+        }catch(error){
+          console.warn("No se pudieron cargar más vallenatos:",error);
+          if(button){button.disabled=false;const label=button.querySelector("strong");if(label)label.textContent="VER MÁS";}
+          if(!lane.querySelector(".home-vallenato-error-note"))lane.appendChild(discoverElement("p","discover-source-note home-vallenato-error-note","No se pudo conectar ahora. Puedes volver a intentarlo."));
+        }finally{
+          homeVallenatoMoreState.loading=false;
+          const current=lane.querySelector(".home-genre-more");
+          if(current&&!homeVallenatoMoreState.exhausted){current.disabled=false;const label=current.querySelector("strong");if(label)label.textContent="VER MÁS";const sub=current.querySelector("small");if(sub)sub.textContent="Más vallenato";}
           activateHomeLane(lane);
         }
       }
