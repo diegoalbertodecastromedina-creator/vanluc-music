@@ -5157,8 +5157,9 @@ async function loadPlaylistTrack(index, autoplay) {
         });
       }
 
-      const AUDIUS_API_BASE="https://api.audius.co/v1";
+      const AUDIUS_API_BASES=["https://api.audius.co/v1","https://discoveryprovider.audius.co/v1"];
       const AUDIUS_APP_NAME="VANLUC_MUSIC";
+      let activeAudiusApiBase=AUDIUS_API_BASES[0];
       function isAudiusTrackPlayable(track){
         return !!track&&!!track.id&&track.is_streamable===true&&track.is_stream_gated!==true&&
           track.is_private!==true&&track.is_delete!==true&&track.is_unlisted!==true&&
@@ -5169,10 +5170,18 @@ async function loadPlaylistTrack(index, autoplay) {
         return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
       }
       async function audiusRequest(path){
-        const response=await fetch(AUDIUS_API_BASE+path+(path.includes("?")?"&":"?")+"app_name="+encodeURIComponent(AUDIUS_APP_NAME),{headers:{"Accept":"application/json"}});
-        if(!response.ok)throw new Error("Audius respondió "+response.status);
-        const payload=await response.json();
-        return Array.isArray(payload.data)?payload.data:[];
+        let lastError=null;
+        for(const base of AUDIUS_API_BASES){
+          try{
+            const response=await fetch(base+path+(path.includes("?")?"&":"?")+"app_name="+encodeURIComponent(AUDIUS_APP_NAME),{headers:{"Accept":"application/json"},cache:"no-store"});
+            if(!response.ok)throw new Error("Audius respondió "+response.status+" en "+base);
+            const payload=await response.json();
+            if(!payload||payload.data===undefined)throw new Error("Respuesta inesperada de Audius");
+            activeAudiusApiBase=base;
+            return Array.isArray(payload.data)?payload.data:[];
+          }catch(error){lastError=error;console.warn("Nodo Audius no disponible:",base,error);}
+        }
+        throw lastError||new Error("No hay nodos Audius disponibles");
       }
       async function loadAudiusTrending(){
         try{
@@ -5207,7 +5216,7 @@ async function loadPlaylistTrack(index, autoplay) {
         const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
         const artwork=track.artwork&&(track.artwork._480x480||track.artwork._1000x1000||track.artwork._150x150);
         audio.pause();
-        audio.src=AUDIUS_API_BASE+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME);
+        audio.src=activeAudiusApiBase+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME);
         audio.load();
         document.getElementById("playerTrackTitle").textContent=track.title||"Canción Audius";
         document.getElementById("playerTrackSubtitle").textContent=artist+" · Audius · "+formatMusicDuration(track.duration);
