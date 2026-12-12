@@ -4794,8 +4794,9 @@ async function loadPlaylistTrack(index, autoplay) {
             image.src = item.artwork_url || "";
             const copy = discoverElement("div", "vanluc-playlist-song-copy");
             copy.append(discoverElement("strong", "", item.track_name || "Canción"), discoverElement("small", "", item.artist_name || "Artista"));
-            const remove = discoverElement("button", "", "×");
+            const remove = discoverElement("button", "discover-remove-button", "QUITAR");
             remove.type = "button";
+            remove.title = "Quitar de esta playlist";
             remove.setAttribute("aria-label", "Quitar " + (item.track_name || "canción") + " de la playlist");
             remove.addEventListener("click", async function () {
               if (!supabaseClient || !currentSession) return;
@@ -5097,7 +5098,7 @@ async function loadPlaylistTrack(index, autoplay) {
             copy.append(discoverElement("strong", "", saved.track_name), discoverElement("small", "", saved.artist_name + (saved.album_name ? " · " + saved.album_name : "")));
             const open = discoverElement("button", "discover-remove-button", "ABRIR"); open.type = "button";
             open.addEventListener("click", function () { if (saved.track_url) window.open(saved.track_url, "_blank", "noopener"); });
-            const remove = discoverElement("button", "discover-remove-button", "✕"); remove.type = "button"; remove.setAttribute("aria-label", "Quitar de mi biblioteca");
+            const remove = discoverElement("button", "discover-remove-button", "QUITAR"); remove.type = "button"; remove.setAttribute("aria-label", "Quitar de mi biblioteca con una acción"); remove.title = "Quitar de mi biblioteca";
             remove.addEventListener("click", async function () {
               if (!supabaseClient || !currentSession) return;
               remove.disabled = true;
