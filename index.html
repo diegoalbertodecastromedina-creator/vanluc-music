@@ -1211,9 +1211,12 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #vanlucPlayerSection #addTracksButton,
 #vanlucPlayerSection #connectMusicFolderButton,
 #vanlucPlayerSection #clearPlaylistButton,
-#vanlucPlayerSection #musicFolderReview,
-#vanlucPlayerSection .playlist {
+#vanlucPlayerSection #musicFolderReview {
   display: none !important;
+}
+/* La lista de la nube vuelve a estar visible para administrar canciones guardadas. */
+#vanlucPlayerSection .playlist {
+  display: block !important;
 }
 #vanlucPlayerSection #playlistFiles,
 #vanlucPlayerSection #musicFolderFiles {
