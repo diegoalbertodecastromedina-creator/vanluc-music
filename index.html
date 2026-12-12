@@ -5854,8 +5854,11 @@ async function loadPlaylistTrack(index, autoplay) {
         let button=document.getElementById("vallenatoLoadMore");
         if(button){button.disabled=true;button.textContent="CARGANDO…";}
         try{
-          const next=await searchAudiusTracks("vallenato",audiusGenreOffset,30);
+          const queries=["vallenato","vallenato clasico","vallenato romántico","vallenato colombiano","vallenato nueva ola"];
+          const pages=await Promise.allSettled(queries.map(query=>searchAudiusTracks(query,audiusGenreOffset,30)));
           if(audiusActiveGenre!=="Vallenato")return;
+          const next=pages.filter(item=>item.status==="fulfilled").flatMap(item=>item.value);
+          if(!next.length&&pages.every(item=>item.status==="rejected"))throw new Error("Ninguna búsqueda de vallenato respondió.");
           const before=audiusGenreTracks.length;
           audiusGenreTracks=uniqueAudiusTracks(audiusGenreTracks.concat(next));
           audiusGenreOffset+=30;
