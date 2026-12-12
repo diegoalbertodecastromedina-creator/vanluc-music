@@ -1370,6 +1370,91 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
   background:transparent!important;
 }
 
+
+
+/* VISUALIZADOR SIN PANEL: ondas directamente sobre el fondo del reproductor */
+#playerSection .player-visualizer{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+#playerSection .player-visualizer::before,
+#playerSection .player-visualizer::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+
+/* VANLUC — controles compactos y jerarquía de reproductor premium */
+#playerSection .player-controls{
+  display:flex!important;align-items:center;justify-content:center;
+  gap:clamp(24px,8vw,48px)!important;margin:18px auto 12px!important;
+}
+#playerSection .player-controls button{
+  flex:0 0 44px!important;width:44px!important;height:44px!important;
+  min-width:44px!important;min-height:44px!important;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+  color:rgba(245,249,255,.88)!important;font-size:25px!important;
+}
+#playerSection .player-controls button.main-play{
+  flex-basis:64px!important;width:64px!important;height:64px!important;
+  min-width:64px!important;min-height:64px!important;
+  background:linear-gradient(145deg,#fff18a,#ffe500 58%,#e6a900)!important;
+  color:#080b10!important;border:1px solid rgba(255,255,255,.7)!important;
+  border-radius:50%!important;font-size:25px!important;
+  box-shadow:0 5px 24px rgba(255,220,0,.28),0 0 28px rgba(0,130,255,.16)!important;
+}
+#playerSection .player-controls button:active{transform:scale(.93)!important}
+#playerSection #rewindTrackButton,
+#playerSection #forwardTrackButton{display:none!important}
+#playerSection .player-mode{
+  display:flex!important;flex-direction:column;align-items:center;
+  gap:5px;margin:8px auto 4px!important;
+}
+#playerSection .player-mode>label{
+  display:none!important;
+}
+#playerSection .playback-mode-buttons{
+  display:flex!important;align-items:center;justify-content:center;
+  gap:10px!important;margin:4px 0!important;
+}
+#playerSection .mode-button{
+  flex:0 0 38px!important;width:38px!important;height:38px!important;
+  min-width:38px!important;min-height:38px!important;
+  border:1px solid rgba(170,205,240,.18)!important;
+  border-radius:50%!important;background:rgba(5,12,24,.18)!important;
+  color:rgba(225,237,250,.72)!important;font-size:18px!important;
+  box-shadow:none!important;animation:none!important;
+}
+#playerSection .mode-button.active{
+  border-color:#ffe500!important;background:rgba(255,229,0,.12)!important;
+  color:#ffe500!important;box-shadow:0 0 14px rgba(255,229,0,.16)!important;
+  animation:none!important;
+}
+#playerSection .mode-button.active .mode-icon{transform:none!important;filter:none!important}
+#playerSection .mode-button.share-track-button{margin-left:8px;border-color:rgba(67,200,255,.25)!important;color:#70ceff!important}
+#playerSection .timer-widget{margin:7px auto 0!important}
+#playerSection .timer-icon-button{
+  width:34px!important;height:34px!important;border-radius:50%!important;
+  border:1px solid rgba(170,205,240,.18)!important;
+  background:rgba(5,12,24,.16)!important;color:rgba(225,237,250,.72)!important;
+  box-shadow:none!important;font-size:16px!important;
+}
+@media(max-width:380px){
+  #playerSection .player-controls{gap:22px!important}
+  #playerSection .player-controls button.main-play{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important}
+  #playerSection .playback-mode-buttons{gap:7px!important}
+}
+
 </style>
 </head>
 
@@ -6198,87 +6283,3 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 </body>
 </html>
-
-/* VISUALIZADOR SIN PANEL: ondas directamente sobre el fondo del reproductor */
-#playerSection .player-visualizer{
-  background:transparent!important;
-  background-color:transparent!important;
-  background-image:none!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  outline:0!important;
-  -webkit-backdrop-filter:none!important;
-  backdrop-filter:none!important;
-  filter:none!important;
-}
-#playerSection .player-visualizer::before,
-#playerSection .player-visualizer::after{
-  content:none!important;
-  display:none!important;
-  background:none!important;
-  box-shadow:none!important;
-  filter:none!important;
-}
-
-/* VANLUC — controles compactos y jerarquía de reproductor premium */
-#playerSection .player-controls{
-  display:flex!important;align-items:center;justify-content:center;
-  gap:clamp(24px,8vw,48px)!important;margin:18px auto 12px!important;
-}
-#playerSection .player-controls button{
-  flex:0 0 44px!important;width:44px!important;height:44px!important;
-  min-width:44px!important;min-height:44px!important;
-  border:0!important;background:transparent!important;box-shadow:none!important;
-  color:rgba(245,249,255,.88)!important;font-size:25px!important;
-}
-#playerSection .player-controls button.main-play{
-  flex-basis:64px!important;width:64px!important;height:64px!important;
-  min-width:64px!important;min-height:64px!important;
-  background:linear-gradient(145deg,#fff18a,#ffe500 58%,#e6a900)!important;
-  color:#080b10!important;border:1px solid rgba(255,255,255,.7)!important;
-  border-radius:50%!important;font-size:25px!important;
-  box-shadow:0 5px 24px rgba(255,220,0,.28),0 0 28px rgba(0,130,255,.16)!important;
-}
-#playerSection .player-controls button:active{transform:scale(.93)!important}
-#playerSection #rewindTrackButton,
-#playerSection #forwardTrackButton{display:none!important}
-#playerSection .player-mode{
-  display:flex!important;flex-direction:column;align-items:center;
-  gap:5px;margin:8px auto 4px!important;
-}
-#playerSection .player-mode>label{
-  display:none!important;
-}
-#playerSection .playback-mode-buttons{
-  display:flex!important;align-items:center;justify-content:center;
-  gap:10px!important;margin:4px 0!important;
-}
-#playerSection .mode-button{
-  flex:0 0 38px!important;width:38px!important;height:38px!important;
-  min-width:38px!important;min-height:38px!important;
-  border:1px solid rgba(170,205,240,.18)!important;
-  border-radius:50%!important;background:rgba(5,12,24,.18)!important;
-  color:rgba(225,237,250,.72)!important;font-size:18px!important;
-  box-shadow:none!important;animation:none!important;
-}
-#playerSection .mode-button.active{
-  border-color:#ffe500!important;background:rgba(255,229,0,.12)!important;
-  color:#ffe500!important;box-shadow:0 0 14px rgba(255,229,0,.16)!important;
-  animation:none!important;
-}
-#playerSection .mode-button.active .mode-icon{transform:none!important;filter:none!important}
-#playerSection .mode-button.share-track-button{margin-left:8px;border-color:rgba(67,200,255,.25)!important;color:#70ceff!important}
-#playerSection .timer-widget{margin:7px auto 0!important}
-#playerSection .timer-icon-button{
-  width:34px!important;height:34px!important;border-radius:50%!important;
-  border:1px solid rgba(170,205,240,.18)!important;
-  background:rgba(5,12,24,.16)!important;color:rgba(225,237,250,.72)!important;
-  box-shadow:none!important;font-size:16px!important;
-}
-@media(max-width:380px){
-  #playerSection .player-controls{gap:22px!important}
-  #playerSection .player-controls button.main-play{width:60px!important;height:60px!important;min-width:60px!important;min-height:60px!important}
-  #playerSection .playback-mode-buttons{gap:7px!important}
-}
-
