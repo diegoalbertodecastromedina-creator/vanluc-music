@@ -6031,7 +6031,7 @@ async function loadPlaylistTrack(index, autoplay) {
         if(!lane||era.loading)return;
         era.loading=true;
         const more=lane.querySelector(".home-era-more");
-        if(more){more.disabled=true;more.textContent="…";}
+        if(more){more.disabled=true;more.textContent="…";if(append)more.remove();}
         try{
           const batch=await searchAudiusTracks(era.query,era.offset||0,30);
           const fresh=uniqueAudiusTracks(batch).filter(track=>!(era.seen||new Set()).has(String(track.id)));
@@ -6052,6 +6052,7 @@ async function loadPlaylistTrack(index, autoplay) {
             });
           }
           era.offset=(era.offset||0)+30;
+          if(more&&append){lane.appendChild(more);}
           if(!lane.querySelector(".home-era-more")){
             const button=discoverElement("button","discover-item home-era-more");
             button.type="button";
