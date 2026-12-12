@@ -1494,7 +1494,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .home-horizontal-lane .discover-item-copy{padding:8px 2px;min-height:54px}
 .home-horizontal-lane .discover-item-copy strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .home-horizontal-lane .discover-item-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@keyframes vanlucLaneRTL{0%{transform:translateX(0)}100%{transform:translateX(-28%)}}
+@keyframes vanlucLaneRTL{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
 .home-horizontal-lane.auto-flow{width:max-content;max-width:none;animation:vanlucLaneRTL 48s linear infinite}
 .home-feed-panel:hover .home-horizontal-lane.auto-flow,.home-feed-panel:focus-within .home-horizontal-lane.auto-flow{animation-play-state:paused}
 @media(max-width:600px){.home-horizontal-lane>.discover-item{flex-basis:132px;width:132px;min-width:132px}.home-feed-panel{margin-left:0;margin-right:0}}
@@ -2994,7 +2994,7 @@ async function loadPlaylistTrack(index, autoplay) {
           loadDiscoverHub(false);
           loadVanlucPlaylists();
         }
-        if (sectionId === "homeSection") { loadAuthorizedPublicCatalog(); loadAudiusNewReleases(); loadAudiusTrending(); }
+        if (sectionId === "homeSection") { loadAuthorizedPublicCatalog(); loadAudiusNewReleases(); loadAudiusTrending(); loadHomeEditorialFeeds(); }
         const miniDock = document.getElementById("miniPlayerDock");
         if (miniDock) miniDock.classList.add("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5804,6 +5804,11 @@ async function loadPlaylistTrack(index, autoplay) {
           seen.add(String(track.id)); return true;
         });
       }
+      function activateHomeLane(lane){
+        if(!lane)return;lane.classList.remove("auto-flow");lane.querySelectorAll("[data-lane-clone]").forEach(node=>node.remove());
+        const cards=Array.from(lane.children).filter(node=>node.classList.contains("discover-item"));
+        if(cards.length>3){cards.forEach(card=>{const clone=card.cloneNode(true);clone.dataset.laneClone="true";clone.setAttribute("aria-hidden","true");lane.appendChild(clone);});lane.classList.add("auto-flow");}
+      }
       function renderExternalAudioLane(containerId,countId,items,type){
         const lane=document.getElementById(containerId),count=document.getElementById(countId);if(!lane)return;lane.textContent="";
         if(count)count.textContent=items.length+" RECOMENDACIONES";
@@ -5811,6 +5816,7 @@ async function loadPlaylistTrack(index, autoplay) {
         items.forEach(item=>{const card=discoverElement("a","discover-item home-media-card");card.href=item.collectionViewUrl||item.trackViewUrl||item.artistViewUrl||"#";card.target="_blank";card.rel="noopener noreferrer";
           const art=discoverElement("span","discover-item-art","♫");setDiscoverArtwork(art,item.artworkUrl100||item.artworkUrl600||item.artwork||"");
           const copy=discoverElement("span","discover-item-copy");copy.append(discoverElement("strong","",item.trackName||item.collectionName||item.artistName||"Recomendado"),discoverElement("small","",[item.artistName,item.primaryGenreName].filter(Boolean).join(" · ")||type));card.append(art,copy);lane.appendChild(card);});
+        activateHomeLane(lane);
       }
       async function loadHomeEditorialFeeds(){
         const searches=[{id:"homePodcastTracks",count:"homePodcastCount",term:"podcasts música latina vallenato salsa reguetón cultura colombiana",entity:"podcast",type:"PODCAST"},{id:"homeAudiobookTracks",count:"homeAudiobookCount",term:"audiolibros español desarrollo personal historia biografías",entity:"audiobook",type:"AUDIOLIBRO"}];
@@ -5842,6 +5848,7 @@ async function loadPlaylistTrack(index, autoplay) {
           }else{
             releaseBox.appendChild(discoverElement("div","discover-empty","Todavía no encontramos estrenos recientes completos. El algoritmo seguirá buscando novedades."));
           }
+          activateHomeLane(releaseBox);
         }
         if(!box)return;
         box.textContent="";
