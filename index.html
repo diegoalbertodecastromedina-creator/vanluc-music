@@ -2211,10 +2211,10 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 
         const client = window.vanlucSupabase;
         let { data, error } = await client.from("vanluc_tracks")
-          .select("title, storage_path, mime_type, file_size, artist_name, album_name, artist_image_url")
+          .select("id, title, storage_path, mime_type, file_size, artist_name, album_name, artist_image_url")
           .eq("owner_id", userId);
         if (error && (error.code === "42703" || /column .* does not exist/i.test(error.message || ""))) {
-          const legacy = await client.from("vanluc_tracks").select("title, storage_path, mime_type, file_size").eq("owner_id", userId);
+          const legacy = await client.from("vanluc_tracks").select("id, title, storage_path, mime_type, file_size").eq("owner_id", userId);
           if (!legacy.error) { data = legacy.data; error = null; }
         }
 
@@ -2231,6 +2231,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         (data || []).forEach(function (track) {
           if (!track.storage_path || knownPaths.has(track.storage_path)) return;
           playlist.push({
+            id: track.id || null,
             name: track.title || "Canción sin título",
             storage_path: track.storage_path,
             mime_type: track.mime_type,
@@ -2371,7 +2372,34 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
                 playerMessage("No se pudo iniciar el audio: " + error.message);
               });
             });
-            playlistItems.appendChild(button);
+            if (track.id && track.storage_path && !track.file && !track.is_published_catalog) {
+              const remove = document.createElement("button");
+              remove.type = "button"; remove.textContent = "✕"; remove.title = "Eliminar canción de la nube";
+              remove.setAttribute("aria-label", "Eliminar " + track.name + " de la nube");
+              remove.style.cssText = "margin-left:8px;width:42px;height:42px;border:1px solid #ff5b68;border-radius:12px;background:#240d13;color:#ff7b86;font-size:20px;font-weight:800;";
+              remove.addEventListener("click", async function (event) {
+                event.stopPropagation();
+                if (!window.confirm("¿Eliminar definitivamente " + track.name + " de tu biblioteca en la nube?")) return;
+                const client = window.vanlucSupabase;
+                const published = await client.from("tracks").select("id").eq("storage_track_id", track.id).limit(1);
+                if (published.error || (published.data && published.data.length)) { playerMessage("No se puede borrar: no fue posible verificar o la canción está publicada."); return; }
+                if (!currentSession || !currentSession.user) { playerMessage("Inicia sesión para eliminar canciones."); return; }
+                if (index === currentTrackIndex) { playerAudio.pause(); playerAudio.removeAttribute("src"); playerAudio.load(); }
+                const deleted = await client.from("vanluc_tracks").delete().eq("id", track.id).eq("owner_id", currentSession.user.id);
+                if (deleted.error) { playerMessage("No se pudo eliminar: " + deleted.error.message); return; }
+                const fileResult = await client.storage.from("vanluc-music").remove([track.storage_path]);
+                playlist.splice(index, 1);
+                currentTrackIndex = playlist.length ? Math.min(index, playlist.length - 1) : -1;
+                playbackQueue = []; playbackQueuePosition = -1;
+                renderPlaylist();
+                if (currentTrackIndex >= 0) await loadPlaylistTrack(currentTrackIndex, false); else updatePlayerTrackInfo();
+                playerMessage(fileResult.error ? "Registro eliminado; error al borrar el archivo: " + fileResult.error.message : "Canción eliminada de la nube.");
+              });
+              playlistItems.appendChild(button);
+              playlistItems.appendChild(remove);
+            } else {
+              playlistItems.appendChild(button);
+            }
           });
         }
         document.getElementById("previousTrackButton").disabled = playlist.length < 2;
