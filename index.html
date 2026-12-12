@@ -1463,14 +1463,26 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         <section class="vanluc-genre-explorer" aria-label="Explorar música por género">
           <div class="vanluc-genre-heading"><span>ELIGE TU FRECUENCIA</span><small>Explora canciones completas por género</small></div>
           <div class="vanluc-genre-chips">
-            <button type="button" data-audius-genre="Latin">LATINO</button>
-            <button type="button" data-audius-genre="Hip-Hop/Rap">HIP-HOP</button>
+            <button type="button" data-audius-genre="Vallenato">VALLENATO</button>
+            <button type="button" data-audius-genre="Reggaeton">REGUETÓN</button>
+            <button type="button" data-audius-genre="Trap">TRAP</button>
+            <button type="button" data-audius-genre="Cumbia">CUMBIA</button>
+            <button type="button" data-audius-genre="Ranchera">RANCHERA</button>
             <button type="button" data-audius-genre="Electronic">ELECTRÓNICA</button>
-            <button type="button" data-audius-genre="Pop">POP</button>
             <button type="button" data-audius-genre="Rock">ROCK</button>
-            <button type="button" data-audius-genre="R&B/Soul">R&B / SOUL</button>
+            <button type="button" data-audius-genre="Bolero">BOLEROS</button>
+            <button type="button" data-audius-genre="Salsa">SALSA</button>
+            <button type="button" data-audius-genre="Bachata">BACHATA</button>
+            <button type="button" data-audius-genre="Merengue">MERENGUE</button>
+            <button type="button" data-audius-genre="Champeta">CHAMPETA</button>
+            <button type="button" data-audius-genre="Regional Mexican">REGIONAL MEXICANO</button>
+            <button type="button" data-audius-genre="Hip-Hop/Rap">HIP-HOP / RAP</button>
+            <button type="button" data-audius-genre="Pop">POP</button>
             <button type="button" data-audius-genre="Reggae">REGGAE</button>
             <button type="button" data-audius-genre="Jazz">JAZZ</button>
+            <button type="button" data-audius-genre="House">HOUSE</button>
+            <button type="button" data-audius-genre="Techno">TECHNO</button>
+            <button type="button" data-audius-genre="Afrobeat">AFROBEAT</button>
           </div>
         </section>
         <section class="vanluc-playlist-studio" id="vanlucPlaylistStudio" aria-label="Mis playlists">
@@ -5205,14 +5217,18 @@ async function loadPlaylistTrack(index, autoplay) {
         document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.toggle("active",button.dataset.audiusGenre===genre));
         renderDiscoverResults();
         const result=document.getElementById("discoverResults");
-        if(result)result.prepend(discoverElement("p","discover-source-note","Cargando canciones completas de "+genre+"…"));
+        if(result)result.prepend(discoverElement("p","discover-source-note","Buscando canciones completas de "+genre+"…"));
         try{
-          const tracks=await audiusRequest("/tracks/trending?limit=30&time=week&genre="+encodeURIComponent(genre));
+          const tracks=await searchAudiusTracks(genre);
           if(audiusActiveGenre!==genre)return;
-          audiusGenreTracks=tracks.filter(isAudiusTrackPlayable);renderDiscoverResults();
+          audiusGenreTracks=tracks;renderDiscoverResults();
+          if(!tracks.length){
+            const current=document.getElementById("discoverResults");
+            if(current)current.appendChild(discoverElement("p","discover-source-note","No encontramos canciones completas reproducibles de "+genre+" en esta fuente por ahora. Prueba otro género o vuelve más tarde."));
+          }
         }catch(error){
           console.warn("No se pudo cargar el género "+genre,error);
-          if(audiusActiveGenre===genre){audiusGenreTracks=[];renderDiscoverResults();const current=document.getElementById("discoverResults");if(current)current.appendChild(discoverElement("p","discover-source-note","No se pudo cargar este género ahora. Prueba otra vez."));}
+          if(audiusActiveGenre===genre){audiusGenreTracks=[];renderDiscoverResults();const current=document.getElementById("discoverResults");if(current)current.appendChild(discoverElement("p","discover-source-note","No se pudo buscar "+genre+" ahora. Prueba otra vez."));}
         }
       }
       window.vanlucPlayAudiusTrack=async function(track){
