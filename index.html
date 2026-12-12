@@ -519,19 +519,12 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 @media(max-width:620px){main{padding:13px}.orbit-hero{min-height:355px;border-radius:21px}.home-feature-grid{grid-template-columns:1fr}.home-feature-card{min-height:128px}.player-screen-heading{align-items:flex-start}.player-screen-heading h1{font-size:21px}.mini-player-dock{left:8px;right:8px;width:calc(100% - 16px)}}
 
 /* Navegación por experiencias independientes: inicio limpio y secciones completas */
-.home-portals{margin:22px 0 8px;padding:18px 0 10px}
-.home-section-heading{margin-bottom:14px}
-.home-section-heading>span{color:#43c8ff;font-size:9px;font-weight:1000;letter-spacing:2px}
-.home-section-heading h2{color:#ffe500;font-size:clamp(19px,4vw,26px);letter-spacing:1px;margin:7px 0}
+.home-portals{margin:18px 0 8px;padding:8px 0}
 .home-portal-rail{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.home-portal{position:relative;min-height:132px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:7px;padding:14px;text-align:left;overflow:hidden;border:1px solid #294967;border-radius:13px;background:linear-gradient(145deg,#14243a,#080e18);color:#f4f7fc}
+.home-portal{position:relative;min-height:76px;display:flex;align-items:center;justify-content:center;padding:14px;text-align:center;overflow:hidden;border:1px solid #294967;border-radius:13px;background:linear-gradient(145deg,#14243a,#080e18);color:#f4f7fc;transition:transform .2s,border-color .2s,box-shadow .2s}
 .home-portal:before{content:"";position:absolute;width:90px;height:90px;right:-32px;top:-30px;border:1px solid #43c8ff55;border-radius:50%;box-shadow:0 0 0 12px #087bff0b,0 0 28px #087bff22}
-.home-portal>span{font-size:25px;color:#ffe500;text-shadow:0 0 14px #ffe50055}
-.home-portal strong{font-size:12px;letter-spacing:1px}
-.home-portal small{font-size:9px;color:#9fb2c8;line-height:1.35}
-.home-portal i{position:absolute;right:13px;bottom:13px;color:#43c8ff;font-style:normal}
+.home-portal strong{position:relative;z-index:1;font-size:13px;letter-spacing:1.2px;color:#ffe500}
 .home-portal:active{transform:scale(.98);border-color:#ffe500;box-shadow:0 0 18px #087bff45}
-.home-portal-note{margin:13px 2px;color:#8095ad;font-size:10px;letter-spacing:.3px}
 .section-action-button{border:1px solid #2c78b7;border-radius:8px;background:#0c1929;color:#bfe7ff;padding:10px 12px;font-size:9px;font-weight:900;letter-spacing:.7px}
 .player-screen-heading{flex-wrap:wrap}
 #playerSection .section{max-width:760px;margin-left:auto;margin-right:auto}
@@ -587,9 +580,9 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 .bottom-nav button span{font-size:17px;line-height:1.1}
 .bottom-nav button.active{border-top:2px solid #ffe500;border-radius:0}
 @media(max-width:620px){
-  .home-portals{margin:14px 0 5px;padding-top:12px}
-  .home-portal-rail{display:flex;overflow-x:auto;gap:9px;padding:2px 2px 12px;scroll-snap-type:x mandatory;scrollbar-width:thin}
-  .home-portal{flex:0 0 148px;min-height:122px;scroll-snap-align:start}
+  .home-portals{margin:10px 0 5px;padding-top:6px}
+  .home-portal-rail{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .home-portal{min-height:66px}
   .section-action-button{margin-left:auto}
   .bottom-nav button{font-size:8px;letter-spacing:0}
   .bottom-nav button span{font-size:16px}
@@ -1248,14 +1241,12 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       </div>
 
       <section class="home-portals" aria-label="Secciones principales de VANLUC">
-        <div class="home-section-heading"><span>ELIGE TU EXPERIENCIA</span><h2>ENTRA A TU UNIVERSO</h2></div>
         <div class="home-portal-rail">
-          <button class="home-portal" type="button" data-section="playerSection"><span>♫</span><strong>MÚSICA</strong><small>Tu biblioteca y reproductor</small><i>↗</i></button>
-          <button class="home-portal" type="button" data-section="videoSection"><span>▷</span><strong>VIDEOS</strong><small>Tu cine personal</small><i>↗</i></button>
-          <button class="home-portal" type="button" data-section="roomsSection"><span>◎</span><strong>COMUNIDAD</strong><small>Conecta y comparte</small><i>↗</i></button>
-          <button class="home-portal" type="button" data-section="discoverSection"><span>⌕</span><strong>DESCUBRIR</strong><small>Nuevos sonidos y artistas</small><i>↗</i></button>
+          <button class="home-portal" type="button" data-section="playerSection"><strong>MÚSICA</strong></button>
+          <button class="home-portal" type="button" data-section="videoSection"><strong>VIDEOS</strong></button>
+          <button class="home-portal" type="button" data-section="roomsSection"><strong>COMUNIDAD</strong></button>
+          <button class="home-portal" type="button" data-section="discoverSection"><strong>DESCUBRIR</strong></button>
         </div>
-        <p class="home-portal-note">Cada experiencia tiene su propio espacio. Explora a tu ritmo.</p>
       </section>
       <section class="section home-radar-panel" aria-label="Radar musical VANLUC">
         <div class="discover-section-heading"><div><span>VANLUC / RADAR EN VIVO</span><h2>La música te encuentra.</h2></div><small id="homeRadarCount" class="discover-source-note">Preparando catálogo…</small></div>
