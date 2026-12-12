@@ -5518,7 +5518,7 @@ async function loadPlaylistTrack(index, autoplay) {
           audiusGroup.appendChild(audiusHeading);
           if(audiusMatches.length){
             const grid=discoverElement("div","discover-card-grid");
-            audiusMatches.slice(0,18).forEach(track=>{
+            audiusMatches.forEach(track=>{
               const button=discoverElement("button","discover-item");button.type="button";
               const art=discoverElement("span","discover-item-art","♫"),copy=discoverElement("span","discover-item-copy");
               setDiscoverArtwork(art,track.artwork&&(track.artwork["480x480"]||track.artwork["150x150"]));
@@ -5674,15 +5674,16 @@ async function loadPlaylistTrack(index, autoplay) {
         const result=document.getElementById("discoverResults");
         if(result)result.prepend(discoverElement("p","discover-source-note","Buscando canciones completas de "+genre+"…"));
         try{
+          let tracks=[];
           if(genre==="Vallenato"){
             const queries=["vallenato","vallenato clasico","vallenato romántico","vallenato colombiano","vallenato nueva ola"];
             const results=await Promise.allSettled(queries.map(query=>searchAudiusTracks(query,0,30)));
-            const tracks=results.filter(item=>item.status==="fulfilled").flatMap(item=>item.value);
+            tracks=results.filter(item=>item.status==="fulfilled").flatMap(item=>item.value);
             const artists=await audiusRequest("/users/search?query=vallenato&limit=30&sort_method=popular").catch(error=>{console.warn("Artistas vallenatos no disponibles:",error);return [];});
             if(audiusActiveGenre!==genre)return;
             audiusGenreTracks=uniqueAudiusTracks(tracks);audiusGenreArtists=uniqueAudiusArtists(artists);audiusGenreOffset=30;renderDiscoverResults();
           }else{
-            const tracks=await searchAudiusTracks(genre);
+            tracks=await searchAudiusTracks(genre);
             if(audiusActiveGenre!==genre)return;
             audiusGenreTracks=tracks;renderDiscoverResults();
           }
