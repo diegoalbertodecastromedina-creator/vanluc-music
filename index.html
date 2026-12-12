@@ -6201,3 +6201,26 @@ document.addEventListener("DOMContentLoaded", function () {
 </script>
 </body>
 </html>
+
+/* VISUALIZADOR SIN PANEL: ondas directamente sobre el fondo del reproductor */
+#playerSection .player-visualizer{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  filter:none!important;
+}
+#playerSection .player-visualizer::before,
+#playerSection .player-visualizer::after{
+  content:none!important;
+  display:none!important;
+  background:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+
