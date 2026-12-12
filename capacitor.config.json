@@ -1,0 +1,12 @@
+{
+  "appId": "com.vanluc.music",
+  "appName": "VANLUC MUSIC",
+  "webDir": "www",
+  "backgroundColor": "#07090D",
+  "android": {
+    "allowMixedContent": false
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
