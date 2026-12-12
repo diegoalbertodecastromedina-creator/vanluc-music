@@ -1575,6 +1575,14 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             type="text"
             placeholder="Tu nombre"
           >
+          <label for="profileVanlucHandle">Identificador VANLUC</label>
+          <input
+            class="field"
+            id="profileVanlucHandle"
+            type="text"
+            readonly
+            placeholder="@tu_identificador"
+          >
 <label for="artistName">Nombre artístico</label>
 <input
   class="field"
@@ -3961,6 +3969,7 @@ async function loadPlaylistTrack(index, autoplay) {
         if (!session || !session.user) {
           profileName.value = "";
           profileEmail.value = "";
+          profileVanlucHandle.value = "";
           artistProfile.checked = false;
           artistName.value = "";
           artistBio.value = "";
@@ -3972,6 +3981,11 @@ async function loadPlaylistTrack(index, autoplay) {
         const metadata = user.user_metadata || {};
         profileName.value = metadata.full_name || "";
         profileEmail.value = user.email || "";
+
+        const handleResult = await supabaseClient.rpc("vanluc_get_my_handle");
+        profileVanlucHandle.value = !handleResult.error && handleResult.data
+          ? "@" + handleResult.data
+          : "";
 
         // Leer el perfil personal usando el esquema real de la tabla profiles.
         const basicResult = await supabaseClient
