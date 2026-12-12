@@ -6062,6 +6062,9 @@ async function loadPlaylistTrack(index, autoplay) {
         homeGenreShelvesLoaded=true;
       }
 
+      // La pantalla de inicio ya está visible al abrir la app; cargar los géneros también en esa primera entrada.
+      loadHomeGenreShelves(false);
+
       function renderHomeRadar(message) {
         const box=document.getElementById("homeRadarTracks"), count=document.getElementById("homeRadarCount");
         const releaseBox=document.getElementById("homeNewReleaseTracks"), releaseCount=document.getElementById("homeNewReleaseCount");
