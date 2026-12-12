@@ -5097,6 +5097,8 @@ async function loadPlaylistTrack(index, autoplay) {
       ];
       let audiusGenreOffset = 0;
       let audiusActiveGenre = "";
+      let audiusVallenatoLoading = false;
+      let audiusVallenatoExhausted = false;
       let audiusSearchToken = 0;
       const vanlucMusicProviders = {
         vanluc: { name: "VANLUC", active: true, type: "authorized_catalog" },
@@ -5847,18 +5849,40 @@ async function loadPlaylistTrack(index, autoplay) {
         const seen=new Set();return (artists||[]).filter(user=>{const id=String(user&&user.id||"");if(!id||seen.has(id))return false;seen.add(id);return true;});
       }
       async function loadMoreVallenatoTracks(){
-        if(audiusActiveGenre!=="Vallenato")return;
-        const button=document.getElementById("vallenatoLoadMore");if(button){button.disabled=true;button.textContent="CARGANDO…";}
+        if(audiusActiveGenre!=="Vallenato"||audiusVallenatoLoading||audiusVallenatoExhausted)return;
+        audiusVallenatoLoading=true;
+        let button=document.getElementById("vallenatoLoadMore");
+        if(button){button.disabled=true;button.textContent="CARGANDO…";}
         try{
           const next=await searchAudiusTracks("vallenato",audiusGenreOffset,30);
           if(audiusActiveGenre!=="Vallenato")return;
-          const before=audiusGenreTracks.length;audiusGenreTracks=uniqueAudiusTracks(audiusGenreTracks.concat(next));
-          audiusGenreOffset+=30;renderDiscoverResults();
-          if(audiusGenreTracks.length===before){const note=document.getElementById("discoverResults");if(note)note.appendChild(discoverElement("p","discover-source-note","No hay más resultados disponibles en esta búsqueda por ahora."));}
-        }catch(error){console.warn("No se pudieron cargar más vallenatos:",error);if(button){button.disabled=false;button.textContent="CARGAR MÁS CANCIONES";}}
+          const before=audiusGenreTracks.length;
+          audiusGenreTracks=uniqueAudiusTracks(audiusGenreTracks.concat(next));
+          audiusGenreOffset+=30;
+          if(audiusGenreTracks.length===before){
+            audiusVallenatoExhausted=true;
+            renderDiscoverResults();
+            button=document.getElementById("vallenatoLoadMore");
+            if(button){button.disabled=true;button.textContent="NO HAY MÁS CANCIONES";}
+            const result=document.getElementById("discoverResults");
+            if(result&&!document.getElementById("vallenatoEndNote")){
+              const note=discoverElement("p","discover-source-note","Llegaste al final de los resultados disponibles por ahora.");
+              note.id="vallenatoEndNote";
+              result.appendChild(note);
+            }
+            return;
+          }
+          renderDiscoverResults();
+        }catch(error){
+          console.warn("No se pudieron cargar más vallenatos:",error);
+          button=document.getElementById("vallenatoLoadMore");
+          if(button){button.disabled=false;button.textContent="INTENTAR DE NUEVO";}
+        }finally{
+          audiusVallenatoLoading=false;
+        }
       }
       async function loadAudiusGenre(genre){
-        audiusActiveGenre=genre;audiusGenreTracks=[];audiusGenreArtists=[];audiusGenreOffset=0;audiusSearchTracks=[];
+        audiusActiveGenre=genre;audiusGenreTracks=[];audiusGenreArtists=[];audiusGenreOffset=0;audiusSearchTracks=[];audiusVallenatoLoading=false;audiusVallenatoExhausted=false;
         const input=document.getElementById("searchInput");if(input)input.value="";
         document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.toggle("active",button.dataset.audiusGenre===genre));
         renderDiscoverResults();
