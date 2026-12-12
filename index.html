@@ -5001,6 +5001,44 @@ async function loadPlaylistTrack(index, autoplay) {
       let audiusSearchTracks = [];
       let audiusGenreTracks = [];
       let audiusGenreArtists = [];
+      const VANLUC_VALLENATO_ARTISTS = [
+        { name: "Alejandro Durán", era: "Juglares y raíces" },
+        { name: "Calixto Ochoa", era: "Juglares y raíces" },
+        { name: "Rafael Escalona", era: "Juglares y raíces" },
+        { name: "Juancho Polo Valencia", era: "Juglares y raíces" },
+        { name: "Enrique Díaz", era: "Juglares y raíces" },
+        { name: "Alfredo Gutiérrez", era: "Juglares y raíces" },
+        { name: "Jorge Oñate", era: "Clásicos" },
+        { name: "Poncho Zuleta", era: "Clásicos" },
+        { name: "Los Hermanos Zuleta", era: "Clásicos" },
+        { name: "Beto Zabaleta", era: "Clásicos" },
+        { name: "Silvio Brito", era: "Clásicos" },
+        { name: "Iván Villazón", era: "Clásicos" },
+        { name: "Diomedes Díaz", era: "Clásicos" },
+        { name: "Rafael Orozco", era: "Romántico" },
+        { name: "Binomio de Oro de América", era: "Romántico" },
+        { name: "Los Diablitos", era: "Romántico" },
+        { name: "Los Inquietos del Vallenato", era: "Romántico" },
+        { name: "Los Gigantes del Vallenato", era: "Romántico" },
+        { name: "Los Chiches Vallenatos", era: "Romántico" },
+        { name: "Nelson Velásquez", era: "Romántico" },
+        { name: "Jean Carlos Centeno", era: "Romántico" },
+        { name: "Kaleth Morales", era: "Nueva ola" },
+        { name: "Martín Elías", era: "Nueva ola" },
+        { name: "Silvestre Dangond", era: "Contemporáneo" },
+        { name: "Peter Manjarrés", era: "Contemporáneo" },
+        { name: "Jorge Celedón", era: "Contemporáneo" },
+        { name: "Felipe Peláez", era: "Contemporáneo" },
+        { name: "Luifer Cuello", era: "Contemporáneo" },
+        { name: "Elder Dayán Díaz", era: "Contemporáneo" },
+        { name: "Ana del Castillo", era: "Contemporáneo" },
+        { name: "Diego Daza", era: "Contemporáneo" },
+        { name: "Mono Zabaleta", era: "Contemporáneo" },
+        { name: "Rafa Pérez", era: "Contemporáneo" },
+        { name: "Churo Díaz", era: "Contemporáneo" },
+        { name: "Los K Morales", era: "Contemporáneo" },
+        { name: "Kvrass", era: "Contemporáneo" }
+      ];
       let audiusGenreOffset = 0;
       let audiusActiveGenre = "";
       let audiusSearchToken = 0;
@@ -5551,22 +5589,19 @@ async function loadPlaylistTrack(index, autoplay) {
           result.appendChild(audiusGroup);
           if(audiusActiveGenre==="Vallenato"){
             const artistsGroup=discoverElement("section","discover-group");
-            const artistsHeading=discoverElement("h3","discover-group-title","ARTISTAS VALLENATOS");
-            artistsHeading.appendChild(discoverElement("small","",audiusGenreArtists.length+" perfiles encontrados en Audius"));
+            const artistsHeading=discoverElement("h3","discover-group-title","DIRECTORIO VALLENATO");
+            artistsHeading.appendChild(discoverElement("small","",VANLUC_VALLENATO_ARTISTS.length+" artistas y agrupaciones"));
             artistsGroup.appendChild(artistsHeading);
-            if(audiusGenreArtists.length){
-              const artistGrid=discoverElement("div","discover-card-grid");
-              audiusGenreArtists.forEach(user=>{
-                const card=discoverElement("button","discover-item");card.type="button";
-                const art=discoverElement("span","discover-item-art","✦");
-                const image=user.profile_picture&&(user.profile_picture["150x150"]||user.profile_picture["480x480"]);
-                if(image)setDiscoverArtwork(art,image);
-                const copy=discoverElement("span","discover-item-copy");
-                copy.append(discoverElement("strong","",user.name||user.handle||"Artista"),discoverElement("small","",user.is_verified?"Artista verificado en Audius":"Perfil de artista · Audius"));
-                card.append(art,copy);card.addEventListener("click",()=>{if(user.handle)window.open("https://audius.co/"+encodeURIComponent(user.handle),"_blank","noopener");});artistGrid.appendChild(card);
-              });artistsGroup.appendChild(artistGrid);
-            }else artistsGroup.appendChild(discoverElement("div","discover-empty","Audius no devolvió perfiles con ese término. Seguiremos ampliando el directorio con otras fuentes."));
-            artistsGroup.appendChild(discoverElement("p","discover-source-note","Los perfiles se abren en Audius. No representan todavía un directorio universal de todos los artistas vallenatos."));
+            const artistGrid=discoverElement("div","discover-card-grid");
+            VANLUC_VALLENATO_ARTISTS.forEach(artist=>{
+              const card=discoverElement("div","discover-item");
+              const art=discoverElement("span","discover-item-art","✦");
+              const copy=discoverElement("span","discover-item-copy");
+              copy.append(discoverElement("strong","",artist.name),discoverElement("small","",artist.era));
+              card.append(art,copy);artistGrid.appendChild(card);
+            });
+            artistsGroup.appendChild(artistGrid);
+            artistsGroup.appendChild(discoverElement("p","discover-source-note","Directorio de referencia basado en catálogos especializados y programación cultural. La inclusión identifica al artista, no significa que sus canciones estén disponibles o licenciadas para reproducirse. Cada grabación se incorporará solo al confirmar título, intérprete, versión y permiso de reproducción."));
             result.appendChild(artistsGroup);
             const more=discoverElement("button","vanluc-secondary-button","CARGAR MÁS CANCIONES");more.id="vallenatoLoadMore";more.type="button";more.addEventListener("click",loadMoreVallenatoTracks);result.appendChild(more);
           }
