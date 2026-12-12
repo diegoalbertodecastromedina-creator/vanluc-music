@@ -1,0 +1,60 @@
+name: Validación de VANLUC MUSIC
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Revisar sintaxis y archivos base
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validar manifiesto PWA
+        run: node -e "JSON.parse(require('fs').readFileSync('manifest.webmanifest','utf8')); console.log('Manifiesto JSON válido')"
+
+      - name: Validar sintaxis de JavaScript
+        run: |
+          node --check service-worker.js
+          node --check sw.js
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1])
+            .filter(source => source.trim());
+          if (!scripts.length) throw new Error('No se encontraron scripts JavaScript en index.html');
+          scripts.forEach((source, index) => {
+            new Function(source);
+            console.log(`Script ${index + 1}: sintaxis válida (${source.length} caracteres)`);
+          });
+          NODE
+
+      - name: Detectar identificadores HTML duplicados
+        run: |
+          node <<'NODE'
+          const fs = require('fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const ids = [...html.matchAll(/\\bid=["']([^"']+)["']/g)].map(match => match[1]);
+          const seen = new Set();
+          const duplicates = new Set();
+          for (const id of ids) {
+            if (seen.has(id)) duplicates.add(id);
+            seen.add(id);
+          }
+          if (duplicates.size) throw new Error('IDs HTML duplicados: ' + [...duplicates].join(', '));
+          console.log(`IDs HTML únicos: ${ids.length}`);
+          NODE
