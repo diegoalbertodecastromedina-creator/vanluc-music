@@ -1207,6 +1207,22 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 
 .chat-avatar-photo{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;cursor:zoom-in}
 .chat-avatar:has(.chat-avatar-photo){overflow:hidden;padding:0;border:1px solid #ffd500;box-shadow:0 0 12px #087bff55}
+
+/* VANLUC: la música del dispositivo deja de formar parte del flujo normal.
+   Se conservan los elementos heredados ocultos para no romper funciones antiguas;
+   no se eliminan archivos locales ni canciones almacenadas en la nube. */
+#vanlucPlayerSection .track-metadata-panel,
+#vanlucPlayerSection #addTracksButton,
+#vanlucPlayerSection #connectMusicFolderButton,
+#vanlucPlayerSection #clearPlaylistButton,
+#vanlucPlayerSection #musicFolderReview,
+#vanlucPlayerSection .playlist {
+  display: none !important;
+}
+#vanlucPlayerSection #playlistFiles,
+#vanlucPlayerSection #musicFolderFiles {
+  display: none !important;
+}
 </style>
 </head>
 
@@ -1312,7 +1328,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         </div>
         <section class="library-management-zone" aria-label="Gestión de biblioteca musical">
           <details class="library-management-details">
-            <summary><span class="library-summary-icon">▤</span><span class="library-summary-copy"><strong>MI BIBLIOTECA</strong><small>Gestionar canciones, artistas y listas</small></span><span class="library-summary-chevron">⌄</span></summary>
+            <summary><span class="library-summary-icon">✦</span><span class="library-summary-copy"><strong>PERFIL DE ARTISTA</strong><small>Gestiona tu presencia como artista en VANLUC</small></span><span class="library-summary-chevron">⌄</span></summary>
             <div class="library-management-content">
             <section class="player-library-dock" aria-label="Gestión de biblioteca musical">
               <div class="track-metadata-panel" aria-label="Datos de las canciones">
