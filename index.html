@@ -1485,7 +1485,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 }
 
 
-/* Inicio editorial VANLUC: carruseles horizontales compactos, movimiento derecha a izquierda */
+/* Inicio editorial VANLUC: carruseles horizontales manuales */
 .home-feed-panel{padding-top:20px!important;padding-bottom:20px!important;overflow:hidden}
 .home-feed-panel .discover-section-heading{margin-bottom:12px}
 .home-horizontal-lane{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#087bff #111827;direction:ltr}
@@ -1495,8 +1495,11 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .home-horizontal-lane .discover-item-copy strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .home-horizontal-lane .discover-item-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes vanlucLaneRTL{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
-.home-horizontal-lane.auto-flow{width:max-content;max-width:none;animation:vanlucLaneRTL 48s linear infinite}
-.home-feed-panel:hover .home-horizontal-lane.auto-flow,.home-feed-panel:focus-within .home-horizontal-lane.auto-flow{animation-play-state:paused}
+.home-horizontal-lane.auto-flow{animation:none!important;transform:none!important}
+.home-feed-actions{display:flex;align-items:center;gap:10px}
+.home-add-button{flex:0 0 38px;width:38px;height:38px;border:1px solid #087bff;border-radius:50%;background:#080d18;color:#ffe500;font-size:27px;line-height:1;cursor:pointer;box-shadow:0 0 12px #087bff55}
+.home-add-button:active{transform:scale(.92);box-shadow:0 0 18px #ffe50088}
+.home-horizontal-lane>.discover-item:disabled{opacity:.55;cursor:not-allowed}
 @media(max-width:600px){.home-horizontal-lane>.discover-item{flex-basis:132px;width:132px;min-width:132px}.home-feed-panel{margin-left:0;margin-right:0}}
 @media(prefers-reduced-motion:reduce){.home-horizontal-lane.auto-flow{animation:none}}
 </style>
@@ -1533,15 +1536,15 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       </div>
 
       <section class="section home-radar-panel home-feed-panel" aria-label="Novedades musicales latinas">
-        <div class="discover-section-heading"><div><span>PARA TU FRECUENCIA</span><h2>Música latina nueva</h2></div><small id="homeNewReleaseCount" class="discover-source-note">Buscando lanzamientos…</small></div>
+        <div class="discover-section-heading"><div><span>PARA TU FRECUENCIA</span><h2>Música latina nueva</h2></div><div class="home-feed-actions"><small id="homeNewReleaseCount" class="discover-source-note">Buscando lanzamientos…</small><button type="button" class="home-add-button" data-home-more="music" aria-label="Buscar más canciones">＋</button></div></div>
         <div id="homeNewReleaseTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando novedades latinas…</div></div>
       </section>
       <section class="section home-radar-panel home-feed-panel" aria-label="Podcasts de interés">
-        <div class="discover-section-heading"><div><span>ESCUCHA Y DESCUBRE</span><h2>Podcasts</h2></div><small id="homePodcastCount" class="discover-source-note">Cargando recomendaciones…</small></div>
+        <div class="discover-section-heading"><div><span>ESCUCHA Y DESCUBRE</span><h2>Podcasts</h2></div><div class="home-feed-actions"><small id="homePodcastCount" class="discover-source-note">Cargando episodios…</small><button type="button" class="home-add-button" data-home-more="podcast" aria-label="Buscar más podcasts">＋</button></div></div>
         <div id="homePodcastTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando podcasts en español…</div></div>
       </section>
       <section class="section home-radar-panel home-feed-panel" aria-label="Audiolibros de interés">
-        <div class="discover-section-heading"><div><span>HISTORIAS PARA LLEVAR</span><h2>Audiolibros</h2></div><small id="homeAudiobookCount" class="discover-source-note">Cargando recomendaciones…</small></div>
+        <div class="discover-section-heading"><div><span>HISTORIAS PARA LLEVAR</span><h2>Audiolibros</h2></div><div class="home-feed-actions"><small id="homeAudiobookCount" class="discover-source-note">Cargando audiolibros…</small><button type="button" class="home-add-button" data-home-more="audiobook" aria-label="Buscar más audiolibros">＋</button></div></div>
         <div id="homeAudiobookTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando audiolibros en español…</div></div>
       </section>
     </section>
@@ -2267,7 +2270,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             navigator.mediaSession.metadata = new MediaMetadata({
               title: externalAudiusTrack.title,
               artist: externalAudiusTrack.artist,
-              album: "Audius · VANLUC",
+              album: (externalAudiusTrack.provider||"Audius")+" · VANLUC",
               artwork: externalAudiusTrack.artwork ? [{src:externalAudiusTrack.artwork,sizes:"480x480",type:"image/jpeg"}] : []
             });
             navigator.mediaSession.playbackState = playerAudio.paused ? "paused" : "playing";
@@ -2490,7 +2493,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
           ? externalTrack.title
           : (track ? track.name : "Aún no hay una canción seleccionada");
         document.getElementById("playerTrackSubtitle").textContent = externalTrack
-          ? externalTrack.artist + " · Audius · " + formatMusicDuration(externalTrack.duration)
+          ? externalTrack.artist + " · " + (externalTrack.provider||"Audius") + (externalTrack.duration ? " · " + formatMusicDuration(externalTrack.duration) : "")
           : (track
             ? [track.artist_name || "Artista no indicado", track.album_name || "", (track.storage_path ? "Biblioteca en la nube" : "Archivo de tu dispositivo") + " • " + (currentTrackIndex + 1) + " de " + playlist.length].filter(Boolean).join(" · ")
             : "Añade canciones desde tu dispositivo para crear tu lista.");
@@ -5718,7 +5721,7 @@ async function loadPlaylistTrack(index, autoplay) {
         const audio=document.getElementById("vanlucAudio");
         const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
         const artwork=track.artwork&&(track.artwork._480x480||track.artwork._1000x1000||track.artwork._150x150||track.artwork["480x480"]||track.artwork["150x150"]);
-        externalAudiusTrack={title:track.title||"Canción Audius",artist:artist,duration:track.duration,artwork:artwork||""};
+        externalAudiusTrack={title:track.title||"Canción Audius",artist:artist,duration:track.duration,artwork:artwork||"",provider:"Audius"};
         audio.pause();
         audio.src=activeAudiusApiBase+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME);
         audio.load();
@@ -5804,25 +5807,51 @@ async function loadPlaylistTrack(index, autoplay) {
           seen.add(String(track.id)); return true;
         });
       }
-      function activateHomeLane(lane){
-        if(!lane)return;lane.classList.remove("auto-flow");lane.querySelectorAll("[data-lane-clone]").forEach(node=>node.remove());
-        const cards=Array.from(lane.children).filter(node=>node.classList.contains("discover-item"));
-        if(cards.length>3){cards.forEach(card=>{const clone=card.cloneNode(true);clone.dataset.laneClone="true";clone.setAttribute("aria-hidden","true");lane.appendChild(clone);});lane.classList.add("auto-flow");}
+      function activateHomeLane(lane){if(lane){lane.classList.remove("auto-flow");lane.querySelectorAll("[data-lane-clone]").forEach(node=>node.remove());}}
+      function playHomeAudioItem(item){
+        if(!item||!item.audioUrl){playerMessage("Este contenido no tiene un audio completo disponible.");return;}
+        const audio=document.getElementById("vanlucAudio");
+        externalAudiusTrack={title:item.title||"Audio VANLUC",artist:item.artist||item.provider||"VANLUC",duration:Number(item.duration)||0,artwork:item.artwork||"",provider:item.provider||"VANLUC"};
+        audio.pause();audio.src=item.audioUrl;audio.load();setPlayerCover(externalAudiusTrack.artwork);
+        showSection("playerSection");playerMessage("Cargando audio completo…");updatePlayerTrackInfo();
+        try{if("mediaSession"in navigator&&"MediaMetadata"in window)navigator.mediaSession.metadata=new MediaMetadata({title:externalAudiusTrack.title,artist:externalAudiusTrack.artist,album:externalAudiusTrack.provider+" · VANLUC",artwork:externalAudiusTrack.artwork?[{src:externalAudiusTrack.artwork,sizes:"480x480",type:"image/jpeg"}]:[]});}catch(error){}
+        audio.play().then(()=>playerMessage("Reproduciendo dentro de VANLUC · "+externalAudiusTrack.provider)).catch(()=>playerMessage("El audio está cargado. Pulsa reproducir para comenzar."));
+      }
+      async function fetchRssAudioItems(feedUrl){
+        const response=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(feedUrl),{headers:{Accept:"application/json"},cache:"no-store"});
+        if(!response.ok)throw new Error("Feed no disponible");const data=await response.json();
+        return (data.items||[]).map(item=>({title:item.title||"Episodio",artist:data.feed&&data.feed.title||"Podcast",audioUrl:item.enclosure&&((item.enclosure.link)||item.enclosure)||"",artwork:item.thumbnail||(data.feed&&data.feed.image)||"",duration:0,provider:"PODCAST"})).filter(item=>/^https?:\/\//i.test(item.audioUrl));
       }
       function renderExternalAudioLane(containerId,countId,items,type){
         const lane=document.getElementById(containerId),count=document.getElementById(countId);if(!lane)return;lane.textContent="";
-        if(count)count.textContent=items.length+" RECOMENDACIONES";
-        if(!items.length){lane.appendChild(discoverElement("div","discover-empty","No encontramos recomendaciones disponibles ahora."));return;}
-        items.forEach(item=>{const card=discoverElement("a","discover-item home-media-card");card.href=item.collectionViewUrl||item.trackViewUrl||item.artistViewUrl||"#";card.target="_blank";card.rel="noopener noreferrer";
-          const art=discoverElement("span","discover-item-art","♫");setDiscoverArtwork(art,item.artworkUrl100||item.artworkUrl600||item.artwork||"");
-          const copy=discoverElement("span","discover-item-copy");copy.append(discoverElement("strong","",item.trackName||item.collectionName||item.artistName||"Recomendado"),discoverElement("small","",[item.artistName,item.primaryGenreName].filter(Boolean).join(" · ")||type));card.append(art,copy);lane.appendChild(card);});
-        activateHomeLane(lane);
+        if(count)count.textContent=items.length+" AUDIOS COMPLETOS";
+        if(!items.length){lane.appendChild(discoverElement("div","discover-empty","No encontramos audios completos disponibles ahora."));return;}
+        items.forEach(item=>{const card=discoverElement("button","discover-item home-media-card");card.type="button";card.disabled=!item.audioUrl;
+          const art=discoverElement("span","discover-item-art","♫");setDiscoverArtwork(art,item.artwork||"");
+          const copy=discoverElement("span","discover-item-copy");copy.append(discoverElement("strong","",item.title||"Audio"),discoverElement("small","",[item.artist||type,item.audioUrl?"REPRODUCIR":"SIN AUDIO COMPLETO"].join(" · ")));card.append(art,copy);
+          if(item.audioUrl)card.addEventListener("click",()=>playHomeAudioItem(item));lane.appendChild(card);});
       }
       async function loadHomeEditorialFeeds(){
-        const searches=[{id:"homePodcastTracks",count:"homePodcastCount",term:"podcasts música latina vallenato salsa reguetón cultura colombiana",entity:"podcast",type:"PODCAST"},{id:"homeAudiobookTracks",count:"homeAudiobookCount",term:"audiolibros español desarrollo personal historia biografías",entity:"audiobook",type:"AUDIOLIBRO"}];
-        await Promise.all(searches.map(async spec=>{try{const url="https://itunes.apple.com/search?term="+encodeURIComponent(spec.term)+"&entity="+spec.entity+"&limit=24&country=CO";const response=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store"});if(!response.ok)throw new Error("Apple Search respondió "+response.status);const data=await response.json();renderExternalAudioLane(spec.id,spec.count,data.results||[],spec.type);}catch(error){console.warn("No se pudo cargar "+spec.type,error);renderExternalAudioLane(spec.id,spec.count,[],spec.type);}}));
+        try{
+          const response=await fetch("https://itunes.apple.com/search?term="+encodeURIComponent("podcasts música latina vallenato salsa reguetón cultura colombiana")+"&entity=podcast&limit=12&country=CO",{cache:"no-store"});
+          if(!response.ok)throw new Error("Búsqueda de podcasts no disponible");const data=await response.json();const shows=(data.results||[]).filter(show=>show.feedUrl).slice(0,8);
+          const episodes=(await Promise.all(shows.map(show=>fetchRssAudioItems(show.feedUrl).catch(()=>[])))).flat().slice(0,30);
+          episodes.forEach(item=>{if(!item.artwork){const show=shows.find(x=>x.collectionName===item.artist);if(show)item.artwork=show.artworkUrl600||show.artworkUrl100||"";}});
+          renderExternalAudioLane("homePodcastTracks","homePodcastCount",episodes,"PODCAST");
+        }catch(error){console.warn("Podcasts no disponibles:",error);renderExternalAudioLane("homePodcastTracks","homePodcastCount",[],"PODCAST");}
+        try{
+          const response=await fetch("https://librivox.org/api/feed/audiobooks?format=json&language=Spanish&limit=30",{cache:"no-store"});
+          if(!response.ok)throw new Error("Catálogo LibriVox no disponible");const data=await response.json();const books=Array.isArray(data)?data:(data.books||[]);
+          const feeds=await Promise.all(books.slice(0,12).map(async book=>{const feed=book.url_rss||book.url_rss_feed;if(!feed)return [];try{return (await fetchRssAudioItems(feed)).map(item=>({...item,title:(book.title||"Audiolibro")+" · "+item.title,artist:book.author||book.authors||"LibriVox",artwork:book.url_cover||item.artwork,provider:"LIBRIVOX · DOMINIO PÚBLICO"}));}catch(error){return [];}}));
+          renderExternalAudioLane("homeAudiobookTracks","homeAudiobookCount",feeds.flat().slice(0,36),"AUDIOLIBRO");
+        }catch(error){console.warn("Audiolibros no disponibles:",error);renderExternalAudioLane("homeAudiobookTracks","homeAudiobookCount",[],"AUDIOLIBRO");}
       }
 
+      document.querySelectorAll("[data-home-more]").forEach(button=>button.addEventListener("click",()=>{
+        const kind=button.dataset.homeMore;
+        if(kind==="music"){showSection("discoverSection");const search=document.getElementById("searchInput");if(search){search.placeholder="Busca más canciones o artistas…";search.focus();}}
+        else{const term=window.prompt(kind==="podcast"?"¿Qué podcast quieres buscar?":"¿Qué audiolibro quieres buscar?");if(term&&term.trim()){if(kind==="podcast"){fetch("https://itunes.apple.com/search?term="+encodeURIComponent(term.trim())+"&entity=podcast&limit=12&country=CO").then(r=>r.json()).then(data=>Promise.all((data.results||[]).filter(x=>x.feedUrl).map(x=>fetchRssAudioItems(x.feedUrl).catch(()=>[]))).then(lists=>renderExternalAudioLane("homePodcastTracks","homePodcastCount",lists.flat(),"PODCAST"))).catch(()=>playerMessage("No se pudo completar la búsqueda."));}else playerMessage("Los audiolibros se buscan en el catálogo de grabaciones completas de dominio público.");}}
+      }));
       function renderHomeRadar(message) {
         const box=document.getElementById("homeRadarTracks"), count=document.getElementById("homeRadarCount");
         const releaseBox=document.getElementById("homeNewReleaseTracks"), releaseCount=document.getElementById("homeNewReleaseCount");
