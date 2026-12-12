@@ -5523,28 +5523,39 @@ document.addEventListener("DOMContentLoaded", function () {
   if(!button)return;
   button.addEventListener("click",async function(){
     const inviteUrl="https://diegoalbertodecastromedina-creator.github.io/vanluc-music/";
-    const inviteText="¡Únete a VANLUC! Conectemos y conversemos en nuestra plataforma: "+inviteUrl;
+    const baseText="¡Te invito a unirte a VANLUC! Crea tu cuenta para que podamos conectar y conversar: "+inviteUrl;
+    button.disabled=true;
+    if(status)status.textContent="Preparando invitación...";
     try{
+      // El selector del teléfono sólo se abre después de que la persona toca INVITAR.
+      // La selección nunca crea cuentas ni agrega contactos automáticamente.
       if(navigator.contacts && typeof navigator.contacts.select==="function"){
         const selected=await navigator.contacts.select(["name","tel","email"],{multiple:true});
-        if(!selected || !selected.length){if(status)status.textContent="No seleccionaste contactos.";return;}
+        if(!selected || !selected.length){
+          if(status)status.textContent="No seleccionaste contactos.";
+          return;
+        }
         const names=selected.map(c=>(c.name&&c.name[0])||"").filter(Boolean);
+        const greeting=names.length===1 ? "Hola "+names[0]+", " : "Hola, ";
+        const inviteText=greeting+baseText;
         if(navigator.share){
-          await navigator.share({title:"Invitación a VANLUC",text:inviteText});
-          if(status)status.textContent="Invitación preparada para compartir con "+selected.length+" contacto(s).";
+          await navigator.share({title:"Invitación a VANLUC",text:inviteText,url:inviteUrl});
+          if(status)status.textContent="Invitación lista. Elige dónde enviarla y confirma el envío.";
         }else if(navigator.clipboard){
           await navigator.clipboard.writeText(inviteText);
-          if(status)status.textContent="Enlace copiado. Ya puedes enviarlo a tus contactos seleccionados.";
-        }else if(status)status.textContent="Tu navegador permitió elegir contactos, pero no ofrece compartir desde aquí.";
+          if(status)status.textContent="Invitación copiada. Ahora puedes enviarla a los contactos que elegiste.";
+        }else if(status)status.textContent="Se eligieron los contactos, pero este navegador no permite compartir ni copiar el mensaje.";
       }else if(navigator.share){
-        await navigator.share({title:"Únete a VANLUC",text:inviteText,url:inviteUrl});
-        if(status)status.textContent="Enlace de invitación listo para compartir.";
+        await navigator.share({title:"Únete a VANLUC",text:baseText,url:inviteUrl});
+        if(status)status.textContent="Enlace listo. Elige los contactos y confirma el envío.";
       }else if(navigator.clipboard){
-        await navigator.clipboard.writeText(inviteText);
-        if(status)status.textContent="Enlace copiado. Compártelo con quien quieras invitar.";
-      }else if(status)status.textContent="Este navegador no permite abrir contactos ni compartir. Copia el enlace de VANLUC desde la barra del navegador.";
+        await navigator.clipboard.writeText(baseText);
+        if(status)status.textContent="Invitación copiada. Compártela con quien quieras.";
+      }else if(status)status.textContent="Este navegador no ofrece selector ni compartir. Copia el enlace desde la barra del navegador.";
     }catch(error){
-      if(status)status.textContent=error&&error.name==="AbortError"?"Compartir cancelado.":"No se pudo abrir el selector de contactos. Puedes intentarlo nuevamente.";
+      if(status)status.textContent=error&&error.name==="AbortError"?"Compartir cancelado. No se envió ninguna invitación.":"No se pudo preparar la invitación. Inténtalo nuevamente.";
+    }finally{
+      button.disabled=false;
     }
   });
 })();
