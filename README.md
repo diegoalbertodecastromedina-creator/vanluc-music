@@ -1,67 +1,61 @@
-VANLUC MUSIC
+# VANLUC MUSIC
 
-Tu música. Tu universo.
+**Tu mundo. Tu música. Tu comunidad.**
 
-VANLUC es una plataforma musical diseñada para conectar artistas independientes con oyentes, ofreciendo una experiencia moderna de descubrimiento y reproducción musical.
+VANLUC MUSIC es una plataforma musical en desarrollo para conectar oyentes y artistas independientes mediante descubrimiento, reproducción y experiencias comunitarias.
 
-Objetivo
+## Estado del proyecto
 
-Construir una plataforma de streaming musical con identidad propia, accesible desde Android, iOS y navegadores web.
+- Aplicación web principal: en desarrollo.
+- Experiencia instalable PWA: manifiesto y service worker presentes.
+- Aplicación Android APK: empaquetado, firma y pruebas pendientes.
+- Página pública de descarga: se construirá después de verificar el APK.
+- Desarrollo: priorizar herramientas gratuitas y evitar costos innecesarios.
 
-Funcionalidades
+## Funciones en desarrollo
 
-Para oyentes
-
+### Oyentes
 - Registro e inicio de sesión.
-- Exploración musical.
-- Búsqueda de canciones y artistas.
-- Reproducción musical.
-- Favoritos y playlists.
-- Biblioteca personal.
-- Historial de reproducción.
+- Exploración y búsqueda musical.
+- Reproducción y controles del reproductor.
+- Biblioteca personal, favoritos y listas.
+- Historial y continuidad de la experiencia.
 
-Para artistas
+### Artistas
+- Perfiles de artistas independientes.
+- Publicación de música autorizada.
+- Catálogo y álbumes.
+- Herramientas de gestión.
 
-- Registro de artistas independientes.
-- Creación de perfiles musicales.
-- Publicación de canciones autorizadas.
-- Creación de álbumes.
-- Gestión de catálogo.
-- Estadísticas de reproducciones.
+### Comunidad
+- Conversaciones y contactos.
+- Salas para compartir experiencias musicales.
+- Funciones de comunicación y colaboración.
 
-Administración
+## Identidad visual vigente
 
-- Gestión de usuarios.
-- Gestión de artistas.
-- Moderación de contenido.
-- Estadísticas generales.
-- Gestión de suscripciones.
+- Negro profundo mate: base de la interfaz.
+- Amarillo eléctrico: acentos y acciones principales.
+- Azul eléctrico: energía, interacción y efectos de contacto.
+- Evitar cobre, gris metálico y amarillo verdoso.
 
-Identidad visual
+## Tecnología y distribución
 
-- Negro: #0F0F10
-- Cobre: #C87D55
-- Blanco: #E5E5E5
+La aplicación principal está implementada actualmente como una aplicación web en `index.html`, con integración de Supabase y servicios web. El manifiesto PWA y el service worker permiten preparar la experiencia instalable desde navegadores compatibles.
 
-Tecnologías previstas
+La ruta prevista para Android es empaquetar la aplicación con una solución como Capacitor, generar un APK firmado y comprobarlo en dispositivos reales antes de habilitar su descarga pública.
 
-- React
-- TypeScript
-- Tailwind CSS
-- Supabase
-- PostgreSQL
-- Capacitor
+## Derechos musicales y privacidad
 
-Modelo de desarrollo
+VANLUC mantendrá separadas las bibliotecas personales privadas y el catálogo público autorizado. La música subida por un usuario no se publicará automáticamente. La distribución de música de terceros requiere los permisos y licencias correspondientes.
 
-Proyecto iniciado con presupuesto de COP $0, priorizando herramientas gratuitas y servicios de código abierto.
+## Calidad
 
-Derechos musicales
+El repositorio incorpora una validación automatizada para revisar:
+- Sintaxis de JavaScript de la aplicación y los service workers.
+- Validez del manifiesto PWA.
+- Ausencia de identificadores HTML duplicados.
 
-VANLUC publicará música propia, independiente o debidamente autorizada. La música comercial estará sujeta a los acuerdos de licenciamiento correspondientes.
+Estas comprobaciones estáticas no sustituyen las pruebas funcionales en navegadores y dispositivos Android.
 
-Estado
-
-En desarrollo.
-
-VANLUC MUSIC — 2026
+**VANLUC MUSIC — 2026**
