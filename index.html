@@ -362,9 +362,6 @@ button.electric-button::after{border-radius:inherit}
 .player-cover-wrap::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;box-shadow:inset 0 0 28px #02050b80}
 .player-cover-wrap img{width:100%;height:100%;display:block;object-fit:cover;opacity:0;transform:scale(1.025);transition:opacity .45s,transform .7s}
 .player-cover-wrap img.cover-visible{opacity:1;transform:scale(1)}
-.player-cover-fallback{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;color:#ffe500;background:radial-gradient(circle at 50% 38%,#1a3454,#080d17 72%);font-weight:1000;letter-spacing:5px;text-shadow:0 0 15px #087bff}
-.player-cover-fallback strong{font-size:clamp(27px,8vw,42px)}
-.player-cover-fallback span{font-size:9px;letter-spacing:3px;color:#d7e8ff}
 .player-cover-wrap.cover-changing{animation:coverReveal .55s ease}
 @keyframes coverReveal{0%{transform:scale(.97);filter:brightness(.65)}100%{transform:scale(1);filter:brightness(1)}}
 @media(prefers-reduced-motion:reduce){.player-cover-wrap,.player-cover-wrap img{transition:none}.player-cover-wrap.cover-changing{animation:none}}
@@ -489,7 +486,6 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
 #playerSection.is-playing #playerCoverWrap{position:fixed;z-index:-1;inset:0;width:100vw;height:100dvh;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;box-shadow:none;background:#05080e;pointer-events:none}
 #playerSection.is-playing #playerCoverWrap img{opacity:.72;transform:none;object-fit:cover}
 #playerSection.is-playing #playerCoverWrap::after{border-radius:0;box-shadow:inset 0 -38vh 32vh #03060df2,inset 0 0 18vh #03060d70}
-#playerSection.is-playing .player-cover-fallback{border-radius:0}
 #playerSection.is-playing .now-playing,#playerSection.is-playing .player-visualizer,#playerSection.is-playing .player-timeline,#playerSection.is-playing .player-controls,#playerSection.is-playing .player-mode,#playerSection.is-playing .timer-widget{position:relative;z-index:2;width:min(100%,620px);margin-left:auto;margin-right:auto}
 #playerSection.is-playing .now-playing{margin-bottom:4px}
 #playerSection.is-playing .now-playing-title{text-shadow:0 2px 16px #000;font-size:clamp(23px,6vw,34px)}
@@ -1323,6 +1319,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #playerSection .player-background-picker button{position:relative;z-index:6;cursor:pointer;touch-action:manipulation;pointer-events:auto}
 
 /* VANLUC PLAYER — portada limpia y marca de agua */
+ #playerSection #playerCoverWrap[hidden]{display:none!important}
 #playerSection[data-player-background]::before{content:"";position:fixed;z-index:0;inset:0;pointer-events:none;background-size:cover;background-position:center;opacity:.82}
 #playerSection[data-player-background="aurora"]::before{background-image:radial-gradient(ellipse at 22% 18%,#087bff9c,transparent 46%),radial-gradient(ellipse at 82% 76%,#ffe50045,transparent 42%),linear-gradient(145deg,#030712,#071b35 55%,#020307)}
 #playerSection[data-player-background="night"]::before{background-image:linear-gradient(180deg,#02040b44,#02040bdc),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85")}
@@ -1333,9 +1330,6 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #playerSection #playerCoverWrap,#playerSection.is-playing #playerCoverWrap{position:relative;inset:auto;z-index:1;width:min(78vw,330px);height:auto;aspect-ratio:1;margin:4px auto 12px;border:0;border-radius:0;background:transparent;box-shadow:none;overflow:visible}
 #playerSection #playerCoverWrap img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;opacity:0;transform:none;border-radius:12px;filter:drop-shadow(0 12px 28px #0009)}
 #playerSection #playerCoverWrap img.cover-visible{opacity:1}
-#playerSection #playerCoverFallback,#playerSection #playerCoverFallback[hidden]{display:flex!important;position:absolute;z-index:2;inset:0;align-items:center;justify-content:center;background:transparent;opacity:.14;pointer-events:none;text-align:center}
-#playerSection #playerCoverFallback strong{font-size:clamp(54px,17vw,100px);letter-spacing:.12em;color:#dcecff}
-#playerSection #playerCoverFallback span{display:none}
 #playerSection .player-background-picker{position:relative;z-index:12}
 #playerSection .player-background-picker button{pointer-events:auto;touch-action:manipulation}
 
@@ -1343,7 +1337,6 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #playerSection.is-playing #playerCoverWrap{position:relative;inset:auto;z-index:1;width:min(72vw,340px);height:auto;aspect-ratio:1;margin:8px auto 14px;border:1px solid #ffe50080;border-radius:22px;box-shadow:0 12px 45px #0009,0 0 28px #087bff45;pointer-events:auto}
 #playerSection.is-playing #playerCoverWrap img{width:100%;height:100%;object-fit:cover;opacity:1}
 #playerSection.is-playing #playerCoverWrap::after{border-radius:22px;box-shadow:inset 0 0 25px #02050b55}
-#playerSection.is-playing .player-cover-fallback{border-radius:22px}
 
 
 </style>
@@ -1409,7 +1402,6 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
             <button type="button" data-player-bg="ocean" aria-label="Fondo océano" title="Océano">≈</button>
           </div>
           <div class="player-cover-wrap" id="playerCoverWrap" aria-label="Portada de la canción">
-            <div class="player-cover-fallback" id="playerCoverFallback"><strong>VANLUC</strong><span>MUSIC</span></div>
             <img id="playerCoverImage" alt="Portada de la canción" loading="lazy">
           </div>
           <div class="now-playing">
