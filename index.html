@@ -5873,7 +5873,7 @@ async function loadPlaylistTrack(index, autoplay) {
       }
       async function loadAudiusNewReleases(){
         try{
-          const queries=["vallenato","reggaeton latino","champeta colombiana","salsa","merengue","cumbia","musica popular colombiana","bachata","pop latino"];
+          const queries=["global hits","afrobeats","amapiano","k-pop","j-pop","bollywood","arabic pop","latin pop","reggaeton","salsa","vallenato","samba","bossa nova","tango","flamenco","turkish pop","punjabi music","gospel","country music","jazz","rock","electronic dance music"];
           const results=await Promise.allSettled(queries.map(query=>audiusRequest("/tracks/search?query="+encodeURIComponent(query)+"&sort_method=recent&limit=20")));
           audiusNewReleaseTracks=uniqueAudiusTracks(results.filter(item=>item.status==="fulfilled").flatMap(item=>item.value))
             .filter(track=>isRecentMusicRelease(track,30)).sort((a,b)=>getTrackReleaseDate(b)-getTrackReleaseDate(a)).slice(0,30);
@@ -6107,16 +6107,42 @@ async function loadPlaylistTrack(index, autoplay) {
         else{const term=window.prompt(kind==="podcast"?"¿Qué podcast quieres buscar?":"¿Qué audiolibro quieres buscar?");if(term&&term.trim()){if(kind==="podcast"){fetch("https://itunes.apple.com/search?term="+encodeURIComponent(term.trim())+"&entity=podcast&limit=12&country=CO").then(r=>r.json()).then(data=>Promise.all((data.results||[]).filter(x=>x.feedUrl).map(x=>fetchRssAudioItems(x.feedUrl).catch(()=>[]))).then(lists=>renderExternalAudioLane("homePodcastTracks","homePodcastCount",lists.flat(),"PODCAST"))).catch(()=>playerMessage("No se pudo completar la búsqueda."));}else playerMessage("Los audiolibros se buscan en el catálogo de grabaciones completas de dominio público.");}}
       }));
       const homeGenreDefinitions = [
-        {name:"Vallenato",query:"vallenato",isVallenato:true},
-        {name:"Reguetón",query:"reggaeton latino"},
-        {name:"Merengue",query:"merengue"},
-        {name:"Champeta",query:"champeta colombiana"},
-        {name:"Salsa",query:"salsa latina"},
-        {name:"Cumbia",query:"cumbia"},
-        {name:"Ranchera",query:"ranchera mexicana"},
-        {name:"Música popular",query:"musica popular colombiana"},
-        {name:"Bachata",query:"bachata"},
-        {name:"Rock",query:"rock en español"}
+        {name:"Vallenato · Colombia",query:"vallenato",isVallenato:true},
+        {name:"Reguetón · Caribe",query:"reggaeton"},
+        {name:"Salsa · Caribe y mundo",query:"salsa"},
+        {name:"Champeta · Colombia",query:"champeta"},
+        {name:"Cumbia · América Latina",query:"cumbia"},
+        {name:"Merengue · Dominicana",query:"merengue"},
+        {name:"Bachata · Dominicana",query:"bachata"},
+        {name:"Samba · Brasil",query:"samba"},
+        {name:"Bossa nova · Brasil",query:"bossa nova"},
+        {name:"Tango · Argentina",query:"tango"},
+        {name:"Flamenco · España",query:"flamenco"},
+        {name:"Afrobeats · África",query:"afrobeats"},
+        {name:"Amapiano · Sudáfrica",query:"amapiano"},
+        {name:"Highlife · África occidental",query:"highlife"},
+        {name:"K-pop · Corea",query:"k-pop"},
+        {name:"J-pop · Japón",query:"j-pop"},
+        {name:"City pop · Japón",query:"japanese city pop"},
+        {name:"Bollywood · India",query:"bollywood"},
+        {name:"Punjabi · India",query:"punjabi music"},
+        {name:"Pop árabe · Oriente Medio",query:"arabic pop"},
+        {name:"Pop turco · Turquía",query:"turkish pop"},
+        {name:"Reggae · Jamaica",query:"reggae"},
+        {name:"Dancehall · Jamaica",query:"dancehall"},
+        {name:"Jazz · Global",query:"jazz"},
+        {name:"Blues · Global",query:"blues"},
+        {name:"Rock · Global",query:"rock"},
+        {name:"Metal · Global",query:"heavy metal"},
+        {name:"Indie · Global",query:"indie music"},
+        {name:"Electrónica · Global",query:"electronic dance music"},
+        {name:"House · Global",query:"house music"},
+        {name:"Techno · Global",query:"techno"},
+        {name:"Clásica · Global",query:"classical music"},
+        {name:"Country · Estados Unidos",query:"country music"},
+        {name:"Gospel · Global",query:"gospel music"},
+        {name:"Ranchera · México",query:"ranchera mexicana"},
+        {name:"Música popular · Colombia",query:"musica popular colombiana"}
       ];
       let homeGenreShelvesLoaded = false;
       const homeVallenatoMoreState = {offset:18,loading:false,exhausted:false,seen:new Set()};
@@ -6172,7 +6198,7 @@ async function loadPlaylistTrack(index, autoplay) {
           const section=discoverElement("section","section home-radar-panel home-feed-panel");
           const heading=discoverElement("div","discover-section-heading","");
           const titleWrap=discoverElement("div","");
-          titleWrap.append(discoverElement("span","","EXPLORA POR SONIDO"),discoverElement("h2","",genre.name));
+          titleWrap.append(discoverElement("span","","VANLUC WORLD · EXPLORA POR SONIDO"),discoverElement("h2","",genre.name));
           const count=discoverElement("small","discover-source-note","CARGANDO…");
           heading.append(titleWrap,count);
           const lane=discoverElement("div","home-horizontal-lane");
