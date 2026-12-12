@@ -2860,14 +2860,14 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       });
       document.getElementById("togglePlaybackButton").addEventListener("click", async function () {
-        if (!playlist.length) { playlistInput.click(); return; }
+        if (!playlist.length && !externalAudiusTrack) { playlistInput.click(); return; }
         if (playerAudio.paused) {
           try {
             await prepareAudioOutput();
             await playerAudio.play();
-            playerMessage("Reproduciendo: " + (playlist[currentTrackIndex]?.name || "VANLUC MUSIC"));
+            playerMessage("Reproduciendo: " + (externalAudiusTrack ? externalAudiusTrack.title : (playlist[currentTrackIndex]?.name || "VANLUC MUSIC")));
           } catch (error) {
-            playerMessage("No se pudo reproducir este archivo: " + error.message);
+            playerMessage("No se pudo reproducir este audio: " + error.message);
           }
         } else playerAudio.pause();
         updatePlayerTrackInfo();
@@ -2902,7 +2902,7 @@ async function loadPlaylistTrack(index, autoplay) {
         updatePlayerTrackInfo();
         if ("mediaSession" in navigator && playlist[currentTrackIndex]) navigator.mediaSession.playbackState = "paused";
       });
-      playerAudio.addEventListener("ended", function () { if (stopAtTrackEnd) finishPlayerTimer(); else if (externalAudiusTrack) playerMessage("Canción de Audius finalizada."); else playNextTrack(); });
+      playerAudio.addEventListener("ended", function () { if (stopAtTrackEnd) finishPlayerTimer(); else if (externalAudiusTrack) playerMessage((externalAudiusTrack.provider||"Audio")+" finalizado."); else playNextTrack(); });
       playerAudio.addEventListener("timeupdate", function () {
         document.getElementById("playerCurrentTime").textContent = playerTime(playerAudio.currentTime);
         document.getElementById("playerDuration").textContent = playerTime(playerAudio.duration);
