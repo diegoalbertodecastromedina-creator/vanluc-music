@@ -1232,7 +1232,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #playerSection.is-playing::before{content:"";position:fixed;z-index:-2;inset:0;background-size:cover;background-position:center;opacity:.78;transition:background-image .35s}
 #playerSection.is-playing[data-player-background="aurora"]::before{background-image:radial-gradient(ellipse at 25% 20%,#087bff9c,transparent 46%),radial-gradient(ellipse at 80% 75%,#ffe50045,transparent 42%),linear-gradient(145deg,#030712,#071b35 55%,#020307)}
 #playerSection.is-playing[data-player-background="night"]::before{background-image:linear-gradient(180deg,#02040b55,#02040bea),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85")}
-#playerSection.is-playing[data-player-background="city"]::before{background-image:linear-gradient(180deg,#02040b55,#02040bea),url("https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85")}
+#playerSection.is-playing[data-player-background="city"]::before{background-image:linear-gradient(180deg,#02040b55,#02040bea),url("https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=85") }
 #playerSection.is-playing[data-player-background="ocean"]::before{background-image:linear-gradient(180deg,#02040b55,#02040bea),url("https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1600&q=85")}
 #playerSection .player-background-picker{margin-bottom:10px}
 #playerSection.is-playing .player-background-picker{margin:4px auto 8px}
@@ -1240,6 +1240,13 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #playerSection.is-playing #playerCoverWrap{background:#07152d}
 #playerSection.is-playing #playerCoverWrap::after{background:linear-gradient(180deg,#02040b08,transparent 58%,#02040b65);box-shadow:inset 0 0 30px #02040b66}
 @media(max-width:430px){.player-background-picker{gap:7px}.player-background-picker button{width:30px;height:30px}}
+
+/* La carátula permanece como pieza central; el ambiente vive detrás */
+#playerSection.is-playing #playerCoverWrap{position:relative;inset:auto;z-index:1;width:min(72vw,340px);height:auto;aspect-ratio:1;margin:8px auto 14px;border:1px solid #ffe50080;border-radius:22px;box-shadow:0 12px 45px #0009,0 0 28px #087bff45;pointer-events:auto}
+#playerSection.is-playing #playerCoverWrap img{width:100%;height:100%;object-fit:cover;opacity:1}
+#playerSection.is-playing #playerCoverWrap::after{border-radius:22px;box-shadow:inset 0 0 25px #02050b55}
+#playerSection.is-playing .player-cover-fallback{border-radius:22px}
+
 
 </style>
 </head>
