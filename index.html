@@ -2600,7 +2600,7 @@ async function loadPlaylistTrack(index, autoplay) {
           loadDiscoverHub(false);
           loadVanlucPlaylists();
         }
-        if (sectionId === "homeSection") loadAuthorizedPublicCatalog();
+        if (sectionId === "homeSection") { loadAuthorizedPublicCatalog(); loadAudiusTrending(); }
         const miniDock = document.getElementById("miniPlayerDock");
         if (miniDock) miniDock.classList.add("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4599,6 +4599,14 @@ async function loadPlaylistTrack(index, autoplay) {
       let discoverMode = "all";
       let discoverLoaded = false;
       let discoverPublicTracks = [];
+      let audiusTrendingTracks = [];
+      let audiusSearchTracks = [];
+      let audiusSearchToken = 0;
+      const vanlucMusicProviders = {
+        vanluc: { name: "VANLUC", active: true, type: "authorized_catalog" },
+        audius: { name: "Audius", active: true, type: "external_full_stream" },
+        jamendo: { name: "Jamendo", active: false, type: "licensed_catalog", reason: "Pendiente de client_id propio y validación de licencia." }
+      };
       let discoverSavedTracks = [];
       let discoverSearchTimer = null;
 
@@ -5054,6 +5062,27 @@ async function loadPlaylistTrack(index, autoplay) {
         }
 
         if (discoverMode !== "artists") {
+          const audiusMatches=(query? audiusSearchTracks:audiusTrendingTracks).filter(isAudiusTrackPlayable);
+          const audiusGroup=discoverElement("section","discover-group");
+          const audiusHeading=discoverElement("h3","discover-group-title",query?"RESULTADOS EN AUDIUS":"TENDENCIAS INDEPENDIENTES · AUDIUS");
+          audiusHeading.appendChild(discoverElement("small","",audiusMatches.length+" pistas completas"));
+          audiusGroup.appendChild(audiusHeading);
+          if(audiusMatches.length){
+            const grid=discoverElement("div","discover-card-grid");
+            audiusMatches.slice(0,18).forEach(track=>{
+              const button=discoverElement("button","discover-item");button.type="button";
+              const art=discoverElement("span","discover-item-art","♫"),copy=discoverElement("span","discover-item-copy");
+              const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
+              copy.append(discoverElement("strong","",track.title||"Canción"),discoverElement("small","",artist+" · Audius · "+formatMusicDuration(track.duration)));
+              button.append(art,copy);button.addEventListener("click",()=>window.vanlucPlayAudiusTrack(track));grid.appendChild(button);
+            });
+            audiusGroup.appendChild(grid);
+          }else audiusGroup.appendChild(discoverElement("div","discover-empty",query?"Audius no devolvió canciones completas reproducibles para esta búsqueda.":"No hay tendencias disponibles en este momento."));
+          audiusGroup.appendChild(discoverElement("p","discover-source-note","Reproducción desde Audius. VANLUC no descarga ni almacena estas pistas y respeta las restricciones de streaming del proveedor y del creador."));
+          result.appendChild(audiusGroup);
+        }
+
+        if (discoverMode !== "artists") {
           const matches = discoverPublicTracks.filter(function (item) {
             return !query || (String(item.title || "") + " " + String(item.artist_name || "") + " " + String(item.album_name || "")).toLocaleLowerCase().includes(query);
           });
@@ -5085,13 +5114,73 @@ async function loadPlaylistTrack(index, autoplay) {
       }
 
       function searchExternalMusic(query) {
-        const cleanQuery = String(query || "").trim();
+        const cleanQuery=String(query||"").trim();
+        audiusSearchTracks=[];
         renderDiscoverResults();
-        const result = document.getElementById("discoverResults");
-        if (cleanQuery.length > 1 && !discoverPublicTracks.length) {
-          result.appendChild(discoverElement("p", "discover-source-note", "No hay canciones autorizadas que coincidan todavía. VANLUC no mostrará muestras ni resultados que no pueda reproducir completos."));
-        }
+        if(cleanQuery.length<2)return;
+        const token=++audiusSearchToken;
+        const result=document.getElementById("discoverResults");
+        if(result)result.appendChild(discoverElement("p","discover-source-note","Buscando canciones completas en VANLUC y Audius…"));
+        searchAudiusTracks(cleanQuery).then(tracks=>{
+          if(token!==audiusSearchToken)return;
+          audiusSearchTracks=tracks;renderDiscoverResults();
+        }).catch(error=>{
+          if(token!==audiusSearchToken)return;
+          console.warn("Búsqueda Audius no disponible:",error);
+          renderDiscoverResults();
+          const current=document.getElementById("discoverResults");
+          if(current)current.appendChild(discoverElement("p","discover-source-note","Audius no respondió. Intenta nuevamente; el catálogo VANLUC sigue disponible."));
+        });
       }
+
+      const AUDIUS_API_BASE="https://api.audius.co/v1";
+      const AUDIUS_APP_NAME="VANLUC_MUSIC";
+      function isAudiusTrackPlayable(track){
+        return !!track&&!!track.id&&track.is_streamable===true&&track.is_stream_gated!==true&&
+          track.is_private!==true&&track.is_delete!==true&&track.is_unlisted!==true&&
+          track.is_available!==false&&Number(track.duration)>0;
+      }
+      function formatMusicDuration(seconds){
+        const n=Math.max(0,Number(seconds)||0);
+        return Math.floor(n/60)+":"+String(Math.floor(n%60)).padStart(2,"0");
+      }
+      async function audiusRequest(path){
+        const response=await fetch(AUDIUS_API_BASE+path+(path.includes("?")?"&":"?")+"app_name="+encodeURIComponent(AUDIUS_APP_NAME),{headers:{"Accept":"application/json"}});
+        if(!response.ok)throw new Error("Audius respondió "+response.status);
+        const payload=await response.json();
+        return Array.isArray(payload.data)?payload.data:[];
+      }
+      async function loadAudiusTrending(){
+        try{
+          const tracks=await audiusRequest("/tracks/trending?limit=18&time=week");
+          audiusTrendingTracks=tracks.filter(isAudiusTrackPlayable);
+          renderHomeRadar();renderDiscoverResults();
+        }catch(error){console.warn("Tendencias Audius no disponibles:",error);audiusTrendingTracks=[];renderHomeRadar();}
+      }
+      async function searchAudiusTracks(query){
+        const tracks=await audiusRequest("/tracks/search?query="+encodeURIComponent(query)+"&limit=30&sort_method=relevant");
+        return tracks.filter(isAudiusTrackPlayable);
+      }
+      window.vanlucPlayAudiusTrack=async function(track){
+        if(!isAudiusTrackPlayable(track)){playerMessage("Esta pista no permite reproducción completa desde Audius.");return;}
+        const audio=document.getElementById("vanlucAudio");
+        const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
+        const artwork=track.artwork&&(track.artwork._480x480||track.artwork._1000x1000||track.artwork._150x150);
+        audio.pause();
+        audio.src=AUDIUS_API_BASE+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME);
+        audio.load();
+        document.getElementById("playerTrackTitle").textContent=track.title||"Canción Audius";
+        document.getElementById("playerTrackSubtitle").textContent=artist+" · Audius · "+formatMusicDuration(track.duration);
+        const cover=document.getElementById("playerCoverImage"),fallback=document.getElementById("playerCoverFallback");
+        if(cover&&artwork){cover.src=artwork;cover.classList.add("cover-visible");if(fallback)fallback.hidden=true;}
+        showSection("playerSection");
+        playerMessage("Conectando con la reproducción completa de Audius…");
+        if("mediaSession"in navigator&&"MediaMetadata"in window){
+          navigator.mediaSession.metadata=new MediaMetadata({title:track.title||"Canción Audius",artist:artist,album:"Audius · VANLUC RADAR",artwork:artwork?[{src:artwork,sizes:"480x480",type:"image/jpeg"}]:[]});
+        }
+        try{await audio.play();playerMessage("Reproduciendo desde Audius. Esta pista no se guarda en tu biblioteca privada.");}
+        catch(error){playerMessage("No se pudo iniciar esta pista; puede haber cambiado su disponibilidad. Prueba otra canción.");}
+      };
 
       async function loadSavedCatalogTracks() {
         if (!supabaseClient) { discoverSavedTracks = []; return; }
@@ -5137,17 +5226,21 @@ async function loadPlaylistTrack(index, autoplay) {
 
       function renderHomeRadar(message) {
         const box=document.getElementById("homeRadarTracks"), count=document.getElementById("homeRadarCount");
-        if(!box) return;
+        if(!box)return;
         box.textContent="";
-        if(count) count.textContent=discoverPublicTracks.length+" CANCIONES COMPLETAS";
-        if(message) { box.appendChild(discoverElement("div","discover-empty",message)); return; }
-        if(!discoverPublicTracks.length) { box.appendChild(discoverElement("div","discover-empty","El Radar está listo. Cada canción completa que un artista publique y autorice aparecerá aquí automáticamente.")); return; }
-        discoverPublicTracks.slice(0,6).forEach(item=>{
-          const button=discoverElement("button","discover-item"); button.type="button";
-          const art=discoverElement("span","discover-item-art","♫"), copy=discoverElement("span","discover-item-copy");
-          copy.append(discoverElement("strong","",item.title),discoverElement("small","",item.artist_name+" · VANLUC"));
+        if(count)count.textContent=(discoverPublicTracks.length+audiusTrendingTracks.length)+" CANCIONES COMPLETAS";
+        if(message){box.appendChild(discoverElement("div","discover-empty",message));return;}
+        const combined=[];
+        discoverPublicTracks.slice(0,4).forEach(item=>combined.push({type:"vanluc",item}));
+        audiusTrendingTracks.slice(0,8).forEach(item=>combined.push({type:"audius",item}));
+        if(!combined.length){box.appendChild(discoverElement("div","discover-empty","El Radar está conectando con el catálogo autorizado VANLUC y las tendencias de Audius. Si no hay conexión, vuelve a intentarlo."));return;}
+        combined.slice(0,10).forEach(entry=>{
+          const item=entry.item,button=discoverElement("button","discover-item");button.type="button";
+          const art=discoverElement("span","discover-item-art","♫"),copy=discoverElement("span","discover-item-copy");
+          const artist=entry.type==="audius"?(item.user&&(item.user.name||item.user.handle)||"Artista Audius"):item.artist_name;
+          copy.append(discoverElement("strong","",item.title),discoverElement("small","",artist+" · "+(entry.type==="audius"?"AUDIUS":"VANLUC")+" · CANCIÓN COMPLETA"));
           button.append(art,copy);
-          button.addEventListener("click",()=>{if(typeof window.vanlucPlayPublishedTrack==="function")window.vanlucPlayPublishedTrack(item);});
+          button.addEventListener("click",()=>{if(entry.type==="audius")window.vanlucPlayAudiusTrack(item);else window.vanlucPlayPublishedTrack(item);});
           box.appendChild(button);
         });
       }
@@ -5158,7 +5251,7 @@ async function loadPlaylistTrack(index, autoplay) {
         if(!result) return;
         if(discoverLoaded&&!force){renderDiscoverResults();return;}
         result.textContent="Activando el Radar y buscando artistas VANLUC...";
-        await loadAuthorizedPublicCatalog();
+        await Promise.all([loadAuthorizedPublicCatalog(),loadAudiusTrending()]);
         if(!supabaseClient){discoverArtists=[];discoverLoaded=true;renderDiscoverResults();return;}
         const response=await supabaseClient.from("artist_profiles").select("user_id,artist_name,bio").limit(30);
         if(response.error){console.warn("No se pudieron cargar los artistas:",response.error.message);result.textContent="No pudimos actualizar los perfiles ahora.";}
