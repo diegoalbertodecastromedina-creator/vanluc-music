@@ -5098,13 +5098,31 @@ async function loadPlaylistTrack(index, autoplay) {
             copy.append(discoverElement("strong", "", saved.track_name), discoverElement("small", "", saved.artist_name + (saved.album_name ? " · " + saved.album_name : "")));
             const open = discoverElement("button", "discover-remove-button", "ABRIR"); open.type = "button";
             open.addEventListener("click", function () { if (saved.track_url) window.open(saved.track_url, "_blank", "noopener"); });
-            const remove = discoverElement("button", "discover-remove-button", "QUITAR"); remove.type = "button"; remove.setAttribute("aria-label", "Quitar de mi biblioteca con una acción"); remove.title = "Quitar de mi biblioteca";
+            const remove = discoverElement("button", "discover-remove-button", "QUITAR DE VANLUC"); remove.type = "button"; remove.setAttribute("aria-label", "Quitar canción de biblioteca y de todas tus playlists con una acción"); remove.title = "Quitar de tu biblioteca y de todas tus playlists";
             remove.addEventListener("click", async function () {
-              if (!supabaseClient || !currentSession) return;
+              if (!supabaseClient || !currentSession || !currentSession.user) return;
               remove.disabled = true;
-              const deleted = await supabaseClient.from("vanluc_saved_catalog").delete().eq("id", saved.id).eq("owner_id", currentSession.user.id);
-              if (deleted.error) { remove.disabled = false; alert("No se pudo quitar: " + deleted.error.message); return; }
-              await loadSavedCatalogTracks();
+              remove.textContent = "QUITANDO…";
+              try {
+                const owned = await supabaseClient.from("vanluc_playlists").select("id").eq("owner_id", currentSession.user.id);
+                if (owned.error) throw owned.error;
+                const playlistIds = (owned.data || []).map(function (entry) { return entry.id; });
+                if (playlistIds.length) {
+                  const playlistRemoval = await supabaseClient.from("vanluc_playlist_items").delete()
+                    .in("playlist_id", playlistIds).eq("track_id", Number(saved.track_id));
+                  if (playlistRemoval.error) throw playlistRemoval.error;
+                }
+                const deleted = await supabaseClient.from("vanluc_saved_catalog").delete()
+                  .eq("id", saved.id).eq("owner_id", currentSession.user.id);
+                if (deleted.error) throw deleted.error;
+                await loadSavedCatalogTracks();
+                if (activeVanlucPlaylistId) await loadVanlucPlaylistItems(activeVanlucPlaylistId);
+                setVanlucPlaylistStatus("Canción quitada de tu biblioteca y de tus playlists.");
+              } catch (error) {
+                remove.disabled = false;
+                remove.textContent = "QUITAR DE VANLUC";
+                alert("No se pudo completar la eliminación: " + (error.message || "Intenta nuevamente."));
+              }
             });
             row.append(image, copy, open, remove); savedGroup.appendChild(row);
           });
