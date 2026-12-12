@@ -5793,7 +5793,19 @@ async function loadPlaylistTrack(index, autoplay) {
           "popular":["musica popular colombiana","popular colombiana"],
           "rock":["rock en español","rock latino"],
           "rap":["hip hop","hip-hop","rap latino"],
-          "electronica":["electronic music","electronic dance music"]
+          "electronica":["electronic","electronic music","electronic dance music"],
+          "electronic":["electronica","electronic music","electronic dance music"],
+          "hip-hop/rap":["hip hop","hip-hop","rap latino"],
+          "regional mexican":["musica regional mexicana","regional mexicano"],
+          "corridos mexicanos":["corridos","corridos tumbados","corridos mexicanos"],
+          "corridos colombianos":["corrido colombiano","musica popular colombiana"],
+          "musica popular colombiana":["popular colombiana","musica popular"],
+          "salsa vieja":["salsa clasica","salsa dura","salsa antigua"],
+          "salsa nueva":["salsa moderna","salsa romantica"],
+          "champeta vieja":["champeta criolla","champeta clasica"],
+          "champeta nueva":["champeta urbana","champeta moderna"],
+          "pop latino":["latin pop","pop en español"],
+          "afrobeat":["afrobeats","afro beat"]
         };
         const variants=aliases[normalized]||[];
         return Array.from(new Set([clean].concat(variants))).slice(0,5);
@@ -5930,8 +5942,11 @@ async function loadPlaylistTrack(index, autoplay) {
             if(audiusActiveGenre!==genre)return;
             audiusGenreTracks=uniqueAudiusTracks(tracks);audiusGenreArtists=uniqueAudiusArtists(artists);audiusGenreOffset=30;renderDiscoverResults();
           }else{
-            tracks=await searchAudiusTracks(genre);
+            const queries=getAudiusSearchQueries(genre);
+            const pages=await Promise.allSettled(queries.map(term=>searchAudiusTracks(term,0,30)));
             if(audiusActiveGenre!==genre)return;
+            if(pages.every(item=>item.status==="rejected"))throw new Error("Ninguna variante del género respondió.");
+            tracks=uniqueAudiusTracks(pages.filter(item=>item.status==="fulfilled").flatMap(item=>item.value));
             audiusGenreTracks=tracks;renderDiscoverResults();
           }
           if(!tracks.length){
