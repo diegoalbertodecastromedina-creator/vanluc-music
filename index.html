@@ -1262,6 +1262,13 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #playerSection.is-playing::before{pointer-events:none}
 
 
+/* Fondos aplicados directamente al reproductor para que siempre sean visibles */
+#playerSection #vanlucPlayerSection{background-color:transparent!important;background-image:none!important;isolation:isolate}
+#playerSection #vanlucPlayerSection>.music-player,
+#playerSection #vanlucPlayerSection>h2{position:relative;z-index:1}
+#playerSection .player-background-picker{position:relative;z-index:5}
+#playerSection .player-background-picker button{position:relative;z-index:6;cursor:pointer;touch-action:manipulation;pointer-events:auto}
+
 /* VANLUC PLAYER — portada limpia y marca de agua */
 #playerSection[data-player-background]::before{content:"";position:fixed;z-index:0;inset:0;pointer-events:none;background-size:cover;background-position:center;opacity:.82}
 #playerSection[data-player-background="aurora"]::before{background-image:radial-gradient(ellipse at 22% 18%,#087bff9c,transparent 46%),radial-gradient(ellipse at 82% 76%,#ffe50045,transparent 42%),linear-gradient(145deg,#030712,#071b35 55%,#020307)}
@@ -2227,9 +2234,25 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       };
       function setPlayerBackground(name) {
         const section = document.getElementById("playerSection");
+        const playerContent = document.getElementById("vanlucPlayerSection");
         const picker = document.getElementById("playerBackgroundPicker");
         const chosen = Object.prototype.hasOwnProperty.call(playerBackgroundOptions, name) ? name : "aurora";
-        if (section) section.dataset.playerBackground = chosen;
+        const backgrounds = {
+          aurora: "radial-gradient(ellipse at 18% 18%, rgba(0,132,255,.72), transparent 42%), radial-gradient(ellipse at 82% 72%, rgba(255,229,0,.34), transparent 40%), linear-gradient(145deg,#020611 0%,#08264a 52%,#030712 100%)",
+          night: "linear-gradient(180deg,rgba(2,5,16,.12),rgba(2,5,16,.48)), url('https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1600&q=85')",
+          city: "linear-gradient(180deg,rgba(2,5,16,.12),rgba(2,5,16,.48)), url('https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1600&q=85')",
+          ocean: "linear-gradient(180deg,rgba(2,5,16,.10),rgba(2,5,16,.42)), url('https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=1600&q=85')"
+        };
+        [section, playerContent].forEach(function(target) {
+          if (!target) return;
+          target.dataset.playerBackground = chosen;
+          target.style.setProperty("background-color", "#030712", "important");
+          target.style.setProperty("background-image", backgrounds[chosen], "important");
+          target.style.setProperty("background-size", "cover", "important");
+          target.style.setProperty("background-position", "center center", "important");
+          target.style.setProperty("background-repeat", "no-repeat", "important");
+          target.style.setProperty("background-attachment", "fixed", "important");
+        });
         if (picker) picker.querySelectorAll("[data-player-bg]").forEach(function(button){
           const active = button.dataset.playerBg === chosen;
           button.classList.toggle("active", active);
