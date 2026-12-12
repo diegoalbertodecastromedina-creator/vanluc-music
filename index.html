@@ -2217,22 +2217,15 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       function normalizeCoverText(value) {
         return String(value || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
       }
-      function generatedTrackCover(track) {
-        const title = String(track && track.name || "VANLUC MUSIC").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").slice(0,48);
-        const artist = String(track && track.artist_name || "VANLUC").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").slice(0,42);
-        const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900" viewBox="0 0 900 900"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#07152d"/><stop offset=".52" stop-color="#0754a5"/><stop offset="1" stop-color="#050608"/></linearGradient><radialGradient id="r"><stop stop-color="#ffe500" stop-opacity=".55"/><stop offset="1" stop-color="#ffe500" stop-opacity="0"/></radialGradient></defs><rect width="900" height="900" fill="url(#g)"/><circle cx="700" cy="230" r="390" fill="url(#r)"/><path d="M0 650 900 170M0 760 900 280" stroke="#43c8ff" stroke-opacity=".24" stroke-width="3"/><circle cx="450" cy="390" r="170" fill="none" stroke="#ffe500" stroke-opacity=".75" stroke-width="3"/><circle cx="450" cy="390" r="130" fill="none" stroke="#43c8ff" stroke-opacity=".65" stroke-width="2"/><path d="M420 300v180l145-90z" fill="#ffe500"/><text x="64" y="735" fill="#fff" font-family="Arial,sans-serif" font-size="42" font-weight="700">' + title + '</text><text x="68" y="790" fill="#9bdcff" font-family="Arial,sans-serif" font-size="25" letter-spacing="5">' + artist + '</text><text x="68" y="850" fill="#ffe500" font-family="Arial,sans-serif" font-size="20" letter-spacing="9">VANLUC MUSIC</text></svg>';
-        return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
-      }
-      function setPlayerCover(url, track) {
+      function setPlayerCover(url) {
         const image = document.getElementById("playerCoverImage");
-        const fallback = document.getElementById("playerCoverFallback");
         const wrap = document.getElementById("playerCoverWrap");
-        if (!image || !fallback || !wrap) return;
+        if (!image || !wrap) return;
         image.classList.remove("cover-visible");
-        fallback.hidden = false;
         wrap.classList.remove("cover-changing");
+        wrap.hidden = true;
         image.onload = function () {
-          fallback.hidden = false;
+          wrap.hidden = false;
           image.classList.add("cover-visible");
           wrap.classList.remove("cover-changing");
           void wrap.offsetWidth;
@@ -2240,14 +2233,12 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
           updateMediaSessionMetadata();
         };
         image.onerror = function () {
-          if (image.src !== generatedTrackCover(track)) {
-            image.src = generatedTrackCover(track);
-            return;
-          }
           image.classList.remove("cover-visible");
-          fallback.hidden = false;
+          wrap.hidden = true;
+          image.removeAttribute("src");
         };
-        image.src = url || generatedTrackCover(track);
+        image.removeAttribute("src");
+        if (url) image.src = url;
       }
       async function findTrackCover(track, token) {
         if (!track) { setPlayerCover("", null); return; }
