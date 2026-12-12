@@ -1542,6 +1542,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         <div class="discover-section-heading"><div><span>PARA TU FRECUENCIA</span><h2>Música latina nueva</h2></div><div class="home-feed-actions"><small id="homeNewReleaseCount" class="discover-source-note">Buscando lanzamientos…</small><button type="button" class="home-add-button" data-home-more="music" aria-label="Buscar más canciones">＋</button></div></div>
         <div id="homeNewReleaseTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando novedades latinas…</div></div>
       </section>
+      <div id="homeVallenatoEraShelves" aria-label="Vallenato por épocas"><div class="section home-feed-panel"><div class="discover-loading">Preparando juglares, clásicos, románticos y nueva ola…</div></div></div>
       <div id="homeGenreShelves" aria-label="Música por géneros">
         <div class="section home-feed-panel"><div class="discover-loading">Preparando música por géneros…</div></div>
       </div>
@@ -3031,7 +3032,7 @@ async function loadPlaylistTrack(index, autoplay) {
           loadDiscoverHub(false);
           loadVanlucPlaylists();
         }
-        if (sectionId === "homeSection") { loadAuthorizedPublicCatalog(); loadAudiusNewReleases(); loadAudiusTrending(); loadHomeEditorialFeeds(); loadHomeGenreShelves(false); }
+        if (sectionId === "homeSection") { loadAuthorizedPublicCatalog(); loadAudiusNewReleases(); loadAudiusTrending(); loadHomeEditorialFeeds(); loadHomeVallenatoEraShelves(false); loadHomeGenreShelves(false); }
         const miniDock = document.getElementById("miniPlayerDock");
         if (miniDock) miniDock.classList.add("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -6013,6 +6014,105 @@ async function loadPlaylistTrack(index, autoplay) {
         {name:"Bachata",query:"bachata"},
         {name:"Rock",query:"rock en español"}
       ];
+      const homeVallenatoEras = [
+        {name:"Juglares y raíces",query:"vallenato juglares",artists:VANLUC_VALLENATO_ARTISTS.filter(a=>a.era==="Juglares y raíces")},
+        {name:"Clásicos",query:"vallenato clásico",artists:VANLUC_VALLENATO_ARTISTS.filter(a=>a.era==="Clásicos")},
+        {name:"Románticos",query:"vallenato romántico",artists:VANLUC_VALLENATO_ARTISTS.filter(a=>a.era==="Romántico")},
+        {name:"Nueva Ola",query:"vallenato nueva ola",artists:VANLUC_VALLENATO_ARTISTS.filter(a=>a.era==="Nueva Ola y actuales")}
+      ];
+      const homeVallenatoEraState = {};
+      let homeVallenatoErasLoaded = false;
+      function openHomeVallenatoArtist(artist){
+        showSection("discoverSection");
+        loadVallenatoArtistRepertoire(artist);
+      }
+      async function loadHomeVallenatoEraShelf(era,append){
+        const lane=document.getElementById("homeVallenato_"+era.id);
+        if(!lane||era.loading)return;
+        era.loading=true;
+        const more=lane.querySelector(".home-era-more");
+        if(more){more.disabled=true;more.textContent="…";}
+        try{
+          const batch=await searchAudiusTracks(era.query,era.offset||0,30);
+          const fresh=uniqueAudiusTracks(batch).filter(track=>!(era.seen||new Set()).has(String(track.id)));
+          era.seen=era.seen||new Set();
+          fresh.forEach(track=>era.seen.add(String(track.id)));
+          if(!append)lane.textContent="";
+          if(fresh.length){
+            fresh.slice(0,18).forEach(track=>{
+              const card=discoverElement("button","discover-item");card.type="button";
+              const art=discoverElement("span","discover-item-art","♫");
+              const artwork=track.artwork&&(track.artwork["480x480"]||track.artwork["150x150"]||track.artwork._480x480);
+              setDiscoverArtwork(art,artwork);
+              const copy=discoverElement("span","discover-item-copy");
+              const artist=track.user&&(track.user.name||track.user.handle)||"Artista independiente";
+              copy.append(discoverElement("strong","",track.title||"Canción"),discoverElement("small","",artist+" · "+formatMusicDuration(track.duration)+" · COMPLETA"));
+              card.append(art,copy);card.addEventListener("click",()=>window.vanlucPlayAudiusTrack(track));
+              lane.appendChild(card);
+            });
+          }
+          era.offset=(era.offset||0)+30;
+          if(!lane.querySelector(".home-era-more")){
+            const button=discoverElement("button","discover-item home-era-more");
+            button.type="button";
+            const art=discoverElement("span","discover-item-art","＋");
+            const copy=discoverElement("span","discover-item-copy");
+            copy.append(discoverElement("strong","","VER MÁS"),discoverElement("small","","Más canciones y artistas"));
+            button.append(art,copy);
+            button.addEventListener("click",()=>loadHomeVallenatoEraShelf(era,true));
+            lane.appendChild(button);
+          }
+          if(!fresh.length&&!append){
+            const note=discoverElement("p","discover-source-note","Aún no hay pistas completas de esta época en el catálogo de reproducción. Explora sus artistas:");
+            lane.appendChild(note);
+            era.artists.forEach(artist=>{
+              const card=discoverElement("button","discover-item");card.type="button";
+              const art=discoverElement("span","discover-item-art","✦");
+              const copy=discoverElement("span","discover-item-copy");
+              copy.append(discoverElement("strong","",artist.name),discoverElement("small","","VER REPERTORIO"));
+              card.append(art,copy);card.addEventListener("click",()=>openHomeVallenatoArtist(artist));
+              lane.insertBefore(card,lane.querySelector(".home-era-more"));
+            });
+          }
+          activateHomeLane(lane);
+        }catch(error){
+          console.warn("No se pudo cargar la época vallenata "+era.name,error);
+          if(!append){
+            lane.textContent="";
+            lane.appendChild(discoverElement("p","discover-source-note","No se pudo conectar con las canciones ahora. Puedes entrar al repertorio de cada artista:"));
+            era.artists.forEach(artist=>{
+              const card=discoverElement("button","discover-item");card.type="button";
+              const art=discoverElement("span","discover-item-art","✦"),copy=discoverElement("span","discover-item-copy");
+              copy.append(discoverElement("strong","",artist.name),discoverElement("small","","VER REPERTORIO"));
+              card.append(art,copy);card.addEventListener("click",()=>openHomeVallenatoArtist(artist));lane.appendChild(card);
+            });
+          }
+        }finally{
+          era.loading=false;
+          if(more){more.disabled=false;more.textContent="＋";}
+        }
+      }
+      async function loadHomeVallenatoEraShelves(force){
+        const root=document.getElementById("homeVallenatoEraShelves");
+        if(!root||homeVallenatoErasLoaded&&!force)return;
+        root.textContent="";
+        homeVallenatoEras.forEach((era,index)=>{
+          era.id=String(index);
+          era.offset=0;era.seen=new Set();era.loading=false;
+          const section=discoverElement("section","section home-radar-panel home-feed-panel");
+          const heading=discoverElement("div","discover-section-heading","");
+          const titleWrap=discoverElement("div","");
+          titleWrap.append(discoverElement("span","","EL LEGADO VALLENATO"),discoverElement("h2", "",era.name));
+          const count=discoverElement("small","discover-source-note",era.artists.length+" ARTISTAS");
+          heading.append(titleWrap,count);
+          const lane=discoverElement("div","home-horizontal-lane");lane.id="homeVallenato_"+era.id;
+          lane.appendChild(discoverElement("div","discover-loading","Buscando repertorio…"));
+          section.append(heading,lane);root.appendChild(section);
+        });
+        homeVallenatoErasLoaded=true;
+        await Promise.allSettled(homeVallenatoEras.map(era=>loadHomeVallenatoEraShelf(era,false)));
+      }
+
       let homeGenreShelvesLoaded = false;
       async function loadHomeGenreShelves(force) {
         const root=document.getElementById("homeGenreShelves");
@@ -6063,6 +6163,7 @@ async function loadPlaylistTrack(index, autoplay) {
       }
 
       // La pantalla de inicio ya está visible al abrir la app; cargar los géneros también en esa primera entrada.
+      loadHomeVallenatoEraShelves(false);
       loadHomeGenreShelves(false);
 
       function renderHomeRadar(message) {
