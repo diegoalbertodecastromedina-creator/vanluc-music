@@ -1419,7 +1419,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 
       <hr style="border-color:#333;margin:22px 0;">
 
-      <h3>Mis canciones</h3>
+      <h3>Discografía publicada</h3>
       <div id="publicArtistTracks">
         <p>Todavía no hay canciones publicadas.</p>
       </div>
@@ -2168,7 +2168,40 @@ async function loadPlaylistTrack(index, autoplay) {
   }
 }
 
-      function playNextTrack() {
+      window.vanlucPlayPublishedTrack = async function (publishedTrack) {
+        if (!publishedTrack || !publishedTrack.storage_path) {
+          playerMessage("No se encontró el archivo autorizado de esta canción.");
+          return;
+        }
+        let index = playlist.findIndex(function (track) {
+          return track.storage_path === publishedTrack.storage_path;
+        });
+        if (index < 0) {
+          playlist.push({
+            id: publishedTrack.storage_track_id || null,
+            name: publishedTrack.title || "Canción publicada",
+            storage_path: publishedTrack.storage_path,
+            mime_type: publishedTrack.mime_type || "audio/mpeg",
+            file_size: publishedTrack.file_size || 0,
+            artist_name: publishedTrack.artist_name || "",
+            album_name: publishedTrack.album_name || "",
+            artist_image_url: publishedTrack.artist_image_url || "",
+            is_published_catalog: true
+          });
+          index = playlist.length - 1;
+        }
+        showSection("playerSection");
+        renderPlaylist();
+        syncPlaybackQueue(index);
+        try {
+          await prepareAudioOutput();
+          await loadPlaylistTrack(index, true);
+        } catch (error) {
+          playerMessage("No se pudo iniciar la canción publicada: " + error.message);
+        }
+      };
+
+  function playNextTrack() {
         if (!playlist.length) return;
         if (playbackMode === "repeat-one") {
           loadPlaylistTrack(currentTrackIndex, true);
@@ -4837,6 +4870,91 @@ async function loadPlaylistTrack(index, autoplay) {
         return node;
       }
 
+      async function loadArtistPublicTracks(artistUserId, artistName) {
+        const container = document.getElementById("publicArtistTracks");
+        if (!container) return;
+        container.textContent = "Cargando discografía autorizada…";
+        if (!supabaseClient || !artistUserId) {
+          container.textContent = "No se pudo conectar con el catálogo artístico.";
+          return;
+        }
+
+        const publications = await supabaseClient.from("tracks")
+          .select("id, title, storage_track_id, artist_id, created_at")
+          .eq("artist_id", artistUserId)
+          .eq("is_published", true)
+          .eq("rights_confirmed", true)
+          .not("storage_track_id", "is", null)
+          .order("created_at", { ascending: false });
+
+        if (publications.error) {
+          console.warn("No se pudo cargar la discografía autorizada:", publications.error.message);
+          container.textContent = "No se pudo cargar la discografía. Intenta nuevamente.";
+          return;
+        }
+        if (!publications.data || !publications.data.length) {
+          container.textContent = "Este artista todavía no ha publicado canciones autorizadas.";
+          return;
+        }
+
+        const storageIds = publications.data.map(function (item) { return item.storage_track_id; });
+        const files = await supabaseClient.from("vanluc_tracks")
+          .select("id, title, storage_path, mime_type, file_size, artist_name, album_name, artist_image_url")
+          .in("id", storageIds);
+
+        if (files.error) {
+          console.warn("No se pudieron recuperar los archivos autorizados:", files.error.message);
+          container.textContent = "No se pudieron recuperar los archivos de esta discografía.";
+          return;
+        }
+
+        const fileById = new Map((files.data || []).map(function (file) {
+          return [file.id, file];
+        }));
+        const playable = publications.data.map(function (publication) {
+          return { publication: publication, file: fileById.get(publication.storage_track_id) };
+        }).filter(function (item) {
+          return item.file && item.file.storage_path;
+        });
+
+        container.textContent = "";
+        if (!playable.length) {
+          container.textContent = "No hay archivos disponibles para reproducir en esta discografía.";
+          return;
+        }
+
+        playable.forEach(function (item) {
+          const publication = item.publication;
+          const file = item.file;
+          const button = discoverElement("button", "discover-item");
+          button.type = "button";
+          const art = discoverElement("span", "discover-item-art", "♫");
+          const copy = discoverElement("span", "discover-item-copy");
+          copy.append(
+            discoverElement("strong", "", publication.title || file.title || "Canción sin título"),
+            discoverElement("small", "", (artistName || file.artist_name || "Artista VANLUC") + " · Publicada y autorizada")
+          );
+          button.append(art, copy);
+          button.addEventListener("click", function () {
+            if (typeof window.vanlucPlayPublishedTrack !== "function") {
+              alert("El reproductor no está disponible. Recarga VANLUC e inténtalo de nuevo.");
+              return;
+            }
+            window.vanlucPlayPublishedTrack({
+              storage_track_id: file.id,
+              title: publication.title || file.title,
+              storage_path: file.storage_path,
+              mime_type: file.mime_type,
+              file_size: file.file_size,
+              artist_name: artistName || file.artist_name || "",
+              album_name: file.album_name || "",
+              artist_image_url: file.artist_image_url || ""
+            });
+          });
+          container.appendChild(button);
+        });
+      }
+
       function renderDiscoverResults() {
         const result = document.getElementById("discoverResults");
         if (!result) return;
@@ -4893,8 +5011,8 @@ async function loadPlaylistTrack(index, autoplay) {
               button.addEventListener("click", function () {
                 document.getElementById("publicArtistName").textContent = artist.artist_name || "Artista VANLUC";
                 document.getElementById("publicArtistBio").textContent = artist.bio || "Este artista todavía no ha añadido su biografía.";
-                document.getElementById("publicArtistTracks").textContent = "La discografía pública estará disponible cuando el artista publique sus canciones.";
                 showSection("artistPublicSection");
+                loadArtistPublicTracks(artist.user_id, artist.artist_name);
               });
               grid.appendChild(button);
             });
@@ -5220,6 +5338,7 @@ async function loadPlaylistTrack(index, autoplay) {
           document.getElementById("publicArtistName").textContent = data.artist_name || "Artista VANLUC";
           document.getElementById("publicArtistBio").textContent = data.bio || "Este artista todavía no ha añadido su biografía.";
           showSection("artistPublicSection");
+          await loadArtistPublicTracks(currentSession.user.id, data.artist_name);
         } catch (error) {
           alert("No se pudo cargar el perfil artístico: " + error.message);
         }
