@@ -2166,6 +2166,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       let playbackQueue = [];
       let playbackQueuePosition = -1;
       let playerObjectUrl = null;
+      let playerLoadToken = 0;
 
       function buildPlaybackQueue(startIndex) {
         const indices = playlist.map(function (_, index) { return index; });
@@ -2548,6 +2549,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 async function loadPlaylistTrack(index, autoplay) {
   if (index < 0 || index >= playlist.length) return;
 
+  const loadToken = ++playerLoadToken;
   externalAudiusTrack = null;
   currentTrackIndex = index;
   if (playbackMode === "shuffle" && playbackQueue[playbackQueuePosition] !== index) syncPlaybackQueue(index);
@@ -2569,6 +2571,7 @@ async function loadPlaylistTrack(index, autoplay) {
       .from("vanluc-music")
       .createSignedUrl(track.storage_path, 3600);
 
+    if (loadToken !== playerLoadToken) return;
     if (result.error || !result.data?.signedUrl) {
       playerMessage("No se pudo recuperar el audio: " +
         (result.error?.message || "Enlace no disponible"));
@@ -2581,6 +2584,7 @@ async function loadPlaylistTrack(index, autoplay) {
     return;
   }
 
+  if (loadToken !== playerLoadToken) return;
   playerAudio.load();
 
   document.getElementById("playerSeek").value = "0";
@@ -2592,9 +2596,9 @@ async function loadPlaylistTrack(index, autoplay) {
   if (autoplay) {
     try {
       await playerAudio.play();
-      playerMessage("Reproduciendo: " + track.name);
+      if (loadToken === playerLoadToken) playerMessage("Reproduciendo: " + track.name);
     } catch (error) {
-      playerMessage("La canción está cargada. Pulsa reproducir.");
+      if (loadToken === playerLoadToken) playerMessage("La canción está cargada. Pulsa reproducir.");
     }
   } else {
     playerMessage("Lista para reproducir: " + track.name);
@@ -5960,6 +5964,7 @@ async function loadPlaylistTrack(index, autoplay) {
       }
       window.vanlucPlayAudiusTrack=async function(track){
         if(!isAudiusTrackPlayable(track)){playerMessage("Esta pista no permite reproducción completa desde Audius.");return;}
+        const loadToken=++playerLoadToken;
         const audio=playerAudio;
         const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
         const artwork=track.artwork&&(track.artwork._480x480||track.artwork._1000x1000||track.artwork._150x150||track.artwork["480x480"]||track.artwork["150x150"]);
@@ -5979,8 +5984,8 @@ async function loadPlaylistTrack(index, autoplay) {
         if("mediaSession"in navigator&&"MediaMetadata"in window){
           navigator.mediaSession.metadata=new MediaMetadata({title:track.title||"Canción Audius",artist:artist,album:"Audius · VANLUC RADAR",artwork:artwork?[{src:artwork,sizes:"480x480",type:"image/jpeg"}]:[]});
         }
-        try{await audio.play();playerMessage("Reproduciendo desde Audius. Esta pista no se guarda en tu biblioteca privada.");}
-        catch(error){playerMessage("No se pudo iniciar esta pista; puede haber cambiado su disponibilidad. Prueba otra canción.");}
+        try{await audio.play();if(loadToken===playerLoadToken)playerMessage("Reproduciendo desde Audius. Esta pista no se guarda en tu biblioteca privada.");}
+        catch(error){if(loadToken===playerLoadToken)playerMessage("No se pudo iniciar esta pista; puede haber cambiado su disponibilidad. Prueba otra canción.");}
       };
 
       async function loadSavedCatalogTracks() {
