@@ -1197,8 +1197,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 .vanluc-photo-viewer{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.92);backdrop-filter:blur(12px)}
 .vanluc-photo-viewer.open{display:flex}
 .vanluc-photo-viewer img{display:block;width:min(78vw,360px);height:min(78vw,360px);aspect-ratio:1/1;object-fit:cover;object-position:center;border-radius:50%;border:2px solid #ffd500;box-shadow:0 0 28px #087bff88,0 0 55px #ffd50022}
-.vanluc-photo-viewer-letter{display:none!important}
-.vanluc-photo-viewer-close{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:44px;height:44px;border:1px solid #43c8ff;border-radius:50%;background:#101a2b;color:#fff;font-size:28px;line-height:1}
+.vanluc-photo-viewer-letter{display:flex;align-items:center;justify-content:center;width:min(78vw,360px);height:min(78vw,360px);border-radius:50%;border:2px solid #ffd500;background:radial-gradient(circle at 35% 25%,#17375a,#080d16 72%);color:#ffd500;font-size:clamp(90px,24vw,190px);font-weight:800;line-height:1;text-transform:uppercase;box-shadow:0 0 28px #087bff88,0 0 55px #ffd50022}
 
 .chat-avatar-photo{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;cursor:zoom-in}
 .chat-avatar:has(.chat-avatar-photo){overflow:hidden;padding:0;border:1px solid #ffd500;box-shadow:0 0 12px #087bff55}
@@ -5175,10 +5174,7 @@ async function loadPlaylistTrack(index, autoplay) {
           const letter=document.createElement("div");
           letter.className="vanluc-photo-viewer-letter";
           letter.hidden=true;
-          const close=document.createElement("button");
-          close.type="button";close.className="vanluc-photo-viewer-close";
-          close.setAttribute("aria-label","Cerrar");close.textContent="×";
-          viewer.append(image,letter,close);document.body.appendChild(viewer);
+          viewer.append(image,letter);document.body.appendChild(viewer);
         }
         const image=viewer.querySelector("img");
         const letter=viewer.querySelector(".vanluc-photo-viewer-letter");
@@ -5187,7 +5183,6 @@ async function loadPlaylistTrack(index, autoplay) {
           image.hidden=true;letter.hidden=true;letter.textContent="";
           document.body.style.overflow="";
         };
-        viewer.querySelector(".vanluc-photo-viewer-close").addEventListener("click",closeViewer);
         viewer.addEventListener("click",function(event){if(event.target===viewer)closeViewer();});
         document.addEventListener("keydown",function(event){if(event.key==="Escape"&&viewer.classList.contains("open"))closeViewer();});
         document.addEventListener("click",function(event){
@@ -5202,7 +5197,10 @@ async function loadPlaylistTrack(index, autoplay) {
             image.hidden=false;letter.hidden=true;
           }else{
             image.hidden=true;image.removeAttribute("src");
-            letter.hidden=true;letter.textContent="";
+            const sourceText=(target.textContent||"").trim();
+            const initial=(sourceText.match(/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/)||["V"])[0];
+            letter.textContent=initial.toLocaleUpperCase("es");
+            letter.hidden=false;
           }
           viewer.classList.add("open");document.body.style.overflow="hidden";
         },true);
