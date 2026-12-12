@@ -5018,6 +5018,7 @@ async function loadPlaylistTrack(index, autoplay) {
               const button = discoverElement("button", "discover-item");
               button.type = "button";
               const art = discoverElement("span", "discover-item-art", "♫");
+              setDiscoverArtwork(art, item.track.artwork_url || item.track.cover_url || "");
               const copy = discoverElement("span", "discover-item-copy");
               copy.append(discoverElement("strong", "", item.track.name || "Canción sin título"), discoverElement("small", "", "Reproducir desde tu biblioteca"));
               button.append(art, copy);
@@ -5121,6 +5122,7 @@ async function loadPlaylistTrack(index, autoplay) {
               const button = discoverElement("button", "discover-item");
               button.type = "button";
               const art = discoverElement("span", "discover-item-art", "♫");
+              setDiscoverArtwork(art, item.artist_image_url || "");
               const copy = discoverElement("span", "discover-item-copy");
               copy.append(discoverElement("strong", "", item.title), discoverElement("small", "", item.artist_name + " · Canción completa"));
               button.append(art, copy);
