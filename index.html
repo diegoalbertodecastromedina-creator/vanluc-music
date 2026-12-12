@@ -1241,6 +1241,26 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #playerSection.is-playing #playerCoverWrap::after{background:linear-gradient(180deg,#02040b08,transparent 58%,#02040b65);box-shadow:inset 0 0 30px #02040b66}
 @media(max-width:430px){.player-background-picker{gap:7px}.player-background-picker button{width:30px;height:30px}}
 
+
+/* FIX DE INTERACCIÓN: evitar que el arte/fondo tape los controles táctiles */
+#playerSection.is-playing .music-player{position:relative;z-index:1;isolation:isolate}
+#playerSection.is-playing #playerCoverWrap{z-index:0;pointer-events:none}
+#playerSection.is-playing .now-playing,
+#playerSection.is-playing .player-background-picker,
+#playerSection.is-playing .player-visualizer,
+#playerSection.is-playing .player-timeline,
+#playerSection.is-playing .player-controls,
+#playerSection.is-playing .player-mode,
+#playerSection.is-playing .timer-widget,
+#playerSection.is-playing .player-actions{position:relative;z-index:10;pointer-events:auto}
+#playerSection.is-playing .player-controls button,
+#playerSection.is-playing .player-mode button,
+#playerSection.is-playing .player-background-picker button,
+#playerSection.is-playing .timer-widget button,
+#playerSection.is-playing .player-timeline input{position:relative;z-index:11;pointer-events:auto;touch-action:manipulation}
+#playerSection.is-playing .player-cover-wrap::after{pointer-events:none}
+#playerSection.is-playing::before{pointer-events:none}
+
 /* La carátula permanece como pieza central; el ambiente vive detrás */
 #playerSection.is-playing #playerCoverWrap{position:relative;inset:auto;z-index:1;width:min(72vw,340px);height:auto;aspect-ratio:1;margin:8px auto 14px;border:1px solid #ffe50080;border-radius:22px;box-shadow:0 12px 45px #0009,0 0 28px #087bff45;pointer-events:auto}
 #playerSection.is-playing #playerCoverWrap img{width:100%;height:100%;object-fit:cover;opacity:1}
