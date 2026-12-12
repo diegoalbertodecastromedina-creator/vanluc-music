@@ -5059,6 +5059,9 @@ async function loadPlaylistTrack(index, autoplay) {
       let audiusTrendingTracks = [];
       let audiusNewReleaseTracks = [];
       let audiusSearchTracks = [];
+      let audiusSearchOffset = 30;
+      let audiusSearchLoadingMore = false;
+      let audiusSearchExhausted = false;
       let audiusGenreTracks = [];
       let audiusGenreArtists = [];
       const VANLUC_VALLENATO_ARTISTS = [
@@ -5722,6 +5725,11 @@ async function loadPlaylistTrack(index, autoplay) {
           }else audiusGroup.appendChild(discoverElement("div","discover-empty",query?"Audius no devolvió canciones completas reproducibles para esta búsqueda.":"No hay tendencias disponibles en este momento."));
           audiusGroup.appendChild(discoverElement("p","discover-source-note","Reproducción desde Audius. VANLUC no descarga ni almacena estas pistas y respeta las restricciones de streaming del proveedor y del creador."));
           result.appendChild(audiusGroup);
+          if(query && audiusMatches.length && !audiusSearchExhausted){
+            const moreSearch=discoverElement("button","vanluc-secondary-button",audiusSearchLoadingMore?"CARGANDO MÁS…":"CARGAR MÁS RESULTADOS INTERNACIONALES");
+            moreSearch.id="audiusSearchLoadMore";moreSearch.type="button";moreSearch.disabled=audiusSearchLoadingMore;
+            moreSearch.addEventListener("click",loadMoreAudiusSearchResults);result.appendChild(moreSearch);
+          }
           if(audiusActiveGenre==="Vallenato"){
             const artistsGroup=discoverElement("section","discover-group");
             const artistsHeading=discoverElement("h3","discover-group-title","REPERTORIOS VALLENATOS");
@@ -5815,11 +5823,39 @@ async function loadPlaylistTrack(index, autoplay) {
         const variants=aliases[normalized]||[];
         return Array.from(new Set([clean].concat(variants))).slice(0,5);
       }
+      async function loadMoreAudiusSearchResults(){
+        if(audiusSearchLoadingMore||audiusSearchExhausted)return;
+        const input=document.getElementById("searchInput");
+        const query=String(input&&input.value||"").trim();
+        if(query.length<2)return;
+        audiusSearchLoadingMore=true;
+        const button=document.getElementById("audiusSearchLoadMore");
+        if(button){button.disabled=true;button.textContent="CARGANDO MÁS…";}
+        const token=audiusSearchToken;
+        try{
+          const queries=getAudiusSearchQueries(query);
+          const pages=await Promise.allSettled(queries.map(term=>searchAudiusTracks(term,audiusSearchOffset,30)));
+          if(token!==audiusSearchToken)return;
+          if(pages.every(item=>item.status==="rejected"))throw new Error("No respondieron las búsquedas.");
+          const next=uniqueAudiusTracks(pages.filter(item=>item.status==="fulfilled").flatMap(item=>item.value));
+          const before=audiusSearchTracks.length;
+          audiusSearchTracks=uniqueAudiusTracks(audiusSearchTracks.concat(next));
+          audiusSearchOffset+=30;
+          if(audiusSearchTracks.length===before)audiusSearchExhausted=true;
+          renderDiscoverResults();
+        }catch(error){
+          console.warn("No se pudieron cargar más resultados globales:",error);
+          const current=document.getElementById("audiusSearchLoadMore");
+          if(current){current.disabled=false;current.textContent="INTENTAR DE NUEVO";}
+        }finally{audiusSearchLoadingMore=false;}
+      }
+
       async function searchExternalMusic(query) {
         const cleanQuery=String(query||"").trim();
         audiusActiveGenre="";audiusGenreTracks=[];
         document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.remove("active"));
         audiusSearchTracks=[];
+        audiusSearchOffset=30;audiusSearchLoadingMore=false;audiusSearchExhausted=false;
         const token=++audiusSearchToken;
         renderDiscoverResults();
         if(cleanQuery.length<2)return;
