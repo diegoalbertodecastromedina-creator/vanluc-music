@@ -2136,6 +2136,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       const playerBars = document.getElementById("playerVisualizer");
       let playlist = [];
       let currentTrackIndex = -1;
+      let externalAudiusTrack = null;
       let playbackMode = "normal";
       let playbackQueue = [];
       let playbackQueuePosition = -1;
@@ -2245,6 +2246,18 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       function updateMediaSessionMetadata() {
         if (!("mediaSession" in navigator) || !("MediaMetadata" in window)) return;
         const track = playlist[currentTrackIndex];
+        if (externalAudiusTrack) {
+          try {
+            navigator.mediaSession.metadata = new MediaMetadata({
+              title: externalAudiusTrack.title,
+              artist: externalAudiusTrack.artist,
+              album: "Audius · VANLUC",
+              artwork: externalAudiusTrack.artwork ? [{src:externalAudiusTrack.artwork,sizes:"480x480",type:"image/jpeg"}] : []
+            });
+            navigator.mediaSession.playbackState = playerAudio.paused ? "paused" : "playing";
+          } catch(error) { console.warn("No se pudieron actualizar los metadatos de Audius:",error); }
+          return;
+        }
         if (!track) {
           navigator.mediaSession.metadata = null;
           navigator.mediaSession.playbackState = "none";
@@ -2452,14 +2465,19 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
       if (miniPlayerDock) miniPlayerDock.addEventListener("click", function () { showSection("playerSection"); });
       function updatePlayerTrackInfo() {
         const track = playlist[currentTrackIndex];
+        const externalTrack = externalAudiusTrack;
         const playerSection = document.getElementById("playerSection");
-        if (playerSection) playerSection.classList.toggle("is-playing", !!track && !playerAudio.paused);
+        if (playerSection) playerSection.classList.toggle("is-playing", !!(externalTrack || track) && !playerAudio.paused);
         const coverToken = ++coverLookupToken;
-        findTrackCover(track, coverToken);
-        document.getElementById("playerTrackTitle").textContent = track ? track.name : "Aún no hay una canción seleccionada";
-        document.getElementById("playerTrackSubtitle").textContent = track
-          ? [track.artist_name || "Artista no indicado", track.album_name || "", (track.storage_path ? "Biblioteca en la nube" : "Archivo de tu dispositivo") + " • " + (currentTrackIndex + 1) + " de " + playlist.length].filter(Boolean).join(" · ")
-          : "Añade canciones desde tu dispositivo para crear tu lista.";
+        if (!externalTrack) findTrackCover(track, coverToken);
+        document.getElementById("playerTrackTitle").textContent = externalTrack
+          ? externalTrack.title
+          : (track ? track.name : "Aún no hay una canción seleccionada");
+        document.getElementById("playerTrackSubtitle").textContent = externalTrack
+          ? externalTrack.artist + " · Audius · " + formatMusicDuration(externalTrack.duration)
+          : (track
+            ? [track.artist_name || "Artista no indicado", track.album_name || "", (track.storage_path ? "Biblioteca en la nube" : "Archivo de tu dispositivo") + " • " + (currentTrackIndex + 1) + " de " + playlist.length].filter(Boolean).join(" · ")
+            : "Añade canciones desde tu dispositivo para crear tu lista.");
         document.getElementById("togglePlaybackButton").textContent = playerAudio.paused ? "▶" : "Ⅱ";
         document.getElementById("togglePlaybackButton").setAttribute("aria-label", playerAudio.paused ? "Reproducir" : "Pausar");
         renderPlaylist();
@@ -2467,9 +2485,9 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         const miniTitle = document.getElementById("miniPlayerTitle");
         const miniSubtitle = document.getElementById("miniPlayerSubtitle");
         if (miniDock) {
-          miniDock.classList.toggle("hidden", !track);
-          if (miniTitle) miniTitle.textContent = track ? track.name : "VANLUC MUSIC";
-          if (miniSubtitle) miniSubtitle.textContent = track ? (playerAudio.paused ? "En pausa · Toca para volver" : "Reproduciendo ahora") : "Tu música continúa aquí";
+          miniDock.classList.toggle("hidden", !(externalTrack || track));
+          if (miniTitle) miniTitle.textContent = externalTrack ? externalTrack.title : (track ? track.name : "VANLUC MUSIC");
+          if (miniSubtitle) miniSubtitle.textContent = (externalTrack || track) ? (playerAudio.paused ? "En pausa · Toca para volver" : "Reproduciendo ahora") : "Tu música continúa aquí";
         }
         updateMediaSessionMetadata();
         updateMediaSessionPosition();
@@ -2477,6 +2495,7 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 async function loadPlaylistTrack(index, autoplay) {
   if (index < 0 || index >= playlist.length) return;
 
+  externalAudiusTrack = null;
   currentTrackIndex = index;
   if (playbackMode === "shuffle" && playbackQueue[playbackQueuePosition] !== index) syncPlaybackQueue(index);
   else if (playbackMode !== "shuffle") playbackQueuePosition = index;
@@ -2530,6 +2549,7 @@ async function loadPlaylistTrack(index, autoplay) {
 }
 
       window.vanlucPlayPublishedTrack = async function (publishedTrack) {
+        externalAudiusTrack = null;
         if (!publishedTrack || !publishedTrack.storage_path) {
           playerMessage("No se encontró el archivo autorizado de esta canción.");
           return;
@@ -2863,7 +2883,7 @@ async function loadPlaylistTrack(index, autoplay) {
         updatePlayerTrackInfo();
         if ("mediaSession" in navigator && playlist[currentTrackIndex]) navigator.mediaSession.playbackState = "paused";
       });
-      playerAudio.addEventListener("ended", function () { if (stopAtTrackEnd) finishPlayerTimer(); else playNextTrack(); });
+      playerAudio.addEventListener("ended", function () { if (stopAtTrackEnd) finishPlayerTimer(); else if (externalAudiusTrack) playerMessage("Canción de Audius finalizada."); else playNextTrack(); });
       playerAudio.addEventListener("timeupdate", function () {
         document.getElementById("playerCurrentTime").textContent = playerTime(playerAudio.currentTime);
         document.getElementById("playerDuration").textContent = playerTime(playerAudio.duration);
@@ -5633,7 +5653,8 @@ async function loadPlaylistTrack(index, autoplay) {
         if(!isAudiusTrackPlayable(track)){playerMessage("Esta pista no permite reproducción completa desde Audius.");return;}
         const audio=document.getElementById("vanlucAudio");
         const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
-        const artwork=track.artwork&&(track.artwork._480x480||track.artwork._1000x1000||track.artwork._150x150);
+        const artwork=track.artwork&&(track.artwork._480x480||track.artwork._1000x1000||track.artwork._150x150||track.artwork["480x480"]||track.artwork["150x150"]);
+        externalAudiusTrack={title:track.title||"Canción Audius",artist:artist,duration:track.duration,artwork:artwork||""};
         audio.pause();
         audio.src=activeAudiusApiBase+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME);
         audio.load();
