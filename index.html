@@ -5245,7 +5245,7 @@ async function loadPlaylistTrack(index, autoplay) {
           if (!rows.length) { discoverPublicTracks=[]; renderHomeRadar(); renderDiscoverResults(); return; }
           const ids=rows.map(x=>x.storage_track_id), owners=Array.from(new Set(rows.map(x=>x.artist_id)));
           const pair=await Promise.all([
-            supabaseClient.from("vanluc_tracks").select("id,title,storage_path,mime_type,file_size,artist_name,album_name,artist_image_url").in("id",ids),
+            supabaseClient.from("vanluc_tracks").select("id,title,storage_path,mime_type,file_size,album_name,artist_image_url").in("id",ids),
             supabaseClient.from("artist_profiles").select("user_id,artist_name").in("user_id",owners)
           ]);
           if(pair[0].error) throw pair[0].error;
