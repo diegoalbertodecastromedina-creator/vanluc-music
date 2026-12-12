@@ -1542,6 +1542,9 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         <div class="discover-section-heading"><div><span>PARA TU FRECUENCIA</span><h2>Música latina nueva</h2></div><div class="home-feed-actions"><small id="homeNewReleaseCount" class="discover-source-note">Buscando lanzamientos…</small><button type="button" class="home-add-button" data-home-more="music" aria-label="Buscar más canciones">＋</button></div></div>
         <div id="homeNewReleaseTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando novedades latinas…</div></div>
       </section>
+      <div id="homeGenreShelves" aria-label="Música por géneros">
+        <div class="section home-feed-panel"><div class="discover-loading">Preparando música por géneros…</div></div>
+      </div>
       <section class="section home-radar-panel home-feed-panel" aria-label="Podcasts de interés">
         <div class="discover-section-heading"><div><span>ESCUCHA Y DESCUBRE</span><h2>Podcasts</h2></div><div class="home-feed-actions"><small id="homePodcastCount" class="discover-source-note">Cargando episodios…</small></div></div>
         <div id="homePodcastTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando podcasts en español…</div></div>
@@ -3028,7 +3031,7 @@ async function loadPlaylistTrack(index, autoplay) {
           loadDiscoverHub(false);
           loadVanlucPlaylists();
         }
-        if (sectionId === "homeSection") { loadAuthorizedPublicCatalog(); loadAudiusNewReleases(); loadAudiusTrending(); loadHomeEditorialFeeds(); }
+        if (sectionId === "homeSection") { loadAuthorizedPublicCatalog(); loadAudiusNewReleases(); loadAudiusTrending(); loadHomeEditorialFeeds(); loadHomeGenreShelves(false); }
         const miniDock = document.getElementById("miniPlayerDock");
         if (miniDock) miniDock.classList.add("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -5998,6 +6001,67 @@ async function loadPlaylistTrack(index, autoplay) {
         if(kind==="music"){showSection("discoverSection");const search=document.getElementById("searchInput");if(search){search.placeholder="Busca más canciones o artistas…";search.focus();}}
         else{const term=window.prompt(kind==="podcast"?"¿Qué podcast quieres buscar?":"¿Qué audiolibro quieres buscar?");if(term&&term.trim()){if(kind==="podcast"){fetch("https://itunes.apple.com/search?term="+encodeURIComponent(term.trim())+"&entity=podcast&limit=12&country=CO").then(r=>r.json()).then(data=>Promise.all((data.results||[]).filter(x=>x.feedUrl).map(x=>fetchRssAudioItems(x.feedUrl).catch(()=>[]))).then(lists=>renderExternalAudioLane("homePodcastTracks","homePodcastCount",lists.flat(),"PODCAST"))).catch(()=>playerMessage("No se pudo completar la búsqueda."));}else playerMessage("Los audiolibros se buscan en el catálogo de grabaciones completas de dominio público.");}}
       }));
+      const homeGenreDefinitions = [
+        {name:"Vallenato",query:"vallenato colombiano"},
+        {name:"Reguetón",query:"reggaeton latino"},
+        {name:"Merengue",query:"merengue"},
+        {name:"Champeta",query:"champeta colombiana"},
+        {name:"Salsa",query:"salsa latina"},
+        {name:"Cumbia",query:"cumbia"},
+        {name:"Ranchera",query:"ranchera mexicana"},
+        {name:"Música popular",query:"musica popular colombiana"},
+        {name:"Bachata",query:"bachata"},
+        {name:"Rock",query:"rock en español"}
+      ];
+      let homeGenreShelvesLoaded = false;
+      async function loadHomeGenreShelves(force) {
+        const root=document.getElementById("homeGenreShelves");
+        if(!root||homeGenreShelvesLoaded&&!force)return;
+        root.textContent="";
+        homeGenreDefinitions.forEach(genre=>{
+          const section=discoverElement("section","section home-radar-panel home-feed-panel");
+          section.appendChild(discoverElement("div","discover-section-heading",""));
+          const heading=section.querySelector(".discover-section-heading");
+          const titleWrap=discoverElement("div","");
+          titleWrap.append(discoverElement("span","","EXPLORA POR SONIDO"),discoverElement("h2","",genre.name));
+          const count=discoverElement("small","discover-source-note","CARGANDO…");
+          heading.append(titleWrap,count);
+          const lane=discoverElement("div","home-horizontal-lane");
+          lane.id="homeGenre_"+genre.name.toLowerCase().replace(/[^a-z0-9]+/g,"_");
+          lane.appendChild(discoverElement("div","discover-loading","Buscando canciones completas…"));
+          section.appendChild(heading);section.appendChild(lane);root.appendChild(section);
+        });
+        const results=await Promise.allSettled(homeGenreDefinitions.map(genre=>searchAudiusTracks(genre.query,0,18)));
+        results.forEach((result,index)=>{
+          const genre=homeGenreDefinitions[index];
+          const lane=document.getElementById("homeGenre_"+genre.name.toLowerCase().replace(/[^a-z0-9]+/g,"_"));
+          if(!lane)return;
+          lane.textContent="";
+          const tracks=result.status==="fulfilled"?uniqueAudiusTracks(result.value).slice(0,12):[];
+          const section=lane.parentElement;
+          const count=section&&section.querySelector(".discover-section-heading small");
+          if(count)count.textContent=tracks.length+" CANCIONES";
+          if(!tracks.length){
+            lane.appendChild(discoverElement("div","discover-empty","No hay canciones completas disponibles en este género ahora mismo."));
+            return;
+          }
+          tracks.forEach(track=>{
+            const card=discoverElement("button","discover-item");card.type="button";
+            const art=discoverElement("span","discover-item-art","♫");
+            const artwork=track.artwork&&(track.artwork["480x480"]||track.artwork["150x150"]);
+            setDiscoverArtwork(art,artwork);
+            const copy=discoverElement("span","discover-item-copy");
+            const artist=track.user&&(track.user.name||track.user.handle)||"Artista independiente";
+            copy.append(discoverElement("strong","",track.title||"Canción"),discoverElement("small","",artist+" · "+formatMusicDuration(track.duration)+" · COMPLETA"));
+            card.append(art,copy);
+            card.addEventListener("click",()=>window.vanlucPlayAudiusTrack(track));
+            lane.appendChild(card);
+          });
+          activateHomeLane(lane);
+        });
+        homeGenreShelvesLoaded=true;
+      }
+
       function renderHomeRadar(message) {
         const box=document.getElementById("homeRadarTracks"), count=document.getElementById("homeRadarCount");
         const releaseBox=document.getElementById("homeNewReleaseTracks"), releaseCount=document.getElementById("homeNewReleaseCount");
