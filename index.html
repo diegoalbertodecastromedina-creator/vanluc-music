@@ -5025,19 +5025,19 @@ async function loadPlaylistTrack(index, autoplay) {
         { name: "Jean Carlos Centeno", era: "Romántico" },
         { name: "Kaleth Morales", era: "Nueva ola" },
         { name: "Martín Elías", era: "Nueva ola" },
-        { name: "Silvestre Dangond", era: "Contemporáneo" },
-        { name: "Peter Manjarrés", era: "Contemporáneo" },
-        { name: "Jorge Celedón", era: "Contemporáneo" },
-        { name: "Felipe Peláez", era: "Contemporáneo" },
-        { name: "Luifer Cuello", era: "Contemporáneo" },
-        { name: "Elder Dayán Díaz", era: "Contemporáneo" },
-        { name: "Ana del Castillo", era: "Contemporáneo" },
-        { name: "Diego Daza", era: "Contemporáneo" },
-        { name: "Mono Zabaleta", era: "Contemporáneo" },
-        { name: "Rafa Pérez", era: "Contemporáneo" },
-        { name: "Churo Díaz", era: "Contemporáneo" },
-        { name: "Los K Morales", era: "Contemporáneo" },
-        { name: "Kvrass", era: "Contemporáneo" }
+        { name: "Silvestre Dangond", era: "Nueva Ola y actuales" },
+        { name: "Peter Manjarrés", era: "Nueva Ola y actuales" },
+        { name: "Jorge Celedón", era: "Nueva Ola y actuales" },
+        { name: "Felipe Peláez", era: "Nueva Ola y actuales" },
+        { name: "Luifer Cuello", era: "Nueva Ola y actuales" },
+        { name: "Elder Dayán Díaz", era: "Nueva Ola y actuales" },
+        { name: "Ana del Castillo", era: "Nueva Ola y actuales" },
+        { name: "Diego Daza", era: "Nueva Ola y actuales" },
+        { name: "Mono Zabaleta", era: "Nueva Ola y actuales" },
+        { name: "Rafa Pérez", era: "Nueva Ola y actuales" },
+        { name: "Churo Díaz", era: "Nueva Ola y actuales" },
+        { name: "Los K Morales", era: "Nueva Ola y actuales" },
+        { name: "Kvrass", era: "Nueva Ola y actuales" }
       ];
       let audiusGenreOffset = 0;
       let audiusActiveGenre = "";
@@ -5409,6 +5409,58 @@ async function loadPlaylistTrack(index, autoplay) {
         });
       }
 
+      async function loadVallenatoArtistRepertoire(artist){
+        const result=document.getElementById("discoverResults");if(!result)return;
+        result.textContent="";
+        const panel=discoverElement("section","discover-group");
+        const heading=discoverElement("h3","discover-group-title",artist.name);
+        heading.appendChild(discoverElement("small","","REPERTORIO DOCUMENTADO"));
+        panel.appendChild(heading);
+        panel.appendChild(discoverElement("p","discover-source-note","Consultando canciones y álbumes disponibles en el catálogo musical…"));
+        result.appendChild(panel);
+        const back=discoverElement("button","vanluc-secondary-button","VOLVER A LOS ARTISTAS");back.type="button";
+        back.addEventListener("click",()=>renderDiscoverResults());result.appendChild(back);
+        try{
+          const url="https://itunes.apple.com/search?term="+encodeURIComponent(artist.name)+"&entity=song&attribute=artistTerm&limit=50&country=co";
+          const response=await fetch(url);if(!response.ok)throw new Error("Catálogo no disponible");
+          const payload=await response.json();
+          const tracks=(payload.results||[]).filter(item=>item.trackName&&item.artistName&&item.collectionName);
+          panel.textContent="";
+          panel.appendChild(heading);
+          if(!tracks.length){
+            panel.appendChild(discoverElement("div","discover-empty","No encontramos canciones catalogadas para este artista en este momento."));
+          }else{
+            const groups=new Map();
+            tracks.forEach(track=>{const key=track.collectionId||track.collectionName;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(track);});
+            for(const albumTracks of groups.values()){
+              const first=albumTracks[0];
+              const album=discoverElement("section","discover-group");
+              const albumHeading=discoverElement("h4","discover-group-title",first.collectionName);
+              const year=first.releaseDate?String(first.releaseDate).slice(0,4):"Año no indicado";
+              albumHeading.appendChild(discoverElement("small","",year+" · "+albumTracks.length+" resultado(s)"));
+              album.appendChild(albumHeading);
+              albumTracks.forEach(track=>{
+                const row=discoverElement("button","discover-item");row.type="button";
+                const art=discoverElement("span","discover-item-art","♫");
+                const image=track.artworkUrl100||"";
+                if(image)setDiscoverArtwork(art,image);
+                const copy=discoverElement("span","discover-item-copy");
+                copy.append(discoverElement("strong","",track.trackName),discoverElement("small","",track.artistName+" · "+(track.trackTimeMillis?formatMusicDuration(track.trackTimeMillis/1000):"Duración no indicada")));
+                row.append(art,copy);
+                row.addEventListener("click",()=>{if(track.trackViewUrl)window.open(track.trackViewUrl,"_blank","noopener");});
+                album.appendChild(row);
+              });
+              panel.appendChild(album);
+            }
+          }
+          panel.appendChild(discoverElement("p","discover-source-note","Consulta discográfica externa. Tocar una canción abre su ficha en Apple Music; no inicia automáticamente la reproducción dentro de VANLUC ni confirma una licencia para nuestro catálogo."));
+        }catch(error){
+          console.warn("No se pudo consultar el repertorio de "+artist.name,error);
+          panel.textContent="";panel.appendChild(heading);
+          panel.appendChild(discoverElement("div","discover-empty","No se pudo consultar el repertorio ahora. Intenta nuevamente más tarde."));
+        }
+      }
+
       function renderDiscoverResults() {
         const result = document.getElementById("discoverResults");
         if (!result) return;
@@ -5589,19 +5641,27 @@ async function loadPlaylistTrack(index, autoplay) {
           result.appendChild(audiusGroup);
           if(audiusActiveGenre==="Vallenato"){
             const artistsGroup=discoverElement("section","discover-group");
-            const artistsHeading=discoverElement("h3","discover-group-title","DIRECTORIO VALLENATO");
+            const artistsHeading=discoverElement("h3","discover-group-title","REPERTORIOS VALLENATOS");
             artistsHeading.appendChild(discoverElement("small","",VANLUC_VALLENATO_ARTISTS.length+" artistas y agrupaciones"));
             artistsGroup.appendChild(artistsHeading);
-            const artistGrid=discoverElement("div","discover-card-grid");
-            VANLUC_VALLENATO_ARTISTS.forEach(artist=>{
-              const card=discoverElement("div","discover-item");
-              const art=discoverElement("span","discover-item-art","✦");
-              const copy=discoverElement("span","discover-item-copy");
-              copy.append(discoverElement("strong","",artist.name),discoverElement("small","",artist.era));
-              card.append(art,copy);artistGrid.appendChild(card);
+            ["Juglares y raíces","Clásicos","Romántico","Nueva Ola","Nueva Ola y actuales"].forEach(era=>{
+              const members=VANLUC_VALLENATO_ARTISTS.filter(artist=>artist.era===era);
+              if(!members.length)return;
+              const eraTitle=discoverElement("h4","discover-group-title",era.toLocaleUpperCase());
+              artistsGroup.appendChild(eraTitle);
+              const artistGrid=discoverElement("div","discover-card-grid");
+              members.forEach(artist=>{
+                const card=discoverElement("button","discover-item");card.type="button";
+                const art=discoverElement("span","discover-item-art","♫");
+                const copy=discoverElement("span","discover-item-copy");
+                copy.append(discoverElement("strong","",artist.name),discoverElement("small","","VER REPERTORIO · ÁLBUMES Y CANCIONES"));
+                card.append(art,copy);
+                card.addEventListener("click",()=>loadVallenatoArtistRepertoire(artist));
+                artistGrid.appendChild(card);
+              });
+              artistsGroup.appendChild(artistGrid);
             });
-            artistsGroup.appendChild(artistGrid);
-            artistsGroup.appendChild(discoverElement("p","discover-source-note","Directorio de referencia basado en catálogos especializados y programación cultural. La inclusión identifica al artista, no significa que sus canciones estén disponibles o licenciadas para reproducirse. Cada grabación se incorporará solo al confirmar título, intérprete, versión y permiso de reproducción."));
+            artistsGroup.appendChild(discoverElement("p","discover-source-note","Los repertorios se consultan por artista en el catálogo musical de Apple. Los resultados disponibles pueden variar por país y no equivalen necesariamente a la discografía completa. La ficha distingue los datos discográficos de la disponibilidad de reproducción en VANLUC."));
             result.appendChild(artistsGroup);
             const more=discoverElement("button","vanluc-secondary-button","CARGAR MÁS CANCIONES");more.id="vallenatoLoadMore";more.type="button";more.addEventListener("click",loadMoreVallenatoTracks);result.appendChild(more);
           }
