@@ -6086,6 +6086,7 @@ async function loadPlaylistTrack(index, autoplay) {
         try{
           const queries=["vallenato","vallenato clasico","vallenato romántico","vallenato colombiano","vallenato nueva ola"];
           const results=await Promise.allSettled(queries.map(query=>searchAudiusTracks(query,homeVallenatoMoreState.offset,18)));
+          if(results.every(item=>item.status==="rejected"))throw new Error("Ninguna búsqueda de vallenato respondió.");
           const batch=results.filter(item=>item.status==="fulfilled").flatMap(item=>item.value);
           const fresh=uniqueAudiusTracks(batch).filter(track=>!homeVallenatoMoreState.seen.has(String(track.id)));
           fresh.forEach(track=>homeVallenatoMoreState.seen.add(String(track.id)));
