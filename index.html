@@ -1192,11 +1192,12 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #vanlucRoomSettings .vl-wall-choice{padding:13px 8px;border:1px solid #34516d;border-radius:11px;background:linear-gradient(145deg,#10243b,#091421);color:#dcefff;font-weight:800;font-size:12px}
 #vanlucRoomSettings .vl-wall-choice.selected{border-color:#ffd500;color:#ffd500;box-shadow:inset 0 0 18px #ffd50016,0 0 0 1px #ffd50055}
 
-/* Visor ampliado para las fotos de contactos */
-.chat-peer-avatar,.chat-avatar img{cursor:zoom-in}
+/* Visor ampliado para fotos y letras de perfil */
+#profilePhotoPreview,.chat-peer-avatar,.chat-avatar{cursor:zoom-in}
 .vanluc-photo-viewer{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.92);backdrop-filter:blur(12px)}
 .vanluc-photo-viewer.open{display:flex}
 .vanluc-photo-viewer img{display:block;max-width:min(92vw,680px);max-height:82vh;width:auto;height:auto;object-fit:contain;border-radius:18px;border:2px solid #ffd500;box-shadow:0 0 28px #087bff88,0 0 55px #ffd50022}
+.vanluc-photo-viewer-letter{width:min(72vw,340px);height:min(72vw,340px);display:grid;place-items:center;border-radius:50%;border:3px solid #ffd500;background:radial-gradient(circle at 30% 25%,#173d68,#07111d 72%);color:#ffe500;font-size:clamp(120px,38vw,250px);font-weight:1000;line-height:1;box-shadow:0 0 35px #087bff99,0 0 70px #ffd50033}
 .vanluc-photo-viewer-close{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:44px;height:44px;border:1px solid #43c8ff;border-radius:50%;background:#101a2b;color:#fff;font-size:28px;line-height:1}
 
 .chat-avatar-photo{display:block;width:100%;height:100%;border-radius:50%;object-fit:cover;cursor:zoom-in}
@@ -5159,7 +5160,7 @@ async function loadPlaylistTrack(index, autoplay) {
 
 
       
-      /* Al tocar la foto de un contacto, abrirla en grande. */
+      /* Ampliar la foto propia, las fotos de contactos y sus iniciales. */
       (function setupContactPhotoViewer(){
         let viewer=document.querySelector(".vanluc-photo-viewer");
         if(!viewer){
@@ -5167,24 +5168,43 @@ async function loadPlaylistTrack(index, autoplay) {
           viewer.className="vanluc-photo-viewer";
           viewer.setAttribute("role","dialog");
           viewer.setAttribute("aria-modal","true");
-          viewer.setAttribute("aria-label","Foto ampliada del contacto");
+          viewer.setAttribute("aria-label","Foto o inicial ampliada");
           const image=document.createElement("img");
-          image.alt="Foto ampliada del contacto";
+          image.alt="Foto ampliada";
+          image.hidden=true;
+          const letter=document.createElement("div");
+          letter.className="vanluc-photo-viewer-letter";
+          letter.hidden=true;
           const close=document.createElement("button");
           close.type="button";close.className="vanluc-photo-viewer-close";
-          close.setAttribute("aria-label","Cerrar foto");close.textContent="×";
-          viewer.append(image,close);document.body.appendChild(viewer);
-          const closeViewer=function(){viewer.classList.remove("open");image.removeAttribute("src");document.body.style.overflow="";};
-          close.addEventListener("click",closeViewer);
-          viewer.addEventListener("click",function(event){if(event.target===viewer)closeViewer();});
-          document.addEventListener("keydown",function(event){if(event.key==="Escape"&&viewer.classList.contains("open"))closeViewer();});
+          close.setAttribute("aria-label","Cerrar");close.textContent="×";
+          viewer.append(image,letter,close);document.body.appendChild(viewer);
         }
+        const image=viewer.querySelector("img");
+        const letter=viewer.querySelector(".vanluc-photo-viewer-letter");
+        const closeViewer=function(){
+          viewer.classList.remove("open");image.removeAttribute("src");
+          image.hidden=true;letter.hidden=true;letter.textContent="";
+          document.body.style.overflow="";
+        };
+        viewer.querySelector(".vanluc-photo-viewer-close").addEventListener("click",closeViewer);
+        viewer.addEventListener("click",function(event){if(event.target===viewer)closeViewer();});
+        document.addEventListener("keydown",function(event){if(event.key==="Escape"&&viewer.classList.contains("open"))closeViewer();});
         document.addEventListener("click",function(event){
-          const photo=event.target.closest("#chatPeerAvatar,.chat-avatar img");
-          if(!photo||photo.hidden||!photo.src)return;
-          event.preventDefault();event.stopPropagation();
-          const large=viewer.querySelector("img");
-          large.src=photo.src;large.alt=photo.alt||"Foto del contacto";
+          const target=event.target.closest("#profilePhotoPreview,#profilePhotoFallback,#chatPeerAvatar,#chatPeerAvatarFallback,.chat-avatar img,.chat-avatar");
+          if(!target)return;
+          if(target.hidden||target.style.display==="none")return;
+          const photo=target.matches("img")?target:target.querySelector("img");
+          const source=photo&&photo.getAttribute("src");
+          event.preventDefault();event.stopPropagation();event.stopImmediatePropagation();
+          if(source){
+            image.src=photo.src;image.alt=photo.alt||"Foto ampliada";
+            image.hidden=false;letter.hidden=true;
+          }else{
+            const initial=(target.textContent||"V").trim().charAt(0).toUpperCase()||"V";
+            image.hidden=true;image.removeAttribute("src");
+            letter.textContent=initial;letter.hidden=false;
+          }
           viewer.classList.add("open");document.body.style.overflow="hidden";
         },true);
       })();
