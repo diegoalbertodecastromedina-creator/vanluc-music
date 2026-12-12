@@ -1333,11 +1333,8 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #playerSection .player-background-picker{position:relative;z-index:12}
 #playerSection .player-background-picker button{pointer-events:auto;touch-action:manipulation}
 
-/* Reproductor sin tarjeta de portada: marca VANLUC como marca de agua sobre el fondo */
+/* Reproductor: conservar la carátula y el fondo sin marca de agua superpuesta */
 #playerSection .music-player{position:relative;isolation:isolate;overflow:hidden}
-#playerSection #playerCoverWrap{display:none!important}
-#playerSection .music-player::before{content:"VANLUC";position:absolute;z-index:0;left:50%;top:48%;transform:translate(-50%,-50%);width:100%;text-align:center;font-size:clamp(64px,19vw,150px);font-weight:1000;letter-spacing:.12em;line-height:1;color:rgba(220,235,255,.075);white-space:nowrap;pointer-events:none;text-shadow:0 0 36px rgba(0,123,255,.08)}
-#playerSection .music-player::after{content:"MUSIC";position:absolute;z-index:0;left:50%;top:calc(48% + clamp(38px,9vw,76px));transform:translateX(-50%);font-size:clamp(11px,3vw,18px);font-weight:800;letter-spacing:.9em;padding-left:.9em;color:rgba(255,229,0,.12);pointer-events:none}
 #playerSection .music-player>*{position:relative;z-index:1}
 #playerSection .music-player>.player-background-picker{z-index:12}
 
