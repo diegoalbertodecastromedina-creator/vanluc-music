@@ -3508,7 +3508,7 @@ async function loadPlaylistTrack(index, autoplay) {
             if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
               throw new Error("Este navegador no admite notificaciones push. Actualiza Chrome.");
             }
-            const registration = await navigator.serviceWorker.register("./sw.js", { scope: "./" });
+            const registration = await navigator.serviceWorker.register("./service-worker.js", { scope: "./" });
             await navigator.serviceWorker.ready;
             chatUpdateNotificationStatus("Permiso concedido y receptor de notificaciones instalado. Estamos conectando los avisos de llamadas.");
             if (chatEnableNotifications) chatEnableNotifications.textContent = "NOTIFICACIONES ACTIVADAS";
