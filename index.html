@@ -1455,6 +1455,35 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
   #playerSection .playback-mode-buttons{gap:7px!important}
 }
 
+
+/* Selector de ambientes: mismo lenguaje visual eléctrico de los controles inferiores */
+#playerSection .player-background-picker{
+  display:flex;align-items:center;justify-content:center;gap:12px;
+  margin:8px auto 14px;position:relative;z-index:12;
+}
+#playerSection .player-background-picker button{
+  position:relative;isolation:isolate;overflow:hidden;
+  flex:0 0 54px;width:54px;height:54px;min-width:54px;min-height:54px;
+  display:inline-flex;align-items:center;justify-content:center;padding:0;
+  border:1px solid #1688ff;border-radius:50%;
+  background:radial-gradient(circle at 32% 25%,#1c3553,#09111f 72%);
+  color:#eaf6ff;font-size:25px;line-height:1;cursor:pointer;
+  box-shadow:0 0 12px #087bff35,inset 0 0 12px #087bff18;
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;
+}
+#playerSection .player-background-picker button:active{transform:scale(.88);background:#102747;box-shadow:0 0 0 3px #087bff25,0 0 22px #087bffb0}
+#playerSection .player-background-picker button.active{
+  border:2px solid #ffe500;color:#ffe500;
+  background:radial-gradient(circle at 35% 25%,#45400b,#101522 72%);
+  box-shadow:0 0 10px #ffe500a0,0 0 24px #087bff95,inset 0 0 15px #ffe50025;
+}
+#playerSection .player-background-picker button:focus-visible{outline:none;box-shadow:0 0 0 3px #43c8ff65,0 0 18px #087bff88}
+@media(max-width:430px){
+  #playerSection .player-background-picker{gap:10px}
+  #playerSection .player-background-picker button{flex-basis:49px;width:49px;height:49px;min-width:49px;min-height:49px;font-size:23px}
+}
+
 </style>
 </head>
 
@@ -1511,7 +1540,6 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         <h2>REPRODUCTOR VANLUC</h2>
         <div class="music-player">
           <div class="player-background-picker" id="playerBackgroundPicker" aria-label="Fondos del reproductor">
-            <span>FONDO</span>
             <button type="button" data-player-bg="aurora" class="active" aria-label="Fondo aurora" title="Aurora">✦</button>
             <button type="button" data-player-bg="night" aria-label="Fondo noche" title="Noche">◉</button>
             <button type="button" data-player-bg="city" aria-label="Fondo ciudad" title="Ciudad">▦</button>
