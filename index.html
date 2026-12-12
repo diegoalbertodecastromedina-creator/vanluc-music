@@ -6195,20 +6195,30 @@ async function loadPlaylistTrack(index, autoplay) {
       });
 
       if (supabaseClient) {
+        // Evita que pageshow y visibilitychange recarguen la sesión al mismo tiempo.
+        let vanlucSessionRestorePromise = null;
         async function restoreVanlucSession() {
+          if (vanlucSessionRestorePromise) return vanlucSessionRestorePromise;
+          vanlucSessionRestorePromise = (async function () {
+            try {
+              const result = await supabaseClient.auth.getSession();
+              if (result.error) throw result.error;
+              const session = result.data.session;
+              currentSession = session || null;
+              if (!session) return;
+              chatStartNotificationListener();
+              vanlucStartCallSignalListener();
+              await updateProfileView(session);
+              await loadCloudLibrary(session);
+              await loadCloudVideoLibrary(session);
+            } catch (error) {
+              console.warn("No se pudo recuperar la sesión:", error);
+            }
+          })();
           try {
-            const result = await supabaseClient.auth.getSession();
-            if (result.error) throw result.error;
-            const session = result.data.session;
-            currentSession = session || null;
-            if (!session) return;
-            chatStartNotificationListener();
-            vanlucStartCallSignalListener();
-            await updateProfileView(session);
-            await loadCloudLibrary(session);
-            await loadCloudVideoLibrary(session);
-          } catch (error) {
-            console.warn("No se pudo recuperar la sesión:", error);
+            await vanlucSessionRestorePromise;
+          } finally {
+            vanlucSessionRestorePromise = null;
           }
         }
 
