@@ -3006,6 +3006,28 @@ async function loadPlaylistTrack(index, autoplay) {
         setMessage(authMessage, "");
       }
 
+      // Mantiene en memoria los estantes de Inicio y evita repetir búsquedas al navegar.
+      let vanlucHomeFeedsPromise = null;
+      let vanlucHomeFeedsLoadedAt = 0;
+      async function loadHomeFeeds(force) {
+        const cacheDuration = 3 * 60 * 1000;
+        if (vanlucHomeFeedsPromise) return vanlucHomeFeedsPromise;
+        if (!force && vanlucHomeFeedsLoadedAt && Date.now() - vanlucHomeFeedsLoadedAt < cacheDuration) return;
+        vanlucHomeFeedsPromise = Promise.allSettled([
+          loadAuthorizedPublicCatalog(),
+          loadAudiusNewReleases(),
+          loadAudiusTrending(),
+          loadHomeEditorialFeeds(),
+          loadHomeGenreShelves(false)
+        ]);
+        try {
+          await vanlucHomeFeedsPromise;
+          vanlucHomeFeedsLoadedAt = Date.now();
+        } finally {
+          vanlucHomeFeedsPromise = null;
+        }
+      }
+
       function showSection(sectionId) {
         const sections = [
           "homeSection",
@@ -3031,7 +3053,7 @@ async function loadPlaylistTrack(index, autoplay) {
           loadDiscoverHub(false);
           loadVanlucPlaylists();
         }
-        if (sectionId === "homeSection") { loadAuthorizedPublicCatalog(); loadAudiusNewReleases(); loadAudiusTrending(); loadHomeEditorialFeeds(); loadHomeGenreShelves(false); }
+        if (sectionId === "homeSection") loadHomeFeeds(false);
         const miniDock = document.getElementById("miniPlayerDock");
         if (miniDock) miniDock.classList.add("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
