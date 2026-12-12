@@ -5414,52 +5414,72 @@ async function loadPlaylistTrack(index, autoplay) {
         result.textContent="";
         const panel=discoverElement("section","discover-group");
         const heading=discoverElement("h3","discover-group-title",artist.name);
-        heading.appendChild(discoverElement("small","","REPERTORIO DOCUMENTADO"));
+        heading.appendChild(discoverElement("small","","DISCOGRAFÍA Y REPERTORIO"));
         panel.appendChild(heading);
-        panel.appendChild(discoverElement("p","discover-source-note","Consultando canciones y álbumes disponibles en el catálogo musical…"));
-        result.appendChild(panel);
+        const status=discoverElement("p","discover-source-note","Buscando el registro del artista y recopilando sus lanzamientos…");
+        panel.appendChild(status);result.appendChild(panel);
         const back=discoverElement("button","vanluc-secondary-button","VOLVER A LOS ARTISTAS");back.type="button";
         back.addEventListener("click",()=>renderDiscoverResults());result.appendChild(back);
         try{
-          const url="https://itunes.apple.com/search?term="+encodeURIComponent(artist.name)+"&entity=song&attribute=artistTerm&limit=50&country=co";
-          const response=await fetch(url);if(!response.ok)throw new Error("Catálogo no disponible");
-          const payload=await response.json();
-          const tracks=(payload.results||[]).filter(item=>item.trackName&&item.artistName&&item.collectionName);
-          panel.textContent="";
-          panel.appendChild(heading);
-          if(!tracks.length){
-            panel.appendChild(discoverElement("div","discover-empty","No encontramos canciones catalogadas para este artista en este momento."));
-          }else{
-            const groups=new Map();
-            tracks.forEach(track=>{const key=track.collectionId||track.collectionName;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(track);});
-            for(const albumTracks of groups.values()){
-              const first=albumTracks[0];
-              const album=discoverElement("section","discover-group");
-              const albumHeading=discoverElement("h4","discover-group-title",first.collectionName);
-              const year=first.releaseDate?String(first.releaseDate).slice(0,4):"Año no indicado";
-              albumHeading.appendChild(discoverElement("small","",year+" · "+albumTracks.length+" resultado(s)"));
-              album.appendChild(albumHeading);
-              albumTracks.forEach(track=>{
-                const row=discoverElement("button","discover-item");row.type="button";
-                const art=discoverElement("span","discover-item-art","♫");
-                const image=track.artworkUrl100||"";
-                if(image)setDiscoverArtwork(art,image);
-                const copy=discoverElement("span","discover-item-copy");
-                copy.append(discoverElement("strong","",track.trackName),discoverElement("small","",track.artistName+" · "+(track.trackTimeMillis?formatMusicDuration(track.trackTimeMillis/1000):"Duración no indicada")));
-                row.append(art,copy);
-                row.addEventListener("click",()=>{if(track.trackViewUrl)window.open(track.trackViewUrl,"_blank","noopener");});
-                album.appendChild(row);
-              });
-              panel.appendChild(album);
-            }
+          const headers={"Accept":"application/json"};
+          const searchUrl="https://musicbrainz.org/ws/2/artist/?query="+encodeURIComponent('artist:"'+artist.name+'"')+"&fmt=json&limit=10";
+          const searchResponse=await fetch(searchUrl,{headers});
+          if(!searchResponse.ok)throw new Error("No se pudo consultar el índice de artistas");
+          const searchData=await searchResponse.json();
+          const candidates=searchData.artists||[];
+          const normalized=value=>String(value||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+          const exact=candidates.find(item=>normalized(item.name)===normalized(artist.name));
+          const match=exact||candidates.find(item=>normalized(item.name).includes(normalized(artist.name))||normalized(artist.name).includes(normalized(item.name)));
+          if(!match)throw new Error("No encontramos una ficha coincidente para este artista");
+          const releases=[];let offset=0;let pages=0;
+          while(pages<30){
+            status.textContent="Recopilando lanzamientos: "+releases.length+" registros encontrados…";
+            const url="https://musicbrainz.org/ws/2/release/?artist="+encodeURIComponent(match.id)+"&fmt=json&limit=100&offset="+offset+"&inc=recordings+artist-credits+media";
+            const response=await fetch(url,{headers});
+            if(!response.ok)throw new Error("El catálogo limitó o rechazó la consulta de lanzamientos");
+            const data=await response.json();const batch=data.releases||[];
+            if(!batch.length)break;
+            releases.push(...batch);offset+=batch.length;pages++;
+            if(batch.length<100)break;
+            await new Promise(resolve=>setTimeout(resolve,1100));
           }
-          panel.appendChild(discoverElement("p","discover-source-note","Consulta discográfica externa. Tocar una canción abre su ficha en Apple Music; no inicia automáticamente la reproducción dentro de VANLUC ni confirma una licencia para nuestro catálogo."));
-        }catch(error){
-          console.warn("No se pudo consultar el repertorio de "+artist.name,error);
+          const unique=new Map();
+          releases.forEach(release=>{const key=release.id||[release.title,release.date,release.country].join("|");if(!unique.has(key))unique.set(key,release);});
+          const all=[...unique.values()].sort((a,b)=>String(a.date||"9999").localeCompare(String(b.date||"9999"))||String(a.title||"").localeCompare(String(b.title||"")));
           panel.textContent="";panel.appendChild(heading);
-          panel.appendChild(discoverElement("div","discover-empty","No se pudo consultar el repertorio ahora. Intenta nuevamente más tarde."));
+          panel.appendChild(discoverElement("p","discover-source-note",all.length+" lanzamientos registrados para "+(match.name||artist.name)+". Se muestran álbumes, sencillos y otras ediciones que constan en MusicBrainz."));
+          if(!all.length){
+            panel.appendChild(discoverElement("div","discover-empty","La ficha existe, pero no tiene lanzamientos registrados en esta fuente."));
+          }else{
+            all.forEach(release=>{
+              const album=discoverElement("section","discover-group");
+              const albumTitle=discoverElement("h4","discover-group-title",release.title||"Lanzamiento sin título");
+              albumTitle.appendChild(discoverElement("small","",(release.date||"Año no indicado")+" · "+(release.country||"País no indicado")));
+              album.appendChild(albumTitle);
+              let count=0;
+              (release.media||[]).forEach((medium,discIndex)=>{
+                if((release.media||[]).length>1)album.appendChild(discoverElement("p","discover-source-note",medium.title||("Disco "+(discIndex+1))));
+                (medium.tracks||[]).forEach((track,index)=>{
+                  count++;
+                  const row=discoverElement("div","discover-item");
+                  const art=discoverElement("span","discover-item-art",String(track.position||index+1));
+                  const copy=discoverElement("span","discover-item-copy");
+                  const recording=track.recording||{};
+                  copy.append(discoverElement("strong","",track.title||recording.title||"Pista sin título"),discoverElement("small","",recording.length?formatMusicDuration(recording.length/1000):"Duración no registrada"));
+                  row.append(art,copy);album.appendChild(row);
+                });
+              });
+              if(!count)album.appendChild(discoverElement("p","discover-source-note","Este registro no incluye la lista de canciones."));
+              panel.appendChild(album);
+            });
+          }
+          panel.appendChild(discoverElement("p","discover-source-note","Fuente: MusicBrainz, base de datos colaborativa de metadatos musicales. La consulta recorre sus páginas de resultados; no garantiza que la base contenga absolutamente todas las grabaciones históricas. Las listas muestran información discográfica, no archivos de audio ni permisos de reproducción."));
+        }catch(error){
+          console.warn("No se pudo completar la discografía de "+artist.name,error);
+          status.textContent="No se pudo completar la consulta: "+(error.message||"error de conexión")+". Intenta nuevamente más tarde.";
         }
       }
+
 
       function renderDiscoverResults() {
         const result = document.getElementById("discoverResults");
