@@ -5101,6 +5101,7 @@ async function loadPlaylistTrack(index, autoplay) {
       ];
       let audiusGenreOffset = 0;
       let audiusActiveGenre = "";
+      let audiusGenreRequestToken = 0;
       let audiusVallenatoLoading = false;
       let audiusVallenatoExhausted = false;
       let audiusSearchToken = 0;
@@ -5930,6 +5931,7 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
       async function loadAudiusGenre(genre){
+        const genreRequestToken=++audiusGenreRequestToken;
         audiusActiveGenre=genre;audiusGenreTracks=[];audiusGenreArtists=[];audiusGenreOffset=0;audiusSearchTracks=[];audiusVallenatoLoading=false;audiusVallenatoExhausted=false;
         const input=document.getElementById("searchInput");if(input)input.value="";
         document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.toggle("active",button.dataset.audiusGenre===genre));
@@ -5943,23 +5945,24 @@ async function loadPlaylistTrack(index, autoplay) {
             const results=await Promise.allSettled(queries.map(query=>searchAudiusTracks(query,0,30)));
             tracks=results.filter(item=>item.status==="fulfilled").flatMap(item=>item.value);
             const artists=await audiusRequest("/users/search?query=vallenato&limit=30&sort_method=popular").catch(error=>{console.warn("Artistas vallenatos no disponibles:",error);return [];});
-            if(audiusActiveGenre!==genre)return;
+            if(genreRequestToken!==audiusGenreRequestToken||audiusActiveGenre!==genre)return;
             audiusGenreTracks=uniqueAudiusTracks(tracks);audiusGenreArtists=uniqueAudiusArtists(artists);audiusGenreOffset=30;renderDiscoverResults();
           }else{
             const queries=getAudiusSearchQueries(genre);
             const pages=await Promise.allSettled(queries.map(term=>searchAudiusTracks(term,0,30)));
-            if(audiusActiveGenre!==genre)return;
+            if(genreRequestToken!==audiusGenreRequestToken||audiusActiveGenre!==genre)return;
             if(pages.every(item=>item.status==="rejected"))throw new Error("Ninguna variante del género respondió.");
             tracks=uniqueAudiusTracks(pages.filter(item=>item.status==="fulfilled").flatMap(item=>item.value));
             audiusGenreTracks=tracks;renderDiscoverResults();
           }
+          if(genreRequestToken!==audiusGenreRequestToken||audiusActiveGenre!==genre)return;
           if(!tracks.length){
             const current=document.getElementById("discoverResults");
             if(current)current.appendChild(discoverElement("p","discover-source-note","No encontramos canciones completas reproducibles de "+genre+" en esta fuente por ahora. Prueba otro género o vuelve más tarde."));
           }
         }catch(error){
           console.warn("No se pudo cargar el género "+genre,error);
-          if(audiusActiveGenre===genre){audiusGenreTracks=[];renderDiscoverResults();const current=document.getElementById("discoverResults");if(current)current.appendChild(discoverElement("p","discover-source-note","No se pudo buscar "+genre+" ahora. Prueba otra vez."));}
+          if(genreRequestToken===audiusGenreRequestToken&&audiusActiveGenre===genre){audiusGenreTracks=[];renderDiscoverResults();const current=document.getElementById("discoverResults");if(current)current.appendChild(discoverElement("p","discover-source-note","No se pudo buscar "+genre+" ahora. Prueba otra vez."));}
         }
       }
       window.vanlucPlayAudiusTrack=async function(track){
@@ -6289,6 +6292,7 @@ async function loadPlaylistTrack(index, autoplay) {
       discoverSearchInput.addEventListener("input", function () {
         window.clearTimeout(discoverSearchTimer);
         audiusSearchToken++;
+        audiusGenreRequestToken++;
         audiusSearchTracks=[];
         audiusActiveGenre="";
         audiusGenreTracks=[];
