@@ -5916,17 +5916,21 @@ async function loadPlaylistTrack(index, autoplay) {
       }
       window.vanlucPlayAudiusTrack=async function(track){
         if(!isAudiusTrackPlayable(track)){playerMessage("Esta pista no permite reproducción completa desde Audius.");return;}
-        const audio=document.getElementById("vanlucAudio");
+        const audio=playerAudio;
         const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
         const artwork=track.artwork&&(track.artwork._480x480||track.artwork._1000x1000||track.artwork._150x150||track.artwork["480x480"]||track.artwork["150x150"]);
         externalAudiusTrack={title:track.title||"Canción Audius",artist:artist,duration:track.duration,artwork:artwork||"",provider:"Audius"};
+        currentTrackIndex=-1;
+        playbackQueue=[];playbackQueuePosition=-1;
         audio.pause();
         audio.src=activeAudiusApiBase+"/tracks/"+encodeURIComponent(track.id)+"/stream?app_name="+encodeURIComponent(AUDIUS_APP_NAME);
         audio.load();
-        document.getElementById("playerTrackTitle").textContent=track.title||"Canción Audius";
-        document.getElementById("playerTrackSubtitle").textContent=artist+" · Audius · "+formatMusicDuration(track.duration);
+        document.getElementById("playerSeek").value="0";
+        document.getElementById("playerCurrentTime").textContent="0:00";
+        document.getElementById("playerDuration").textContent=formatMusicDuration(track.duration);
         setPlayerCover(artwork, {name:track.title||"Canción Audius",artist_name:artist});
         showSection("playerSection");
+        updatePlayerTrackInfo();
         playerMessage("Conectando con la reproducción completa de Audius…");
         if("mediaSession"in navigator&&"MediaMetadata"in window){
           navigator.mediaSession.metadata=new MediaMetadata({title:track.title||"Canción Audius",artist:artist,album:"Audius · VANLUC RADAR",artwork:artwork?[{src:artwork,sizes:"480x480",type:"image/jpeg"}]:[]});
