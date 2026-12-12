@@ -1484,6 +1484,21 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
   #playerSection .player-background-picker button{flex-basis:49px;width:49px;height:49px;min-width:49px;min-height:49px;font-size:23px}
 }
 
+
+/* Inicio editorial VANLUC: carruseles horizontales compactos, movimiento derecha a izquierda */
+.home-feed-panel{padding-top:20px!important;padding-bottom:20px!important;overflow:hidden}
+.home-feed-panel .discover-section-heading{margin-bottom:12px}
+.home-horizontal-lane{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:4px 2px 14px;scroll-snap-type:x mandatory;scrollbar-width:thin;scrollbar-color:#087bff #111827;direction:ltr}
+.home-horizontal-lane>.discover-item{flex:0 0 154px;width:154px;min-width:154px;scroll-snap-align:start;display:flex;flex-direction:column;align-items:stretch;text-align:left;text-decoration:none;direction:ltr}
+.home-horizontal-lane .discover-item-art{width:100%;height:auto;aspect-ratio:1/1;border-radius:12px;overflow:hidden}
+.home-horizontal-lane .discover-item-copy{padding:8px 2px;min-height:54px}
+.home-horizontal-lane .discover-item-copy strong{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-horizontal-lane .discover-item-copy small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@keyframes vanlucLaneRTL{0%{transform:translateX(0)}100%{transform:translateX(-28%)}}
+.home-horizontal-lane.auto-flow{width:max-content;max-width:none;animation:vanlucLaneRTL 48s linear infinite}
+.home-feed-panel:hover .home-horizontal-lane.auto-flow,.home-feed-panel:focus-within .home-horizontal-lane.auto-flow{animation-play-state:paused}
+@media(max-width:600px){.home-horizontal-lane>.discover-item{flex-basis:132px;width:132px;min-width:132px}.home-feed-panel{margin-left:0;margin-right:0}}
+@media(prefers-reduced-motion:reduce){.home-horizontal-lane.auto-flow{animation:none}}
 </style>
 </head>
 
@@ -1517,16 +1532,17 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         <div class="orbit-bottomline"><span>SONIDO SIN FRONTERAS</span><span>VANLUC MUSIC®</span><span>EST. 2026</span></div>
       </div>
 
-      <section class="section home-radar-panel" aria-label="Estrenos musicales">
-        <div class="discover-section-heading"><div><span>VANLUC / NUEVOS LANZAMIENTOS</span><h2>Recién salidos.</h2></div><small id="homeNewReleaseCount" class="discover-source-note">Buscando estrenos…</small></div>
-        <div id="homeNewReleaseTracks" class="discover-card-grid" aria-live="polite"><div class="discover-loading">El algoritmo está buscando canciones recién lanzadas…</div></div>
-        <p class="discover-source-note">El algoritmo detecta fechas de lanzamiento recientes, prioriza canciones completas y actualiza esta selección automáticamente.</p>
+      <section class="section home-radar-panel home-feed-panel" aria-label="Novedades musicales latinas">
+        <div class="discover-section-heading"><div><span>PARA TU FRECUENCIA</span><h2>Música latina nueva</h2></div><small id="homeNewReleaseCount" class="discover-source-note">Buscando lanzamientos…</small></div>
+        <div id="homeNewReleaseTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando novedades latinas…</div></div>
       </section>
-
-      <section class="section home-radar-panel" aria-label="Radar musical VANLUC">
-        <div class="discover-section-heading"><div><span>VANLUC / RADAR EN VIVO</span><h2>La música te encuentra.</h2></div><small id="homeRadarCount" class="discover-source-note">Preparando catálogo…</small></div>
-        <div id="homeRadarTracks" class="discover-card-grid" aria-live="polite"><div class="discover-loading">Conectando con canciones completas y autorizadas…</div></div>
-        <button class="secondary-button" type="button" data-section="discoverSection" style="margin-top:14px">EXPLORAR TODO EL RADAR ↗</button>
+      <section class="section home-radar-panel home-feed-panel" aria-label="Podcasts de interés">
+        <div class="discover-section-heading"><div><span>ESCUCHA Y DESCUBRE</span><h2>Podcasts</h2></div><small id="homePodcastCount" class="discover-source-note">Cargando recomendaciones…</small></div>
+        <div id="homePodcastTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando podcasts en español…</div></div>
+      </section>
+      <section class="section home-radar-panel home-feed-panel" aria-label="Audiolibros de interés">
+        <div class="discover-section-heading"><div><span>HISTORIAS PARA LLEVAR</span><h2>Audiolibros</h2></div><small id="homeAudiobookCount" class="discover-source-note">Cargando recomendaciones…</small></div>
+        <div id="homeAudiobookTracks" class="home-horizontal-lane" aria-live="polite"><div class="discover-loading">Buscando audiolibros en español…</div></div>
       </section>
     </section>
     <section id="playerSection" class="hidden">
@@ -5635,10 +5651,11 @@ async function loadPlaylistTrack(index, autoplay) {
       }
       async function loadAudiusNewReleases(){
         try{
-          const tracks=await audiusRequest("/tracks/search?query=music&sort_method=recent&limit=50");
-          audiusNewReleaseTracks=uniqueAudiusTracks(tracks).filter(track=>isRecentMusicRelease(track,30))
-            .sort((a,b)=>getTrackReleaseDate(b)-getTrackReleaseDate(a));
-        }catch(error){console.warn("Lanzamientos recientes Audius no disponibles:",error);audiusNewReleaseTracks=[];}
+          const queries=["vallenato","reggaeton latino","champeta colombiana","salsa","merengue","cumbia","musica popular colombiana","bachata","pop latino"];
+          const results=await Promise.allSettled(queries.map(query=>audiusRequest("/tracks/search?query="+encodeURIComponent(query)+"&sort_method=recent&limit=20")));
+          audiusNewReleaseTracks=uniqueAudiusTracks(results.filter(item=>item.status==="fulfilled").flatMap(item=>item.value))
+            .filter(track=>isRecentMusicRelease(track,30)).sort((a,b)=>getTrackReleaseDate(b)-getTrackReleaseDate(a)).slice(0,30);
+        }catch(error){console.warn("Lanzamientos latinos recientes no disponibles:",error);audiusNewReleaseTracks=[];}
         renderHomeRadar();renderDiscoverResults();
       }
       async function loadAudiusTrending(){
@@ -5787,6 +5804,19 @@ async function loadPlaylistTrack(index, autoplay) {
           seen.add(String(track.id)); return true;
         });
       }
+      function renderExternalAudioLane(containerId,countId,items,type){
+        const lane=document.getElementById(containerId),count=document.getElementById(countId);if(!lane)return;lane.textContent="";
+        if(count)count.textContent=items.length+" RECOMENDACIONES";
+        if(!items.length){lane.appendChild(discoverElement("div","discover-empty","No encontramos recomendaciones disponibles ahora."));return;}
+        items.forEach(item=>{const card=discoverElement("a","discover-item home-media-card");card.href=item.collectionViewUrl||item.trackViewUrl||item.artistViewUrl||"#";card.target="_blank";card.rel="noopener noreferrer";
+          const art=discoverElement("span","discover-item-art","♫");setDiscoverArtwork(art,item.artworkUrl100||item.artworkUrl600||item.artwork||"");
+          const copy=discoverElement("span","discover-item-copy");copy.append(discoverElement("strong","",item.trackName||item.collectionName||item.artistName||"Recomendado"),discoverElement("small","",[item.artistName,item.primaryGenreName].filter(Boolean).join(" · ")||type));card.append(art,copy);lane.appendChild(card);});
+      }
+      async function loadHomeEditorialFeeds(){
+        const searches=[{id:"homePodcastTracks",count:"homePodcastCount",term:"podcasts música latina vallenato salsa reguetón cultura colombiana",entity:"podcast",type:"PODCAST"},{id:"homeAudiobookTracks",count:"homeAudiobookCount",term:"audiolibros español desarrollo personal historia biografías",entity:"audiobook",type:"AUDIOLIBRO"}];
+        await Promise.all(searches.map(async spec=>{try{const url="https://itunes.apple.com/search?term="+encodeURIComponent(spec.term)+"&entity="+spec.entity+"&limit=24&country=CO";const response=await fetch(url,{headers:{Accept:"application/json"},cache:"no-store"});if(!response.ok)throw new Error("Apple Search respondió "+response.status);const data=await response.json();renderExternalAudioLane(spec.id,spec.count,data.results||[],spec.type);}catch(error){console.warn("No se pudo cargar "+spec.type,error);renderExternalAudioLane(spec.id,spec.count,[],spec.type);}}));
+      }
+
       function renderHomeRadar(message) {
         const box=document.getElementById("homeRadarTracks"), count=document.getElementById("homeRadarCount");
         const releaseBox=document.getElementById("homeNewReleaseTracks"), releaseCount=document.getElementById("homeNewReleaseCount");
