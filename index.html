@@ -4481,14 +4481,23 @@ async function loadPlaylistTrack(index, autoplay) {
               const {data:members,error}=await supabaseClient.from("vanluc_room_members").select("id,user_id,role,queue_access,joined_at").eq("room_id",roomId).order("joined_at",{ascending:true});
               if(error)throw error;
               if(!members||!members.length){target.textContent="Todavía no hay participantes.";return;}
-              const ids=members.map(m=>m.user_id).filter(Boolean);let profiles=[];
-              if(ids.length){const p=await supabaseClient.from("profiles").select("user_id,display_name").in("user_id",ids);if(!p.error)profiles=p.data||[];}
+              const ids=members.map(m=>m.user_id).filter(Boolean);let profiles=[],handles=[];
+              if(ids.length){
+                const [p,h]=await Promise.all([
+                  supabaseClient.from("profiles").select("user_id,display_name").in("user_id",ids),
+                  supabaseClient.from("vanluc_handles").select("user_id,handle").in("user_id",ids)
+                ]);
+                if(!p.error)profiles=p.data||[];
+                if(!h.error)handles=h.data||[];
+              }
               const names=new Map(profiles.map(p=>[p.user_id,p.display_name]));
+              const tags=new Map(handles.map(h=>[h.user_id,h.handle]));
               target.innerHTML=members.map(m=>{
-                const host=m.role==="host"||m.user_id===room.owner_id,name=names.get(m.user_id)||("Participante · "+String(m.user_id||"").slice(0,8));
-                if(host)return '<div style="padding:13px;border:1px solid #6b5b17;border-radius:10px;margin:8px 0"><strong style="color:#ffd500">'+esc(name)+'</strong><p style="color:#d9c76b;font-size:11px">★ ANFITRIÓN · CONTROL TOTAL</p></div>';
+                const host=m.role==="host"||m.user_id===room.owner_id,name=names.get(m.user_id)||"Participante",tag=tags.get(m.user_id);
+                const identity=tag?' <small style="color:#43c8ff">@'+esc(tag)+'</small>':' <small style="color:#7895af">Identificador pendiente</small>';
+                if(host)return '<div style="padding:13px;border:1px solid #6b5b17;border-radius:10px;margin:8px 0"><strong style="color:#ffd500">'+esc(name)+'</strong>'+identity+'<p style="color:#d9c76b;font-size:11px">★ ANFITRIÓN · CONTROL TOTAL</p></div>';
                 const a=["inherit","allow","deny"].includes(m.queue_access)?m.queue_access:"inherit",allowed=a==="allow"||(a==="inherit"&&room.queue_mode==="members");
-                return '<div style="padding:13px;border:1px solid #283d57;border-radius:10px;margin:8px 0"><strong>'+esc(name)+'</strong><label style="display:block;margin-top:10px;font-size:11px" for="roomAccess_'+esc(m.id)+'">PERMISO INDIVIDUAL</label><select class="field" style="margin:5px 0 7px;padding:10px" id="roomAccess_'+esc(m.id)+'" data-member-id="'+esc(m.id)+'"><option value="inherit" '+(a==="inherit"?"selected":"")+'>Heredar regla general</option><option value="allow" '+(a==="allow"?"selected":"")+'>Permitir administrar cola</option><option value="deny" '+(a==="deny"?"selected":"")+'>Restringir administración</option></select><small style="color:'+(allowed?"#ffe16b":"#9bb2c9")+'">'+(allowed?"Puede administrar la cola":"No puede administrar la cola")+'</small></div>';
+                return '<div style="padding:13px;border:1px solid #283d57;border-radius:10px;margin:8px 0"><strong>'+esc(name)+'</strong>'+identity+'<label style="display:block;margin-top:10px;font-size:11px" for="roomAccess_'+esc(m.id)+'">PERMISO INDIVIDUAL</label><select class="field" style="margin:5px 0 7px;padding:10px" id="roomAccess_'+esc(m.id)+'" data-member-id="'+esc(m.id)+'"><option value="inherit" '+(a==="inherit"?"selected":"")+'>Heredar regla general</option><option value="allow" '+(a==="allow"?"selected":"")+'>Permitir administrar cola</option><option value="deny" '+(a==="deny"?"selected":"")+'>Restringir administración</option></select><small style="color:'+(allowed?"#ffe16b":"#9bb2c9")+'">'+(allowed?"Puede administrar la cola":"No puede administrar la cola")+'</small></div>';
               }).join("");
               target.querySelectorAll("[data-member-id]").forEach(sel=>sel.addEventListener("change",async()=>{
                 sel.disabled=true;status.textContent="Actualizando permiso...";
@@ -4515,12 +4524,26 @@ async function loadPlaylistTrack(index, autoplay) {
           if(error)throw error;
           if(!data||!data.length){list.innerHTML='<div class="card" style="color:#9bb2c9">Todavía no hay salas públicas. ¡Crea la primera!</div>';return;}
           const safe=value=>String(value||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+          const ownerIds=[...new Set(data.map(room=>room.owner_id).filter(Boolean))];
+          let ownerProfiles=[],ownerHandles=[];
+          if(ownerIds.length){
+            const [profileResult,handleResult]=await Promise.all([
+              supabaseClient.from("profiles").select("user_id,display_name").in("user_id",ownerIds),
+              supabaseClient.from("vanluc_handles").select("user_id,handle").in("user_id",ownerIds)
+            ]);
+            if(!profileResult.error)ownerProfiles=profileResult.data||[];
+            if(!handleResult.error)ownerHandles=handleResult.data||[];
+          }
+          const ownerNames=new Map(ownerProfiles.map(item=>[item.user_id,item.display_name]));
+          const ownerTags=new Map(ownerHandles.map(item=>[item.user_id,item.handle]));
           list.innerHTML=data.map(room=>{
             const isHost=!!user&&room.owner_id===user.id;
+            const hostName=ownerNames.get(room.owner_id)||"Miembro VANLUC";
+            const hostTag=ownerTags.get(room.owner_id);
             const privacy=room.visibility==="public"?"PÚBLICA":room.visibility==="friends"?"AMIGOS":"PRIVADA";
             const queueLabel=room.queue_mode==="members"?"COLA COLABORATIVA":"COLA DEL ANFITRIÓN";
             const action=isHost?'<div style="display:flex;gap:6px;flex-wrap:wrap"><button type="button" data-invite-room="'+safe(room.id)+'" class="primary-button" style="padding:9px 12px;font-size:11px">↗ INVITAR</button><button type="button" data-manage-room="'+safe(room.id)+'" class="secondary-button" style="padding:9px 12px;font-size:11px">⚙ ADMINISTRAR</button></div>':room.visibility==="public"?'<button type="button" data-join-room="'+safe(room.id)+'" class="primary-button" style="padding:9px 14px">ENTRAR</button>':'<span style="color:#9bb2c9;font-size:11px">SOLO CON INVITACIÓN</span>';
-            return '<article class="card" style="border:1px solid #24496a;background:linear-gradient(145deg,#101f30,#080d14);padding:16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="color:#ffd500">'+safe(room.name)+'</strong><span style="font-size:10px;color:#43c8ff">'+privacy+'</span></div><p style="font-size:10px;letter-spacing:1px;color:#ffd500;margin:8px 0 0">'+queueLabel+'</p><p style="color:#a9bdd2;font-size:12px">'+safe(room.description||"Sala musical VANLUC")+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><small style="color:#7895af">VANLUC PARTY</small>'+action+'</div></article>';
+            return '<article class="card" style="border:1px solid #24496a;background:linear-gradient(145deg,#101f30,#080d14);padding:16px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><strong style="color:#ffd500">'+safe(room.name)+'</strong><span style="font-size:10px;color:#43c8ff">'+privacy+'</span></div><p style="font-size:10px;letter-spacing:1px;color:#ffd500;margin:8px 0 0">'+queueLabel+'</p><p style="color:#a9bdd2;font-size:12px">'+safe(room.description||"Sala musical VANLUC")+'</p><p style="font-size:11px;color:#a9bdd2;margin:8px 0">ANFITRIÓN: '+safe(hostName)+(hostTag?' · <strong style="color:#43c8ff">@'+safe(hostTag)+'</strong>':'')+'</p><div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><small style="color:#7895af">VANLUC PARTY</small>'+action+'</div></article>';
           }).join("");
           list.querySelectorAll("[data-join-room]").forEach(button=>button.addEventListener("click",()=>vanlucJoinRoom(button.dataset.joinRoom)));
           list.querySelectorAll("[data-manage-room]").forEach(button=>button.addEventListener("click",()=>vanlucManageRoom(button.dataset.manageRoom)));
