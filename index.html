@@ -567,16 +567,18 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
  .vanluc-genre-chips button:active,.vanluc-genre-chips button.active{border-color:#ffe500;background:#182b40;color:#ffe500;box-shadow:0 0 14px #ffe50022}
  .discover-group-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px;color:#ffe500;font-size:12px;letter-spacing:1px}
  .discover-group-title small{font-size:9px;color:#8299b3;font-weight:500;letter-spacing:0}
- .discover-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
- .discover-item{min-width:0;display:flex;align-items:center;gap:11px;padding:12px;border:1px solid #223b57;border-radius:13px;background:linear-gradient(140deg,#111e2e,#090e16);color:#f4f7fc;text-align:left}
- .discover-item:active{border-color:#ffe500;transform:scale(.99)}
- .discover-item-art{width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:10px;background:radial-gradient(circle at 35% 25%,#285987,#101b2b 70%);color:#ffe500;font-size:21px}
- .discover-item-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
+ .discover-card-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+ .discover-item{min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px;border:1px solid #223b57;border-radius:13px;background:linear-gradient(145deg,#111e2e,#090e16);color:#f4f7fc;text-align:left;overflow:hidden}
+ .discover-item:active{border-color:#ffe500;transform:scale(.985)}
+ .discover-item-art{position:relative;width:100%;aspect-ratio:1/1;flex:0 0 auto;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:radial-gradient(circle at 35% 25%,#285987,#101b2b 70%);color:#ffe500;font-size:34px}
+ .discover-item-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+ .discover-item-art.has-image:after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#05080ed9)}
+ .discover-item-copy{min-width:0;display:flex;flex-direction:column;gap:5px;padding:10px 3px 4px}
  .discover-item-copy strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
  .discover-item-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8fa7c2;font-size:9px}
  .discover-loading,.discover-empty{padding:22px;border:1px dashed #294765;border-radius:14px;color:#9eb3ca;text-align:center;font-size:12px;line-height:1.6}
  .discover-footnote{margin:25px 0 8px;color:#71869f;font-size:9px;line-height:1.6}
- @media(max-width:620px){.discover-hero{min-height:270px;padding:22px 18px}.discover-hero-orbit{right:-34px;top:16%;width:145px;height:145px;font-size:68px;opacity:.55}.discover-hero p{max-width:260px}.discover-shortcuts{gap:7px}.discover-shortcuts button{min-height:106px;padding:11px 9px}.discover-shortcuts button strong{font-size:9px}.discover-shortcuts button small{font-size:8px}.discover-card-grid{grid-template-columns:1fr}.discover-item{padding:10px}}
+ @media(max-width:620px){.discover-hero{min-height:270px;padding:22px 18px}.discover-hero-orbit{right:-34px;top:16%;width:145px;height:145px;font-size:68px;opacity:.55}.discover-hero p{max-width:260px}.discover-shortcuts{gap:7px}.discover-shortcuts button{min-height:106px;padding:11px 9px}.discover-shortcuts button strong{font-size:9px}.discover-shortcuts button small{font-size:8px}.discover-card-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.discover-item{padding:7px}}
 
  .mini-player-dock{display:none!important}
 .bottom-nav{overflow-x:auto;justify-content:space-between;gap:3px;scrollbar-width:none}
@@ -5094,6 +5096,7 @@ async function loadPlaylistTrack(index, autoplay) {
             audiusMatches.slice(0,18).forEach(track=>{
               const button=discoverElement("button","discover-item");button.type="button";
               const art=discoverElement("span","discover-item-art","♫"),copy=discoverElement("span","discover-item-copy");
+              setDiscoverArtwork(art,track.artwork&&(track.artwork["480x480"]||track.artwork["150x150"]));
               const artist=track.user&&(track.user.name||track.user.handle)||"Artista Audius";
               copy.append(discoverElement("strong","",track.title||"Canción"),discoverElement("small","",artist+" · Audius · "+formatMusicDuration(track.duration)));
               button.append(art,copy);button.addEventListener("click",()=>window.vanlucPlayAudiusTrack(track));grid.appendChild(button);
@@ -5273,6 +5276,15 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
 
+      function setDiscoverArtwork(container,url){
+        if(!container||!url||typeof url!=="string")return;
+        const image=document.createElement("img");
+        image.loading="lazy";image.decoding="async";image.alt="";
+        image.src=url;
+        image.onerror=function(){image.remove();container.classList.remove("has-image");};
+        container.classList.add("has-image");container.appendChild(image);
+      }
+
       function renderHomeRadar(message) {
         const box=document.getElementById("homeRadarTracks"), count=document.getElementById("homeRadarCount");
         if(!box)return;
@@ -5286,6 +5298,8 @@ async function loadPlaylistTrack(index, autoplay) {
         combined.slice(0,10).forEach(entry=>{
           const item=entry.item,button=discoverElement("button","discover-item");button.type="button";
           const art=discoverElement("span","discover-item-art","♫"),copy=discoverElement("span","discover-item-copy");
+          const artwork=entry.type==="audius"?(item.artwork&&(item.artwork["480x480"]||item.artwork["150x150"])):item.artist_image_url;
+          setDiscoverArtwork(art,artwork);
           const artist=entry.type==="audius"?(item.user&&(item.user.name||item.user.handle)||"Artista Audius"):item.artist_name;
           copy.append(discoverElement("strong","",item.title),discoverElement("small","",artist+" · "+(entry.type==="audius"?"AUDIUS":"VANLUC")+" · CANCIÓN COMPLETA"));
           button.append(art,copy);
