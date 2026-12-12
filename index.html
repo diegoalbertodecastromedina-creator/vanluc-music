@@ -1191,6 +1191,13 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 #chatSection.chat-in-conversation .chat-messages[data-wallpaper="orbit"]:after{width:min(64%,250px);height:250px;border-radius:50%;transform:translate(-50%,-50%) rotate(-24deg);box-shadow:0 0 0 18px color-mix(in srgb,var(--vanluc-chat-accent,#ffd500) 4%,transparent),inset 0 0 32px color-mix(in srgb,var(--vanluc-chat-accent,#ffd500) 8%,transparent),0 0 50px rgba(0,132,255,.08)}
 #vanlucRoomSettings .vl-wall-choice{padding:13px 8px;border:1px solid #34516d;border-radius:11px;background:linear-gradient(145deg,#10243b,#091421);color:#dcefff;font-weight:800;font-size:12px}
 #vanlucRoomSettings .vl-wall-choice.selected{border-color:#ffd500;color:#ffd500;box-shadow:inset 0 0 18px #ffd50016,0 0 0 1px #ffd50055}
+
+/* Visor ampliado para las fotos de contactos */
+.chat-peer-avatar,.chat-avatar img{cursor:zoom-in}
+.vanluc-photo-viewer{position:fixed;inset:0;z-index:10050;display:none;align-items:center;justify-content:center;padding:22px;background:rgba(0,0,0,.92);backdrop-filter:blur(12px)}
+.vanluc-photo-viewer.open{display:flex}
+.vanluc-photo-viewer img{display:block;max-width:min(92vw,680px);max-height:82vh;width:auto;height:auto;object-fit:contain;border-radius:18px;border:2px solid #ffd500;box-shadow:0 0 28px #087bff88,0 0 55px #ffd50022}
+.vanluc-photo-viewer-close{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:44px;height:44px;border:1px solid #43c8ff;border-radius:50%;background:#101a2b;color:#fff;font-size:28px;line-height:1}
 </style>
 </head>
 
@@ -5118,7 +5125,38 @@ async function loadPlaylistTrack(index, autoplay) {
       });
 
 
-      /* Efecto eléctrico azul: respeta el contorno circular de los controles del reproductor. */
+      
+      /* Al tocar la foto de un contacto, abrirla en grande. */
+      (function setupContactPhotoViewer(){
+        let viewer=document.querySelector(".vanluc-photo-viewer");
+        if(!viewer){
+          viewer=document.createElement("div");
+          viewer.className="vanluc-photo-viewer";
+          viewer.setAttribute("role","dialog");
+          viewer.setAttribute("aria-modal","true");
+          viewer.setAttribute("aria-label","Foto ampliada del contacto");
+          const image=document.createElement("img");
+          image.alt="Foto ampliada del contacto";
+          const close=document.createElement("button");
+          close.type="button";close.className="vanluc-photo-viewer-close";
+          close.setAttribute("aria-label","Cerrar foto");close.textContent="×";
+          viewer.append(image,close);document.body.appendChild(viewer);
+          const closeViewer=function(){viewer.classList.remove("open");image.removeAttribute("src");document.body.style.overflow="";};
+          close.addEventListener("click",closeViewer);
+          viewer.addEventListener("click",function(event){if(event.target===viewer)closeViewer();});
+          document.addEventListener("keydown",function(event){if(event.key==="Escape"&&viewer.classList.contains("open"))closeViewer();});
+        }
+        document.addEventListener("click",function(event){
+          const photo=event.target.closest("#chatPeerAvatar,.chat-avatar img");
+          if(!photo||photo.hidden||!photo.src)return;
+          event.preventDefault();event.stopPropagation();
+          const large=viewer.querySelector("img");
+          large.src=photo.src;large.alt=photo.alt||"Foto del contacto";
+          viewer.classList.add("open");document.body.style.overflow="hidden";
+        },true);
+      })();
+
+/* Efecto eléctrico azul: respeta el contorno circular de los controles del reproductor. */
       document.querySelectorAll("button").forEach(function (button) {
         button.classList.add("electric-button");
       });
