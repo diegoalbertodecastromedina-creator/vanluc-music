@@ -1248,6 +1248,11 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         </div>
         <p class="home-portal-note">Cada experiencia tiene su propio espacio. Explora a tu ritmo.</p>
       </section>
+      <section class="section home-radar-panel" aria-label="Radar musical VANLUC">
+        <div class="discover-section-heading"><div><span>VANLUC / RADAR EN VIVO</span><h2>La música te encuentra.</h2></div><small id="homeRadarCount" class="discover-source-note">Preparando catálogo…</small></div>
+        <div id="homeRadarTracks" class="discover-card-grid" aria-live="polite"><div class="discover-loading">Conectando con canciones completas y autorizadas…</div></div>
+        <button class="secondary-button" type="button" data-section="discoverSection" style="margin-top:14px">EXPLORAR TODO EL RADAR ↗</button>
+      </section>
     </section>
     <section id="playerSection" class="hidden">
       <div class="player-screen-heading">
@@ -2595,6 +2600,7 @@ async function loadPlaylistTrack(index, autoplay) {
           loadDiscoverHub(false);
           loadVanlucPlaylists();
         }
+        if (sectionId === "homeSection") loadAuthorizedPublicCatalog();
         const miniDock = document.getElementById("miniPlayerDock");
         if (miniDock) miniDock.classList.add("hidden");
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -4592,7 +4598,7 @@ async function loadPlaylistTrack(index, autoplay) {
       let discoverArtists = [];
       let discoverMode = "all";
       let discoverLoaded = false;
-      let discoverExternalResults = [];
+      let discoverPublicTracks = [];
       let discoverSavedTracks = [];
       let discoverSearchTimer = null;
       let discoverSearchToken = 0;
@@ -5048,56 +5054,34 @@ async function loadPlaylistTrack(index, autoplay) {
           result.appendChild(savedGroup);
         }
 
-        if (query.length > 1) {
-          const externalGroup = discoverElement("section", "discover-group");
-          const externalHeading = discoverElement("h3", "discover-group-title", "DESCUBRIMIENTO MUSICAL");
-          externalHeading.appendChild(discoverElement("small", "", discoverExternalResults.length + " resultado(s)"));
-          externalGroup.appendChild(externalHeading);
-          if (discoverExternalResults.length) {
-            const externalGrid = discoverElement("div", "discover-external-grid");
-            discoverExternalResults.forEach(function (item) {
-              const card = discoverElement("article", "discover-external-card");
-              const cover = document.createElement("img");
-              cover.loading = "lazy";
-              cover.alt = "Carátula de " + (item.trackName || "canción");
-              cover.src = item.artworkUrl100 || "";
-              const title = discoverElement("strong", "", item.trackName || "Canción");
-              const artist = discoverElement("small", "", item.artistName || "Artista");
-              const album = discoverElement("small", "", item.collectionName || "Sencillo");
-              const preview = discoverElement("button", "", "▶ ESCUCHAR MUESTRA");
-              preview.type = "button";
-              preview.addEventListener("click", async function () {
-                if (!item.previewUrl) return;
-                const audio = document.getElementById("vanlucAudio");
-                audio.src = item.previewUrl;
-                audio.load();
-                document.getElementById("playerTrackTitle").textContent = item.trackName || "Vista previa";
-                document.getElementById("playerTrackSubtitle").textContent = (item.artistName || "Artista") + " · Muestra de 30 segundos";
-                const playerCover = document.getElementById("playerCoverImage");
-                const fallback = document.getElementById("playerCoverFallback");
-                if (playerCover && item.artworkUrl100) {
-                  playerCover.src = item.artworkUrl100.replace("100x100bb", "600x600bb");
-                  playerCover.classList.add("cover-visible");
-                  if (fallback) fallback.hidden = true;
-                }
-                showSection("playerSection");
-                try { await audio.play(); }
-                catch (error) { playerMessage("Muestra cargada. Pulsa reproducir para escucharla."); }
+        if (discoverMode !== "artists") {
+          const matches = discoverPublicTracks.filter(function (item) {
+            return !query || (String(item.title || "") + " " + String(item.artist_name || "") + " " + String(item.album_name || "")).toLocaleLowerCase().includes(query);
+          });
+          const group = discoverElement("section", "discover-group");
+          const heading = discoverElement("h3", "discover-group-title", "CATÁLOGO VANLUC · CANCIONES COMPLETAS");
+          heading.appendChild(discoverElement("small", "", matches.length + " canción(es) autorizada(s)"));
+          group.appendChild(heading);
+          if (matches.length) {
+            const grid = discoverElement("div", "discover-card-grid");
+            matches.slice(0, 24).forEach(function (item) {
+              const button = discoverElement("button", "discover-item");
+              button.type = "button";
+              const art = discoverElement("span", "discover-item-art", "♫");
+              const copy = discoverElement("span", "discover-item-copy");
+              copy.append(discoverElement("strong", "", item.title), discoverElement("small", "", item.artist_name + " · Canción completa"));
+              button.append(art, copy);
+              button.addEventListener("click", function () {
+                if (typeof window.vanlucPlayPublishedTrack === "function") window.vanlucPlayPublishedTrack(item);
+                else alert("El reproductor no está disponible. Recarga VANLUC.");
               });
-              const save = discoverElement("button", "discover-save-button", "＋ AÑADIR A MI BIBLIOTECA");
-              save.type = "button";
-              const alreadySaved = discoverSavedTracks.some(function (saved) { return Number(saved.track_id) === Number(item.trackId); });
-              if (alreadySaved) { save.textContent = "✓ GUARDADA EN MI BIBLIOTECA"; save.classList.add("saved"); save.disabled = true; }
-              save.addEventListener("click", function () { saveExternalTrack(item, save); });
-              card.append(cover, title, artist, album, preview, save);
-              externalGrid.appendChild(card);
+              grid.appendChild(button);
             });
-            externalGroup.appendChild(externalGrid);
+            group.appendChild(grid);
           } else {
-            externalGroup.appendChild(discoverElement("div", "discover-empty", "Busca un artista o canción para explorar el catálogo musical."));
+            group.appendChild(discoverElement("div", "discover-empty", query ? "No encontramos canciones autorizadas que coincidan." : "El catálogo está listo para recibir canciones completas publicadas y autorizadas por sus artistas."));
           }
-          externalGroup.appendChild(discoverElement("p", "discover-source-note", "Resultados de búsqueda y muestras de audio proporcionados por Apple Music/iTunes. Las muestras no son canciones completas ni forman parte todavía del catálogo licenciado de VANLUC."));
-          result.appendChild(externalGroup);
+          result.appendChild(group);
         }
       }
 
@@ -5124,34 +5108,12 @@ async function loadPlaylistTrack(index, autoplay) {
         });
       }
 
-      async function searchExternalMusic(query) {
+      function searchExternalMusic(query) {
         const cleanQuery = String(query || "").trim();
-        const token = ++discoverSearchToken;
-        discoverExternalResults = [];
         renderDiscoverResults();
         const result = document.getElementById("discoverResults");
-        if (cleanQuery.length < 2) {
-          result.appendChild(discoverElement("p", "discover-source-note", "Escribe al menos dos letras y pulsa BUSCAR."));
-          return;
-        }
-        result.appendChild(discoverElement("p", "discover-source-note", "Conectando con el catálogo musical…"));
-        try {
-          const url = "https://itunes.apple.com/search?term=" + encodeURIComponent(cleanQuery) + "&media=music&entity=song&limit=25&country=CO";
-          const payload = await requestItunesJsonp(url, token);
-          if (token !== discoverSearchToken) return;
-          discoverExternalResults = (payload.results || []).filter(function (item) {
-            return item.trackName && item.artistName;
-          });
-          renderDiscoverResults();
-          const message = discoverExternalResults.length
-            ? "Encontramos " + discoverExternalResults.length + " resultado(s) en el catálogo externo."
-            : "La búsqueda respondió correctamente, pero no hubo coincidencias. Prueba con otro artista o canción.";
-          result.appendChild(discoverElement("p", "discover-source-note", message));
-        } catch (error) {
-          if (token !== discoverSearchToken) return;
-          console.warn("Error real en búsqueda musical externa:", error);
-          renderDiscoverResults();
-          result.appendChild(discoverElement("p", "discover-source-note", "No se pudo conectar con Apple Music/iTunes. Intenta nuevamente en unos segundos."));
+        if (cleanQuery.length > 1 && !discoverPublicTracks.length) {
+          result.appendChild(discoverElement("p", "discover-source-note", "No hay canciones autorizadas que coincidan todavía. VANLUC no mostrará muestras ni resultados que no pueda reproducir completos."));
         }
       }
 
@@ -5197,27 +5159,64 @@ async function loadPlaylistTrack(index, autoplay) {
         button.textContent = "✓ GUARDADA EN MI BIBLIOTECA"; button.classList.add("saved"); button.disabled = true;
       }
 
+      async function loadAuthorizedPublicCatalog() {
+        if (!supabaseClient) { discoverPublicTracks = []; renderHomeRadar(); return; }
+        try {
+          const response = await supabaseClient.from("tracks").select("id,title,storage_track_id,artist_id,created_at")
+            .eq("is_published",true).eq("rights_confirmed",true).not("storage_track_id","is",null)
+            .order("created_at",{ascending:false}).limit(60);
+          if (response.error) throw response.error;
+          const rows = response.data || [];
+          if (!rows.length) { discoverPublicTracks=[]; renderHomeRadar(); renderDiscoverResults(); return; }
+          const ids=rows.map(x=>x.storage_track_id), owners=Array.from(new Set(rows.map(x=>x.artist_id)));
+          const pair=await Promise.all([
+            supabaseClient.from("vanluc_tracks").select("id,title,storage_path,mime_type,file_size,artist_name,album_name,artist_image_url").in("id",ids),
+            supabaseClient.from("artist_profiles").select("user_id,artist_name").in("user_id",owners)
+          ]);
+          if(pair[0].error) throw pair[0].error;
+          if(pair[1].error) throw pair[1].error;
+          const files=new Map((pair[0].data||[]).map(x=>[x.id,x]));
+          const artists=new Map((pair[1].data||[]).map(x=>[x.user_id,x.artist_name]));
+          discoverPublicTracks=rows.map(pub=>{
+            const file=files.get(pub.storage_track_id);
+            if(!file||!file.storage_path||!(Number(file.file_size)>0)||!String(file.mime_type||"").startsWith("audio/")||file.mime_type==="audio/x-scpls") return null;
+            return {storage_track_id:file.id,title:pub.title||file.title||"Canción sin título",storage_path:file.storage_path,mime_type:file.mime_type,file_size:file.file_size,artist_name:artists.get(pub.artist_id)||file.artist_name||"Artista VANLUC",album_name:file.album_name||"",artist_image_url:file.artist_image_url||"",source:"VANLUC",rights_confirmed:true};
+          }).filter(Boolean);
+          renderHomeRadar(); renderDiscoverResults();
+        } catch(err) {
+          console.warn("No se pudo cargar el Radar VANLUC:",err);
+          discoverPublicTracks=[]; renderHomeRadar("No se pudo actualizar el catálogo autorizado."); renderDiscoverResults();
+        }
+      }
+
+      function renderHomeRadar(message) {
+        const box=document.getElementById("homeRadarTracks"), count=document.getElementById("homeRadarCount");
+        if(!box) return;
+        box.textContent="";
+        if(count) count.textContent=discoverPublicTracks.length+" CANCIONES COMPLETAS";
+        if(message) { box.appendChild(discoverElement("div","discover-empty",message)); return; }
+        if(!discoverPublicTracks.length) { box.appendChild(discoverElement("div","discover-empty","El Radar está listo. Cada canción completa que un artista publique y autorice aparecerá aquí automáticamente.")); return; }
+        discoverPublicTracks.slice(0,6).forEach(item=>{
+          const button=discoverElement("button","discover-item"); button.type="button";
+          const art=discoverElement("span","discover-item-art","♫"), copy=discoverElement("span","discover-item-copy");
+          copy.append(discoverElement("strong","",item.title),discoverElement("small","",item.artist_name+" · VANLUC"));
+          button.append(art,copy);
+          button.addEventListener("click",()=>{if(typeof window.vanlucPlayPublishedTrack==="function")window.vanlucPlayPublishedTrack(item);});
+          box.appendChild(button);
+        });
+      }
+
       async function loadDiscoverHub(force) {
-        const result = document.getElementById("discoverResults");
-        if (currentSession && currentSession.user) await loadSavedCatalogTracks();
-        if (!result) return;
-        if (discoverLoaded && !force) { renderDiscoverResults(); return; }
-        result.textContent = "Buscando artistas de la comunidad VANLUC...";
-        if (!supabaseClient) {
-          discoverArtists = [];
-          discoverLoaded = true;
-          renderDiscoverResults();
-          return;
-        }
-        const response = await supabaseClient.from("artist_profiles").select("user_id, artist_name, bio").limit(30);
-        if (response.error) {
-          console.warn("No se pudieron cargar los artistas:", response.error.message);
-          result.textContent = "No pudimos actualizar los perfiles ahora. Puedes explorar tu colección musical.";
-        } else {
-          discoverArtists = response.data || [];
-          discoverLoaded = true;
-          renderDiscoverResults();
-        }
+        const result=document.getElementById("discoverResults");
+        if(currentSession&&currentSession.user) await loadSavedCatalogTracks();
+        if(!result) return;
+        if(discoverLoaded&&!force){renderDiscoverResults();return;}
+        result.textContent="Activando el Radar y buscando artistas VANLUC...";
+        await loadAuthorizedPublicCatalog();
+        if(!supabaseClient){discoverArtists=[];discoverLoaded=true;renderDiscoverResults();return;}
+        const response=await supabaseClient.from("artist_profiles").select("user_id,artist_name,bio").limit(30);
+        if(response.error){console.warn("No se pudieron cargar los artistas:",response.error.message);result.textContent="No pudimos actualizar los perfiles ahora.";}
+        else{discoverArtists=response.data||[];discoverLoaded=true;renderDiscoverResults();}
       }
 
       const discoverSearchInput = document.getElementById("searchInput");
