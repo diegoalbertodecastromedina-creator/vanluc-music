@@ -5777,26 +5777,55 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
 
-      function searchExternalMusic(query) {
+      function getAudiusSearchQueries(query) {
+        const clean=String(query||"").trim();
+        const normalized=clean.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase();
+        const aliases={
+          "regueton":["reggaeton","reggaeton latino","latin urban"],
+          "reggaeton":["regueton","reggaeton latino","latin urban"],
+          "vallenato":["vallenato clasico","vallenato romantico","vallenato colombiano","vallenato nueva ola"],
+          "salsa":["salsa clasica","salsa romantica","salsa dura","salsa colombiana"],
+          "champeta":["champeta colombiana","champeta urbana","champeta criolla"],
+          "cumbia":["cumbia colombiana","cumbia villera","cumbia sonidera"],
+          "bachata":["bachata romantica","bachata moderna"],
+          "merengue":["merengue dominicano","merengue clasico"],
+          "ranchera":["musica ranchera","rancheras mexicanas"],
+          "popular":["musica popular colombiana","popular colombiana"],
+          "rock":["rock en español","rock latino"],
+          "rap":["hip hop","hip-hop","rap latino"],
+          "electronica":["electronic music","electronic dance music"]
+        };
+        const variants=aliases[normalized]||[];
+        return Array.from(new Set([clean].concat(variants))).slice(0,5);
+      }
+      async function searchExternalMusic(query) {
         const cleanQuery=String(query||"").trim();
         audiusActiveGenre="";audiusGenreTracks=[];
         document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.remove("active"));
         audiusSearchTracks=[];
+        const token=++audiusSearchToken;
         renderDiscoverResults();
         if(cleanQuery.length<2)return;
-        const token=++audiusSearchToken;
         const result=document.getElementById("discoverResults");
         if(result)result.appendChild(discoverElement("p","discover-source-note","Buscando canciones completas en VANLUC y Audius…"));
-        searchAudiusTracks(cleanQuery).then(tracks=>{
+        try{
+          const queries=getAudiusSearchQueries(cleanQuery);
+          const pages=await Promise.allSettled(queries.map(term=>searchAudiusTracks(term,0,30)));
           if(token!==audiusSearchToken)return;
-          audiusSearchTracks=tracks;renderDiscoverResults();
-        }).catch(error=>{
+          if(pages.every(item=>item.status==="rejected"))throw new Error("Ninguna variante de búsqueda respondió.");
+          audiusSearchTracks=uniqueAudiusTracks(pages.filter(item=>item.status==="fulfilled").flatMap(item=>item.value));
+          renderDiscoverResults();
+          if(!audiusSearchTracks.length){
+            const current=document.getElementById("discoverResults");
+            if(current)current.appendChild(discoverElement("p","discover-source-note","No encontramos canciones completas reproducibles con ese término. Prueba el nombre del artista o una variante del género."));
+          }
+        }catch(error){
           if(token!==audiusSearchToken)return;
           console.warn("Búsqueda Audius no disponible:",error);
           renderDiscoverResults();
           const current=document.getElementById("discoverResults");
           if(current)current.appendChild(discoverElement("p","discover-source-note","Audius no respondió. Intenta nuevamente; el catálogo VANLUC sigue disponible."));
-        });
+        }
       }
 
       const AUDIUS_API_BASES=["https://api.audius.co/v1","https://discoveryprovider.audius.co/v1"];
