@@ -6267,7 +6267,17 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       });
       discoverSearchInput.addEventListener("input", function () {
+        window.clearTimeout(discoverSearchTimer);
+        audiusSearchToken++;
+        audiusSearchTracks=[];
+        audiusActiveGenre="";
+        audiusGenreTracks=[];
+        document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.remove("active"));
         renderDiscoverResults();
+        const term=discoverSearchInput.value.trim();
+        if(term.length>=2){
+          discoverSearchTimer=window.setTimeout(function(){searchExternalMusic(term);},450);
+        }
       });
       document.getElementById("refreshDiscoverButton").addEventListener("click", function () { loadDiscoverHub(true); });
       document.querySelectorAll("[data-discover-mode]").forEach(function (button) {
