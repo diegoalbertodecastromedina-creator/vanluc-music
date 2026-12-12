@@ -1135,12 +1135,13 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 
 
 /* VANLUC profile photo editor */
-.vanluc-profile-photo-editor{display:grid;justify-items:center;gap:8px;padding:16px 0 22px}
-.vanluc-profile-photo-editor img,.vanluc-profile-photo-editor #profilePhotoFallback{width:104px;height:104px;border-radius:50%;object-fit:cover;border:2px solid #ffe500;box-shadow:0 0 24px #087bff55}
+.vanluc-profile-photo-editor{display:grid;justify-items:center;padding:16px 0 22px}
+.vanluc-profile-photo-wrap{position:relative;width:104px;height:104px}
+.vanluc-profile-photo-editor img,.vanluc-profile-photo-editor #profilePhotoFallback{display:block;width:104px;height:104px;border-radius:50%;object-fit:cover;border:2px solid #ffe500;box-shadow:0 0 24px #087bff55}
 .vanluc-profile-photo-editor #profilePhotoFallback{display:grid;place-items:center;background:linear-gradient(135deg,#ffe500,#087bff);color:#07111d;font-size:38px;font-weight:900}
-.vanluc-profile-photo-editor label{color:#ffe500;font-size:11px;font-weight:900;letter-spacing:1px;cursor:pointer}
-.vanluc-profile-photo-editor input{max-width:230px;color:#cce5ff;font-size:11px}
-.vanluc-profile-photo-editor small{color:#8ba9c7;font-size:10px}
+.vanluc-profile-photo-editor .vanluc-photo-add-button{position:absolute;right:0;bottom:0;display:grid;place-items:center;width:34px;height:34px;border:2px solid #080d16;border-radius:50%;background:#ffe500;color:#07111d;font-size:27px;font-weight:800;line-height:1;cursor:pointer;box-shadow:0 0 14px #087bff99}
+.vanluc-profile-photo-editor .vanluc-photo-add-button:active{background:#087bff;color:#fff;transform:scale(.94)}
+.vanluc-profile-photo-editor input[type="file"]{display:none}
 
 
 /* VANLUC · barra compacta y paneles de adjuntos estilo mensajería */
@@ -1562,11 +1563,12 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
 
         <div class="profile-box">
           <div class="vanluc-profile-photo-editor">
-            <img id="profilePhotoPreview" alt="Foto de perfil" hidden>
-            <div id="profilePhotoFallback">V</div>
-            <label for="profilePhotoInput">CAMBIAR FOTO DE PERFIL</label>
-            <input id="profilePhotoInput" type="file" accept="image/*">
-            <small>Imagen JPG, PNG o WEBP · máximo 50 MB</small>
+            <div class="vanluc-profile-photo-wrap">
+              <img id="profilePhotoPreview" alt="Foto de perfil" hidden>
+              <div id="profilePhotoFallback">V</div>
+              <label class="vanluc-photo-add-button" for="profilePhotoInput" aria-label="Añadir o cambiar foto de perfil" title="Añadir o cambiar foto de perfil">+</label>
+            </div>
+            <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp">
           </div>
           <label for="profileName">Nombre</label>
           <input
