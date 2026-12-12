@@ -4601,7 +4601,6 @@ async function loadPlaylistTrack(index, autoplay) {
       let discoverPublicTracks = [];
       let discoverSavedTracks = [];
       let discoverSearchTimer = null;
-      let discoverSearchToken = 0;
 
       let vanlucPlaylists = [];
       let activeVanlucPlaylistId = null;
@@ -5085,29 +5084,6 @@ async function loadPlaylistTrack(index, autoplay) {
         }
       }
 
-      function requestItunesJsonp(url, token) {
-        return new Promise(function (resolve, reject) {
-          const callbackName = "vanlucItunesCallback_" + token;
-          const script = document.createElement("script");
-          let settled = false;
-          const timeout = window.setTimeout(function () {
-            finish(reject, new Error("La búsqueda externa tardó demasiado."));
-          }, 12000);
-          function finish(handler, value) {
-            if (settled) return;
-            settled = true;
-            window.clearTimeout(timeout);
-            try { delete window[callbackName]; } catch (error) { window[callbackName] = undefined; }
-            script.remove();
-            handler(value);
-          }
-          window[callbackName] = function (payload) { finish(resolve, payload || { results: [] }); };
-          script.onerror = function () { finish(reject, new Error("No se pudo conectar con el catálogo de Apple.")); };
-          script.src = url + "&callback=" + callbackName;
-          document.head.appendChild(script);
-        });
-      }
-
       function searchExternalMusic(query) {
         const cleanQuery = String(query || "").trim();
         renderDiscoverResults();
@@ -5127,36 +5103,6 @@ async function loadPlaylistTrack(index, autoplay) {
         discoverSavedTracks = response.data || [];
         renderDiscoverResults();
         renderVanlucPlaylistDetail();
-      }
-
-      async function saveExternalTrack(item, button) {
-        if (!supabaseClient) { alert("No hay conexión con los servicios de VANLUC."); return; }
-        const sessionResult = await supabaseClient.auth.getSession();
-        const session = sessionResult.data && sessionResult.data.session;
-        if (sessionResult.error || !session) { alert("Inicia sesión para guardar canciones en tu biblioteca VANLUC."); openAuth(); return; }
-        if (!item.trackId || !item.trackName || !item.artistName) { alert("Este resultado no contiene los datos necesarios para guardarlo."); return; }
-        button.disabled = true; button.textContent = "GUARDANDO…";
-        const record = {
-          owner_id: session.user.id,
-          track_id: Number(item.trackId),
-          track_name: item.trackName,
-          artist_name: item.artistName,
-          album_name: item.collectionName || null,
-          artwork_url: item.artworkUrl100 || null,
-          track_url: item.trackViewUrl || null,
-          genre: item.primaryGenreName || null,
-          release_date: item.releaseDate ? item.releaseDate.slice(0, 10) : null,
-          duration_ms: item.trackTimeMillis || null
-        };
-        const response = await supabaseClient.from("vanluc_saved_catalog").upsert(record, { onConflict: "owner_id,track_id", ignoreDuplicates: true });
-        if (response.error) {
-          console.error("No se pudo guardar el resultado externo:", response.error);
-          button.disabled = false; button.textContent = "＋ AÑADIR A MI BIBLIOTECA";
-          alert("No se pudo guardar. Comprueba que la tabla de biblioteca musical esté creada. Detalle: " + response.error.message);
-          return;
-        }
-        await loadSavedCatalogTracks();
-        button.textContent = "✓ GUARDADA EN MI BIBLIOTECA"; button.classList.add("saved"); button.disabled = true;
       }
 
       async function loadAuthorizedPublicCatalog() {
