@@ -558,6 +558,13 @@ main{max-width:1040px;padding:22px clamp(14px,3vw,30px)}
  .discover-section-heading h2{margin:5px 0 0;font-size:clamp(20px,4vw,27px);color:#f4f7fc}
  .discover-refresh{border:1px solid #315c83;border-radius:8px;background:#0c1929;color:#c4e7ff;padding:9px 11px;font-size:9px;font-weight:900}
  .discover-group{margin:20px 0 26px}
+ .vanluc-genre-explorer{margin:16px 0 22px;padding:16px;border:1px solid #294c70;border-radius:15px;background:linear-gradient(130deg,#101e30,#080d15)}
+ .vanluc-genre-heading{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+ .vanluc-genre-heading span{font-size:10px;font-weight:900;letter-spacing:1.6px;color:#ffe500}
+ .vanluc-genre-heading small{font-size:10px;color:#90a9c2}
+ .vanluc-genre-chips{display:flex;flex-wrap:wrap;gap:8px}
+ .vanluc-genre-chips button{border:1px solid #315d83;border-radius:999px;padding:9px 13px;background:#0a1523;color:#d8eaff;font-size:9px;font-weight:900;letter-spacing:.6px}
+ .vanluc-genre-chips button:active,.vanluc-genre-chips button.active{border-color:#ffe500;background:#182b40;color:#ffe500;box-shadow:0 0 14px #ffe50022}
  .discover-group-title{display:flex;align-items:center;justify-content:space-between;margin:0 0 11px;color:#ffe500;font-size:12px;letter-spacing:1px}
  .discover-group-title small{font-size:9px;color:#8299b3;font-weight:500;letter-spacing:0}
  .discover-card-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
@@ -1451,6 +1458,19 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
           <button type="button" data-discover-mode="artists"><span>✦</span><strong>ARTISTAS</strong><small>Talento independiente</small></button>
           <button type="button" data-section="roomsSection"><span>◎</span><strong>COMUNIDAD</strong><small>Compartir descubrimientos</small></button>
         </div>
+        <section class="vanluc-genre-explorer" aria-label="Explorar música por género">
+          <div class="vanluc-genre-heading"><span>ELIGE TU FRECUENCIA</span><small>Explora canciones completas por género</small></div>
+          <div class="vanluc-genre-chips">
+            <button type="button" data-audius-genre="Latin">LATINO</button>
+            <button type="button" data-audius-genre="Hip-Hop/Rap">HIP-HOP</button>
+            <button type="button" data-audius-genre="Electronic">ELECTRÓNICA</button>
+            <button type="button" data-audius-genre="Pop">POP</button>
+            <button type="button" data-audius-genre="Rock">ROCK</button>
+            <button type="button" data-audius-genre="R&B/Soul">R&B / SOUL</button>
+            <button type="button" data-audius-genre="Reggae">REGGAE</button>
+            <button type="button" data-audius-genre="Jazz">JAZZ</button>
+          </div>
+        </section>
         <section class="vanluc-playlist-studio" id="vanlucPlaylistStudio" aria-label="Mis playlists">
           <div class="vanluc-playlist-topline"><span class="vanluc-playlist-kicker">VANLUC / TU COLECCIÓN PERSONAL</span><span class="player-live-mark">● PLAYLISTS</span></div>
           <h2>DALE FORMA A TU SONIDO.</h2>
@@ -4601,6 +4621,8 @@ async function loadPlaylistTrack(index, autoplay) {
       let discoverPublicTracks = [];
       let audiusTrendingTracks = [];
       let audiusSearchTracks = [];
+      let audiusGenreTracks = [];
+      let audiusActiveGenre = "";
       let audiusSearchToken = 0;
       const vanlucMusicProviders = {
         vanluc: { name: "VANLUC", active: true, type: "authorized_catalog" },
@@ -5062,9 +5084,9 @@ async function loadPlaylistTrack(index, autoplay) {
         }
 
         if (discoverMode !== "artists") {
-          const audiusMatches=(query? audiusSearchTracks:audiusTrendingTracks).filter(isAudiusTrackPlayable);
+          const audiusMatches=(query? audiusSearchTracks:(audiusActiveGenre?audiusGenreTracks:audiusTrendingTracks)).filter(isAudiusTrackPlayable);
           const audiusGroup=discoverElement("section","discover-group");
-          const audiusHeading=discoverElement("h3","discover-group-title",query?"RESULTADOS EN AUDIUS":"TENDENCIAS INDEPENDIENTES · AUDIUS");
+          const audiusHeading=discoverElement("h3","discover-group-title",query?"RESULTADOS EN AUDIUS":(audiusActiveGenre?"GÉNERO: "+audiusActiveGenre.toUpperCase():"TENDENCIAS INDEPENDIENTES · AUDIUS"));
           audiusHeading.appendChild(discoverElement("small","",audiusMatches.length+" pistas completas"));
           audiusGroup.appendChild(audiusHeading);
           if(audiusMatches.length){
@@ -5115,6 +5137,8 @@ async function loadPlaylistTrack(index, autoplay) {
 
       function searchExternalMusic(query) {
         const cleanQuery=String(query||"").trim();
+        audiusActiveGenre="";audiusGenreTracks=[];
+        document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.remove("active"));
         audiusSearchTracks=[];
         renderDiscoverResults();
         if(cleanQuery.length<2)return;
@@ -5160,6 +5184,22 @@ async function loadPlaylistTrack(index, autoplay) {
       async function searchAudiusTracks(query){
         const tracks=await audiusRequest("/tracks/search?query="+encodeURIComponent(query)+"&limit=30&sort_method=relevant");
         return tracks.filter(isAudiusTrackPlayable);
+      }
+      async function loadAudiusGenre(genre){
+        audiusActiveGenre=genre;audiusGenreTracks=[];audiusSearchTracks=[];
+        const input=document.getElementById("searchInput");if(input)input.value="";
+        document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.toggle("active",button.dataset.audiusGenre===genre));
+        renderDiscoverResults();
+        const result=document.getElementById("discoverResults");
+        if(result)result.prepend(discoverElement("p","discover-source-note","Cargando canciones completas de "+genre+"…"));
+        try{
+          const tracks=await audiusRequest("/tracks/trending?limit=30&time=week&genre="+encodeURIComponent(genre));
+          if(audiusActiveGenre!==genre)return;
+          audiusGenreTracks=tracks.filter(isAudiusTrackPlayable);renderDiscoverResults();
+        }catch(error){
+          console.warn("No se pudo cargar el género "+genre,error);
+          if(audiusActiveGenre===genre){audiusGenreTracks=[];renderDiscoverResults();const current=document.getElementById("discoverResults");if(current)current.appendChild(discoverElement("p","discover-source-note","No se pudo cargar este género ahora. Prueba otra vez."));}
+        }
       }
       window.vanlucPlayAudiusTrack=async function(track){
         if(!isAudiusTrackPlayable(track)){playerMessage("Esta pista no permite reproducción completa desde Audius.");return;}
@@ -5265,6 +5305,7 @@ async function loadPlaylistTrack(index, autoplay) {
         searchExternalMusic(discoverSearchInput.value);
       }
       discoverSearchButton.addEventListener("click", runDiscoverSearch);
+      document.querySelectorAll("[data-audius-genre]").forEach(function(button){button.addEventListener("click",function(){loadAudiusGenre(button.dataset.audiusGenre);});});
       discoverSearchInput.addEventListener("keydown", function (event) {
         if (event.key === "Enter") {
           event.preventDefault();
