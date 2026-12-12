@@ -1668,6 +1668,18 @@ body:has(#chatSection.chat-in-conversation)>.header,body:has(#chatSection.chat-i
         >
 
         <input
+          class="field hidden"
+          id="authHandle"
+          type="text"
+          placeholder="Tu @identificador (3 a 20 caracteres)"
+          autocomplete="username"
+          minlength="3"
+          maxlength="20"
+          autocapitalize="none"
+          spellcheck="false"
+        >
+
+        <input
           class="field"
           id="authEmail"
           type="email"
@@ -2485,6 +2497,8 @@ async function loadPlaylistTrack(index, autoplay) {
 
         authName.classList.toggle("hidden", !registering);
         authName.required = registering;
+        authHandle.classList.toggle("hidden", !registering);
+        authHandle.required = registering;
 
         authPassword.autocomplete = registering
           ? "new-password"
@@ -4060,6 +4074,7 @@ async function loadPlaylistTrack(index, autoplay) {
         const email = authEmail.value.trim();
         const password = authPassword.value;
         const name = authName.value.trim();
+        const handle = authHandle.value.trim().replace(/^@/, "").toLowerCase();
 
         if (!email || !password) {
           setMessage(authMessage, "Completa el correo y la contraseña.");
@@ -4068,6 +4083,11 @@ async function loadPlaylistTrack(index, autoplay) {
 
         if (mode === "register" && !name) {
           setMessage(authMessage, "Escribe tu nombre para crear la cuenta.");
+          return;
+        }
+
+        if (mode === "register" && !/^[a-z0-9_]{3,20}$/.test(handle)) {
+          setMessage(authMessage, "El @identificador debe tener de 3 a 20 caracteres: letras, números o guion bajo.");
           return;
         }
 
@@ -4084,6 +4104,15 @@ async function loadPlaylistTrack(index, autoplay) {
 
         try {
           if (mode === "register") {
+            setMessage(authMessage, "Comprobando disponibilidad del identificador...");
+            const availability = await supabaseClient.rpc("vanluc_handle_available", {p_handle: handle});
+            if (availability.error) throw availability.error;
+            if (availability.data !== true) {
+              setMessage(authMessage, "Ese @identificador no está disponible. Prueba con otro.");
+              return;
+            }
+
+            setMessage(authMessage, "Creando tu cuenta VANLUC...");
             const { data, error } = await supabaseClient.auth.signUp({
               email: email,
               password: password,
@@ -4091,6 +4120,7 @@ async function loadPlaylistTrack(index, autoplay) {
                 emailRedirectTo: window.location.href,
                 data: {
                   full_name: name,
+                  vanluc_handle: handle,
                   is_artist: false
                 }
               }
