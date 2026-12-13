@@ -1,0 +1,38 @@
+name: Publicar vista previa de YootushiiApp
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - yootushii-extraction
+    paths:
+      - "yootushii-preview/**"
+      - ".github/workflows/deploy-yootushii-preview.yml"
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "yootushii-preview"
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar proyecto
+        uses: actions/checkout@v4
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Preparar sitio
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: yootushii-preview
+      - name: Publicar vista previa
+        id: deployment
+        uses: actions/deploy-pages@v4
