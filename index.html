@@ -5059,6 +5059,7 @@ async function loadPlaylistTrack(index, autoplay) {
       let audiusTrendingTracks = [];
       let audiusNewReleaseTracks = [];
       let audiusSearchTracks = [];
+      let musicBrainzSearchArtists = [];
       let audiusSearchOffset = 30;
       let audiusSearchLoadingMore = false;
       let audiusSearchExhausted = false;
@@ -5616,6 +5617,32 @@ async function loadPlaylistTrack(index, autoplay) {
           result.appendChild(group);
         }
 
+        if (discoverMode !== "tracks" && query) {
+          const globalGroup=discoverElement("section","discover-group");
+          const globalHeading=discoverElement("h3","discover-group-title","ARTISTAS EN CATÁLOGO INTERNACIONAL");
+          globalHeading.appendChild(discoverElement("small","",musicBrainzSearchArtists.length+" coincidencia(s) · MusicBrainz"));
+          globalGroup.appendChild(globalHeading);
+          if(musicBrainzSearchArtists.length){
+            const grid=discoverElement("div","discover-card-grid");
+            musicBrainzSearchArtists.forEach(artist=>{
+              const button=discoverElement("button","discover-item");button.type="button";
+              const art=discoverElement("span","discover-item-art","✦");
+              const copy=discoverElement("span","discover-item-copy");
+              const area=artist.area&&artist.area.name?artist.area.name:"Procedencia no registrada";
+              const type=artist.type||"Artista";
+              copy.append(discoverElement("strong","",artist.name),discoverElement("small","",type+" · "+area+" · Ver discografía"));
+              button.append(art,copy);
+              button.addEventListener("click",()=>loadVallenatoArtistRepertoire({name:artist.name}));
+              grid.appendChild(button);
+            });
+            globalGroup.appendChild(grid);
+          }else{
+            globalGroup.appendChild(discoverElement("div","discover-empty","No hay perfiles coincidentes en MusicBrainz para este nombre."));
+          }
+          globalGroup.appendChild(discoverElement("p","discover-source-note","MusicBrainz aporta información de artistas y lanzamientos; no aloja ni autoriza la reproducción de audio."));
+          result.appendChild(globalGroup);
+        }
+
         if (discoverSavedTracks.length && discoverMode !== "artists") {
           const savedGroup = discoverElement("section", "discover-group");
           const savedHeading = discoverElement("h3", "discover-group-title", "MI BIBLIOTECA GUARDADA");
@@ -5850,34 +5877,50 @@ async function loadPlaylistTrack(index, autoplay) {
         }finally{audiusSearchLoadingMore=false;}
       }
 
+      async function searchMusicBrainzArtists(query){
+        const clean=String(query||"").trim();
+        if(clean.length<2)return [];
+        const url="https://musicbrainz.org/ws/2/artist/?query="+encodeURIComponent('artist:"'+clean+'"')+"&fmt=json&limit=12";
+        const response=await fetch(url,{headers:{"Accept":"application/json"},cache:"no-store"});
+        if(!response.ok)throw new Error("MusicBrainz respondió "+response.status);
+        const data=await response.json();
+        const normalized=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+        const target=normalized(clean);
+        return (data.artists||[]).filter(item=>item&&item.id&&item.name)
+          .sort((a,b)=>{
+            const an=normalized(a.name),bn=normalized(b.name);
+            return Number(bn===target)-Number(an===target) || Number(bn.startsWith(target))-Number(an.startsWith(target));
+          }).slice(0,12);
+      }
+
       async function searchExternalMusic(query) {
         const cleanQuery=String(query||"").trim();
         audiusActiveGenre="";audiusGenreTracks=[];
         document.querySelectorAll("[data-audius-genre]").forEach(button=>button.classList.remove("active"));
-        audiusSearchTracks=[];
+        audiusSearchTracks=[];musicBrainzSearchArtists=[];
         audiusSearchOffset=30;audiusSearchLoadingMore=false;audiusSearchExhausted=false;
         const token=++audiusSearchToken;
         renderDiscoverResults();
         if(cleanQuery.length<2)return;
         const result=document.getElementById("discoverResults");
-        if(result)result.appendChild(discoverElement("p","discover-source-note","Buscando canciones completas en VANLUC y Audius…"));
-        try{
-          const queries=getAudiusSearchQueries(cleanQuery);
-          const pages=await Promise.allSettled(queries.map(term=>searchAudiusTracks(term,0,30)));
-          if(token!==audiusSearchToken)return;
-          if(pages.every(item=>item.status==="rejected"))throw new Error("Ninguna variante de búsqueda respondió.");
-          audiusSearchTracks=uniqueAudiusTracks(pages.filter(item=>item.status==="fulfilled").flatMap(item=>item.value));
-          renderDiscoverResults();
-          if(!audiusSearchTracks.length){
-            const current=document.getElementById("discoverResults");
-            if(current)current.appendChild(discoverElement("p","discover-source-note","No encontramos canciones completas reproducibles con ese término. Prueba el nombre del artista o una variante del género."));
-          }
-        }catch(error){
-          if(token!==audiusSearchToken)return;
-          console.warn("Búsqueda Audius no disponible:",error);
-          renderDiscoverResults();
+        if(result)result.appendChild(discoverElement("p","discover-source-note","Buscando artistas, discografías y canciones…"));
+        const queries=getAudiusSearchQueries(cleanQuery);
+        const [pages,artistResult]=await Promise.all([
+          Promise.allSettled(queries.map(term=>searchAudiusTracks(term,0,30))),
+          searchMusicBrainzArtists(cleanQuery).then(data=>({ok:true,data})).catch(error=>({ok:false,error}))
+        ]);
+        if(token!==audiusSearchToken)return;
+        musicBrainzSearchArtists=artistResult.ok?artistResult.data:[];
+        const audiusFailed=pages.every(item=>item.status==="rejected");
+        audiusSearchTracks=uniqueAudiusTracks(pages.filter(item=>item.status==="fulfilled").flatMap(item=>item.value));
+        renderDiscoverResults();
+        if(audiusFailed&&!artistResult.ok){
+          console.warn("No respondieron los buscadores musicales:",artistResult.error);
           const current=document.getElementById("discoverResults");
-          if(current)current.appendChild(discoverElement("p","discover-source-note","Audius no respondió. Intenta nuevamente; el catálogo VANLUC sigue disponible."));
+          if(current)current.appendChild(discoverElement("p","discover-source-note","Los catálogos externos no respondieron. Intenta nuevamente más tarde."));
+        }else if(!audiusSearchTracks.length&&!musicBrainzSearchArtists.length){
+          const current=document.getElementById("discoverResults");
+          if(current)current.appendChild(discoverElement("p","discover-source-note","No encontramos coincidencias en los catálogos consultados. Prueba otra escritura del nombre."));
         }
       }
 
